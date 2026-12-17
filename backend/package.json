@@ -1,0 +1,27 @@
+{
+  "name": "sri-g-vedic-backend",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Sri G Vedic backend source with hardened OTP and authentication",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js",
+    "prisma:generate": "prisma generate"
+  },
+  "engines": {"node": ">=20"},
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "razorpay": "^2.9.6",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {"prisma": "^6.19.0"}
+}

@@ -1,0 +1,14 @@
+// REFERENCE ONLY. Compare against your actual Prisma schema.
+// Do not copy this as a complete schema or run a reset/migration without reviewing it.
+// The original source demonstrated these fields, but did not provide the actual model.
+model OtpVerification {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  hash      String   // >=64 characters to hold HMAC-SHA256 hex
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}

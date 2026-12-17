@@ -1,0 +1,379 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  SUPER_ADMIN
+  CONTENT_ADMIN
+  TEMPLE_ADMIN
+  STORE_ADMIN
+  FINANCE_ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  place         String?
+  age           Int?
+  phone         String         @unique
+  email         String?        @unique
+  passwordHash  String?
+  role          UserRole       @default(CUSTOMER)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  addresses     Address[]
+  orders        Order[]
+  poojaBookings PoojaBooking[]
+  roomBookings  RoomBooking[]
+  enrollments   Enrollment[]
+  notifications Notification[]
+  deviceTokens  DeviceToken[]
+}
+
+model OtpVerification {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  hash      String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Address {
+  id         Int     @id @default(autoincrement())
+  userId     Int
+  line1      String
+  city       String
+  state      String?
+  postalCode String?
+  user       User    @relation(fields: [userId], references: [id])
+}
+
+model PanchangaDaily {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @unique
+  title     String?
+  tithi     String?
+  nakshatra String?
+  yoga      String?
+  karana    String?
+  sunrise   String?
+  sunset    String?
+  rahukala  String?
+  details   Json?
+  language  String   @default("kn")
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ContentItem {
+  id            Int      @id @default(autoincrement())
+  module        String
+  title         String
+  titleKn       String?
+  description   String?  @db.Text
+  descriptionKn String?  @db.Text
+  imageUrl      String?
+  metadata      Json?
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([module, published])
+}
+
+model ProductCategory {
+  id       Int       @id @default(autoincrement())
+  name     String
+  nameKn   String?
+  products Product[]
+}
+
+model Product {
+  id          Int              @id @default(autoincrement())
+  categoryId  Int?
+  name        String
+  nameKn      String?
+  description String?          @db.Text
+  price       Decimal          @db.Decimal(10, 2)
+  stock       Int              @default(0)
+  sku         String?          @unique
+  imageUrl    String?
+  active      Boolean          @default(true)
+  category    ProductCategory? @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model CartItem {
+  id        Int @id @default(autoincrement())
+  userId    Int
+  productId Int
+  quantity  Int @default(1)
+
+  @@unique([userId, productId])
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  total           Decimal     @db.Decimal(10, 2)
+  status          OrderStatus @default(PENDING)
+  shippingAddress Json?
+  user            User        @relation(fields: [userId], references: [id])
+  items           OrderItem[]
+  payments        Payment[]
+  createdAt       DateTime    @default(now())
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Temple {
+  id            Int            @id @default(autoincrement())
+  name          String
+  nameKn        String?
+  address       String?        @db.Text
+  place         String?
+  city          String?
+  district      String?
+  contactPhone  String?
+  imageUrl      String?
+  description   String?        @db.Text
+  active        Boolean        @default(true)
+  pandits       TemplePandit[]
+  poojaBookings PoojaBooking[]
+  rooms         TempleRoom[]
+}
+
+model Pandit {
+  id             Int            @id @default(autoincrement())
+  name           String
+  phone          String?
+  email          String?        @unique
+  specialization String?
+  experience     Int?
+  bio            String?        @db.Text
+  languages      String?
+  active         Boolean        @default(true)
+  temples        TemplePandit[]
+  poojaBookings  PoojaBooking[]
+}
+
+model TemplePandit {
+  templeId Int
+  panditId Int
+  temple   Temple @relation(fields: [templeId], references: [id])
+  pandit   Pandit @relation(fields: [panditId], references: [id])
+
+  @@id([templeId, panditId])
+}
+
+model Pooja {
+  id              Int            @id @default(autoincrement())
+  name            String
+  nameKn          String?
+  description     String?        @db.Text
+  price           Decimal        @db.Decimal(10, 2)
+  durationMinutes Int?
+  imageUrl        String? // Added field
+  active          Boolean        @default(true)
+  bookings        PoojaBooking[]
+}
+
+model PoojaBooking {
+  id             Int           @id @default(autoincrement())
+  userId         Int
+  templeId       Int
+  panditId       Int?
+  poojaId        Int
+  scheduledAt    DateTime
+  devoteeDetails Json
+  amount         Decimal       @db.Decimal(10, 2)
+  status         BookingStatus @default(PENDING)
+  user           User          @relation(fields: [userId], references: [id])
+  temple         Temple        @relation(fields: [templeId], references: [id])
+  pandit         Pandit?       @relation(fields: [panditId], references: [id])
+  pooja          Pooja         @relation(fields: [poojaId], references: [id])
+  payments       Payment[]
+  createdAt      DateTime      @default(now())
+}
+
+model TempleRoom {
+  id            Int           @id @default(autoincrement())
+  templeId      Int
+  name          String
+  type          String?
+  description   String?       @db.Text
+  capacity      Int           @default(2)
+  pricePerNight Decimal       @db.Decimal(10, 2)
+  active        Boolean       @default(true)
+  temple        Temple        @relation(fields: [templeId], references: [id])
+  bookings      RoomBooking[]
+}
+
+model RoomBooking {
+  id       Int           @id @default(autoincrement())
+  userId   Int
+  roomId   Int
+  checkIn  DateTime
+  checkOut DateTime
+  guests   Int           @default(1)
+  amount   Decimal       @db.Decimal(10, 2)
+  status   BookingStatus @default(PENDING)
+  user     User          @relation(fields: [userId], references: [id])
+  room     TempleRoom    @relation(fields: [roomId], references: [id])
+  payments Payment[]
+}
+
+model Course {
+  id          Int          @id @default(autoincrement())
+  title       String
+  titleKn     String?
+  category    String?
+  description String?      @db.Text
+  duration    String?
+  fee         Decimal      @db.Decimal(10, 2)
+  imageUrl    String?
+  active      Boolean      @default(true)
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  status    String   @default("PENDING")
+  user      User     @relation(fields: [userId], references: [id])
+  course    Course   @relation(fields: [courseId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Publication {
+  id            Int      @id @default(autoincrement())
+  title         String
+  titleKn       String?
+  author        String?
+  category      String?
+  description   String?  @db.Text
+  price         Decimal? @db.Decimal(10, 2)
+  fileUrl       String?  @db.Text
+  coverImageUrl String?  @db.Text
+  imageUrl      String?
+  active        Boolean  @default(true)
+}
+
+model Service {
+  id           Int     @id @default(autoincrement())
+  name         String
+  nameKn       String?
+  category     String?
+  description  String? @db.Text
+  price        Decimal @db.Decimal(10, 2)
+  contactPhone String?
+  imageUrl     String?
+  active       Boolean @default(true)
+}
+
+model CommunityEvent {
+  id          Int       @id @default(autoincrement())
+  title       String
+  name        String?
+  titleKn     String?
+  description String?   @db.Text
+  venue       String?
+  place       String?
+  address     String?   @db.Text
+  imageUrl    String?   @db.Text
+  startsAt    DateTime
+  endsAt      DateTime?
+  active      Boolean   @default(true)
+}
+
+model Payment {
+  id                Int           @id @default(autoincrement())
+  userId            Int
+  orderId           Int?
+  poojaBookingId    Int?
+  roomBookingId     Int?
+  providerOrderId   String?       @unique
+  providerPaymentId String?       @unique
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  rawResponse       Json?
+  createdAt         DateTime      @default(now())
+  order             Order?        @relation(fields: [orderId], references: [id])
+  poojaBooking      PoojaBooking? @relation(fields: [poojaBookingId], references: [id])
+  roomBooking       RoomBooking?  @relation(fields: [roomBookingId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model DeviceToken {
+  id       Int     @id @default(autoincrement())
+  userId   Int
+  token    String  @unique
+  platform String?
+  user     User    @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+}

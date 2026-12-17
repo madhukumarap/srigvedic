@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Sri G Vedic",
+    "slug": "sri-g-vedic",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "srigvedic",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF8E7"
+    },
+    "android": {
+      "package": "com.srigvedic.app"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      "expo-secure-store",
+      "expo-status-bar"
+    ]
+  }
+}
