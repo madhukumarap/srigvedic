@@ -5,7 +5,7 @@ export default function Sidebar({active,onSelect,onLogout,user,open,onClose}:{ac
   return <>
     {open&&<button className="drawer-scrim" aria-label="Close navigation" onClick={onClose}/>}
     <aside className={"sidebar"+(open?" drawer-open":"")}>
-      <div className="sidebar-top"><div className="brand-lockup"><img src="/icon.png" className="brand-icon" alt=""/><div><strong>Sri G Vedic</strong><span>Admin portal</span></div></div><button className="drawer-close icon-button" onClick={onClose} aria-label="Close navigation"><X size={21}/></button></div>
+      <div className="sidebar-top"><div className="brand-lockup"><img src="/admin-dashboard/icon.png" className="brand-icon" alt=""/><div><strong>Sri G Vedic</strong><span>Admin portal</span></div></div><button className="drawer-close icon-button" onClick={onClose} aria-label="Close navigation"><X size={21}/></button></div>
       <nav aria-label="Dashboard navigation">
         <button className={"nav-link "+(active==="overview"?"selected":"")} aria-current={active==="overview"?"page":undefined} onClick={()=>onSelect("overview")}><LayoutDashboard size={19}/>Overview</button>
         {navGroups.map(g=><div className="nav-group" key={g.title}><h2>{g.title}</h2>{g.items.map(key=>{const config=resources[key],Icon=config.icon;return <button key={key} className={"nav-link "+(active===key?"selected":"")} aria-current={active===key?"page":undefined} onClick={()=>onSelect(key)}><Icon size={17}/>{config.label}</button>;})}</div>)}

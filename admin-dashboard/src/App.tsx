@@ -110,7 +110,7 @@ export default function App(){
     finally{setDeleting(false);}
   }
   if(!token)return <Login message={loginMessage} onLogin={performLogin}/>;
-  if(sessionChecking||!user)return <div className="session-screen"><img src="/icon.png" alt="Sri G Vedic"/>{sessionChecking?<><LoaderCircle className="spin" size={27}/><h2>Checking your session…</h2></>:<><AlertCircle size={28}/><h2>Unable to verify your session</h2><p>{sessionError||"The server did not return your account details."}</p><div className="actions"><button className="primary" onClick={()=>setSessionSerial(s=>s+1)}><RefreshCw size={17}/> Try again</button><button onClick={()=>logout()}><LogOut size={17}/> Sign out</button></div></>}</div>;
+  if(sessionChecking||!user)return <div className="session-screen"><img src="/admin-dashboard/icon.png" alt="Sri G Vedic"/>{sessionChecking?<><LoaderCircle className="spin" size={27}/><h2>Checking your session…</h2></>:<><AlertCircle size={28}/><h2>Unable to verify your session</h2><p>{sessionError||"The server did not return your account details."}</p><div className="actions"><button className="primary" onClick={()=>setSessionSerial(s=>s+1)}><RefreshCw size={17}/> Try again</button><button onClick={()=>logout()}><LogOut size={17}/> Sign out</button></div></>}</div>;
   const busy=page==="overview"?overviewLoading:rowLoading;
   const title=config?.label||"Overview";
   return <div className="shell">

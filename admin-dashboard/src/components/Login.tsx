@@ -14,13 +14,13 @@ export default function Login({message,onLogin}:{message:string;onLogin:(token:s
   }
   return <main className="login-layout">
     <section className="login-brand-panel">
-      <div className="brand-lockup"><img src="/icon.png" alt="" className="brand-icon"/><div><strong>Sri G Vedic</strong><span>Administration</span></div></div>
-      <div className="login-brand-main"><img src="/icon.png" alt="" className="login-emblem"/><h1>Care for your<br/>community.</h1><p>Manage temples, spiritual services, learning and bookings in one place.</p></div>
+      <div className="brand-lockup"><img src="/admin-dashboard/icon.png" alt="" className="brand-icon"/><div><strong>Sri G Vedic</strong><span>Administration</span></div></div>
+      <div className="login-brand-main"><img src="/admin-dashboard/icon.png" alt="" className="login-emblem"/><h1>Care for your<br/>community.</h1><p>Manage temples, spiritual services, learning and bookings in one place.</p></div>
       <div className="login-panel-footer"><ShieldCheck size={19}/> Authorized administrators only</div>
     </section>
     <section className="login-content">
       <form className="login-card" onSubmit={submit}>
-        <div className="mobile-brand"><img className="brand-icon" src="/icon.png" alt=""/><strong>Sri G Vedic</strong></div>
+        <div className="mobile-brand"><img className="brand-icon" src="/admin-dashboard/icon.png" alt=""/><strong>Sri G Vedic</strong></div>
         <div className="section-icon"><LockKeyhole size={23}/></div>
         <h2>Welcome back</h2><p className="muted">Sign in with your administrator email and password.</p>
         <label>Email address<input autoComplete="username" type="email" placeholder="admin@example.com" required value={email} onChange={e=>{setEmail(e.target.value);setError("");}} disabled={busy}/></label>

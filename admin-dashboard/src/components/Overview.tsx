@@ -4,7 +4,7 @@ import {displayValue,type DataRow} from "../lib/format";
 const shortcuts:ResourceKey[]=["products","poojas","temples","rooms","panchanga","events","courses","publications"];
 export default function Overview({data,loading,error,user,onSelect,refresh}:{data:DataRow|null;loading:boolean;error:string;user:AdminUser;onSelect:(key:ResourceKey)=>void;refresh:()=>void}){
   return <div className="overview-content">
-    <section className="welcome-banner"><div><span className="welcome-label">Sri G Vedic administration</span><h2>Namaskara{user.name?", "+user.name.split(" ")[0]:""}.</h2><p>Manage content, services and bookings for your community.</p></div><img src="/icon.png" alt="" className="welcome-symbol"/></section>
+    <section className="welcome-banner"><div><span className="welcome-label">Sri G Vedic administration</span><h2>Namaskara{user.name?", "+user.name.split(" ")[0]:""}.</h2><p>Manage content, services and bookings for your community.</p></div><img src="/admin-dashboard/icon.png" alt="" className="welcome-symbol"/></section>
     <div className="section-heading"><div><h2>At a glance</h2><p>Totals reported by the backend.</p></div>{error&&<button onClick={refresh}><RefreshCw size={15}/> Retry</button>}</div>
     {error&&<div className="alert error" role="alert">{error}</div>}
     <section className="overview-stats">
