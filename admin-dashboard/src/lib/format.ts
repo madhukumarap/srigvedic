@@ -81,7 +81,7 @@ export function statusOf(row:DataRow,key?:string):string{
   if(value===undefined||value===null||value==="")return "";
   if(typeof value==="boolean"||value===1||value===0||value==="true"||value==="false"){
     const truth=value===true||value===1||value==="true";
-    return key==="published"?(truth?"PUBLISHED":"DRAFT"):(truth?"ACTIVE":"INACTIVE");
+    return key==="approved"?(truth?"APPROVED":"PENDING APPROVAL"):key==="published"?(truth?"PUBLISHED":"DRAFT"):(truth?"ACTIVE":"INACTIVE");
   }
   return String(value).toUpperCase();
 }

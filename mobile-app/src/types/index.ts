@@ -17,6 +17,16 @@ export type BookingsData = { poojas: PoojaBooking[]; rooms: RoomBooking[] };
 export type RootStackParamList = {
   Welcome: { phone?: string; mode?: 'login' | 'register' } | undefined;
   Otp: { phone: string };
+  CompleteProfile: {phone:string;registrationToken:string};
+  Consultation: {astrologer?: ApiRecord; id?: Id};
+  Consultations: undefined;
+  PoojaPrograms: undefined;
+  ServiceRequest: {kind:'POOJA'|'EVENT'|'VASTU'; title?:string; pandit?:ApiRecord};
+  ServiceRequests: undefined;
+  Learning: undefined;
+  TempleServices: undefined;
+  Community: undefined;
+  CommunityDetail: {group:ApiRecord};
   Main: { screen?: 'Home' | 'Explore' | 'Cart' | 'Bookings' | 'Profile' } | undefined;
   Catalog: { module: CatalogKey; temple?: ApiRecord };
   Details: { module: CatalogKey; item: ApiRecord; temple?: ApiRecord };

@@ -12,31 +12,15 @@ import {colors as c} from '../theme/colors';
 
 export function Brand(){const {tr}=useApp();return <View style={styles.brand}><View style={styles.mark}><Text style={{color:c.white,fontSize:42,lineHeight:56}}>ॐ</Text></View><Text style={styles.brandText}>{tr('Sri G Vedic','ಶ್ರೀ ಜಿ ವೇದಿಕ್')}</Text><Text style={s.body}>{tr('Tradition · Knowledge · Service','ಸಂಪ್ರದಾಯ · ಜ್ಞಾನ · ಸೇವೆ')}</Text></View>;}
 export function WelcomeScreen({route,navigation}:NativeStackScreenProps<RootStackParamList,'Welcome'>){
-  const {lang,setLang,tr}=useApp();const [mode,setMode]=useState<'login'|'register'>(route.params?.mode||'login');
-  const [phone,setPhone]=useState(route.params?.phone||''),[name,setName]=useState(''),[place,setPlace]=useState(''),[age,setAge]=useState(''),[email,setEmail]=useState('');
-  const [busy,setBusy]=useState(false),[error,setError]=useState('');const locked=useRef(false);
-  useEffect(()=>{if(route.params?.mode)setMode(route.params.mode);if(route.params?.phone)setPhone(route.params.phone);},[route.params]);
-  async function submit(){
-    if(locked.current)return;setError('');
-    const normalized=normalizePhone(phone);
-    if(!validPhone(normalized)){setError(tr('Enter a valid 10-digit Indian mobile number.','ಸರಿಯಾದ 10 ಅಂಕಿಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.'));return;}
-    if(mode==='register'&&(name.trim().length<2||!validAge(age)||!validEmail(email))){setError(tr('Enter a name of at least 2 characters, a valid optional age (1–120) and email.','ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳ ಹೆಸರು, ಸರಿಯಾದ ಐಚ್ಛಿಕ ವಯಸ್ಸು (1–120) ಮತ್ತು ಇಮೇಲ್ ನಮೂದಿಸಿ.'));return;}
-    locked.current=true;setBusy(true);
-    try{
-      await api(mode==='register'?endpoints.register:endpoints.sendOtp,{method:'POST',body:mode==='register'?{phone:normalized,name:name.trim(),...(place.trim()?{place:place.trim()}:{}),...(age.trim()?{age:Number(age)}:{}),...(email.trim()?{email:email.trim()}: {})}:{phone:normalized}});
-      navigation.navigate('Otp',{phone:normalized});
-    }catch(e){if(e instanceof ApiError&&e.status===409&&mode==='register'){setMode('login');setError(tr('This number is already registered. Send a login OTP.','ಈ ಸಂಖ್ಯೆ ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಲಾಗಿನ್ OTP ಕಳುಹಿಸಿ.'));}else setError(errorMessage(e));}
-    finally{locked.current=false;setBusy(false);}
-  }
-  return <Screen auth style={{paddingTop:16}}><View style={[s.row,{justifyContent:'flex-end'}]}><Chip label="ಕನ್ನಡ" active={lang==='kn'} onPress={()=>setLang('kn')}/><Chip label="English" active={lang==='en'} onPress={()=>setLang('en')}/></View><Brand/>
-    <View style={[s.card,{padding:19}]}><View style={[s.row,{marginBottom:18}]}><Chip label={tr('Sign in','ಲಾಗಿನ್')} active={mode==='login'} onPress={()=>{if(!busy){setMode('login');setError('');}}}/><Chip label={tr('Register','ನೋಂದಣಿ')} active={mode==='register'} onPress={()=>{if(!busy){setMode('register');setError('');}}}/></View>
-    <Heading title={mode==='login'?tr('Welcome back','ಮರಳಿ ಸ್ವಾಗತ'):tr('Create your account','ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ')} note={mode==='login'?tr('Sign in securely with a one-time password.','ಒಂದು ಬಾರಿಯ OTP ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಲಾಗಿನ್ ಮಾಡಿ.'):tr('Enter your details. We will then send an OTP to verify your mobile number.','ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ. ನಂತರ ಪರಿಶೀಲನೆಗಾಗಿ OTP ಕಳುಹಿಸುತ್ತೇವೆ.')}/>
-    {mode==='register'&&<Field label={tr('Full name','ಪೂರ್ಣ ಹೆಸರು')} value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" editable={!busy}/>}
-    <Field label={tr('Mobile number (+91)','ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (+91)')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" maxLength={16} placeholder="98765 43210" editable={!busy}/>
-    {mode==='register'&&<><Field label={tr('Place (optional)','ಸ್ಥಳ (ಐಚ್ಛಿಕ)')} value={place} onChangeText={setPlace} editable={!busy}/><Field label={tr('Age (optional)','ವಯಸ್ಸು (ಐಚ್ಛಿಕ)')} value={age} onChangeText={setAge} keyboardType="number-pad" maxLength={3} editable={!busy}/><Field label={tr('Email (optional)','ಇಮೇಲ್ (ಐಚ್ಛಿಕ)')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" editable={!busy}/></>}
-    {!!error&&<Notice danger text={error}/>}<Button title={mode==='login'?tr('Send OTP','OTP ಕಳುಹಿಸಿ'):tr('Register & send OTP','ನೋಂದಣಿ ಮತ್ತು OTP ಕಳುಹಿಸಿ')} icon="arrow-forward-outline" loading={busy} onPress={submit}/></View>
-    <Button outline title={tr('Explore as a guest','ಅತಿಥಿಯಾಗಿ ಅನ್ವೇಷಿಸಿ')} disabled={busy} onPress={()=>navigation.reset({index:0,routes:[{name:'Main'}]})}/>
-  </Screen>;
+  const {lang,setLang,tr}=useApp();const [phone,setPhone]=useState(route.params?.phone||''),[busy,setBusy]=useState(false),[error,setError]=useState('');const lock=useRef(false);
+  async function submit(){if(lock.current)return;const number=normalizePhone(phone);if(!validPhone(number)){setError(tr('Enter a valid mobile number.','ಸರಿಯಾದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.'));return;}lock.current=true;setBusy(true);setError('');try{await api(endpoints.sendOtp,{method:'POST',body:{phone:number}});navigation.navigate('Otp',{phone:number});}catch(e){setError(errorMessage(e));}finally{lock.current=false;setBusy(false);}}
+  return <Screen auth><View style={[s.row,{justifyContent:'center'}]}><Chip label="ಕನ್ನಡ" active={lang==='kn'} onPress={()=>setLang('kn')}/><Chip label="English" active={lang==='en'} onPress={()=>setLang('en')}/></View><Brand/><View style={s.card}><Heading title={tr('Login with your mobile number','ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಲಾಗಿನ್ ಮಾಡಿ')}/><Field label={tr('Mobile number (+91)','ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (+91)')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={16} editable={!busy}/>{!!error&&<Notice danger text={error}/>}<Button title={tr('Send OTP','OTP ಕಳುಹಿಸಿ')} loading={busy} onPress={submit}/></View><Button outline title={tr('Explore as a guest','ಅತಿಥಿಯಾಗಿ ಅನ್ವೇಷಿಸಿ')} disabled={busy} onPress={()=>navigation.reset({index:0,routes:[{name:'Main'}]})}/></Screen>;
+}
+export function CompleteProfileScreen({route,navigation}:NativeStackScreenProps<RootStackParamList,'CompleteProfile'>){
+ const {tr,signIn}=useApp();const {phone,registrationToken}=route.params;
+ const [name,setName]=useState(''),[place,setPlace]=useState(''),[age,setAge]=useState(''),[email,setEmail]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');const lock=useRef(false);
+ async function submit(skip=false){if(lock.current)return;if(!skip&&(name.trim().length<2||!validAge(age)||!validEmail(email))){setError(tr('Check your name, age and email.','ಹೆಸರು, ವಯಸ್ಸು ಮತ್ತು ಇಮೇಲ್ ಪರಿಶೀಲಿಸಿ.'));return;}lock.current=true;setBusy(true);setError('');try{const result=await api<{token:string;user:User}>('/auth/profile',{method:'POST',token:registrationToken,body:skip?{name:'Member'}:{name:name.trim(),place:place.trim()||null,...(age.trim()?{age:Number(age)}:{}),...(email.trim()?{email:email.trim()}:{})}});await signIn(result.token,result.user);navigation.reset({index:0,routes:[{name:'Main'}]});}catch(e){setError(errorMessage(e));}finally{lock.current=false;setBusy(false);}}
+ return <Screen><Heading title={tr('Complete your profile','ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ')} note={'+91 '+phone}/><View style={s.card}><Field label={tr('Full name','ಪೂರ್ಣ ಹೆಸರು')} value={name} onChangeText={setName}/><Field label={tr('Place (optional)','ಸ್ಥಳ (ಐಚ್ಛಿಕ)')} value={place} onChangeText={setPlace}/><Field label={tr('Age (optional)','ವಯಸ್ಸು (ಐಚ್ಛಿಕ)')} value={age} onChangeText={setAge} keyboardType="number-pad"/><Field label={tr('Email (optional)','ಇಮೇಲ್ (ಐಚ್ಛಿಕ)')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"/>{!!error&&<Notice danger text={error}/>}<Button title={tr('Continue','ಮುಂದುವರಿಸಿ')} loading={busy} onPress={()=>void submit()}/><Button outline title={tr('Skip for now','ಈಗ ಬಿಟ್ಟುಬಿಡಿ')} disabled={busy} onPress={()=>void submit(true)}/></View></Screen>;
 }
 export function OtpScreen({route,navigation}:NativeStackScreenProps<RootStackParamList,'Otp'>){
   const {phone}=route.params;const {tr,signIn}=useApp();const [otp,setOtp]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState(''),[register,setRegister]=useState(false);
@@ -46,7 +30,7 @@ export function OtpScreen({route,navigation}:NativeStackScreenProps<RootStackPar
   async function verify(){
     if(lock.current)return;if(!validOtp(otp)){setError(tr('Enter the six-digit OTP.','6 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.'));return;}
     lock.current=true;setBusy(true);setError('');setInfo('');setRegister(false);
-    try{const result=await api<{token:string;user:User}>(endpoints.verifyOtp,{method:'POST',body:{phone,otp}});await signIn(result.token,result.user);navigation.reset({index:0,routes:[{name:'Main'}]});}
+    try{const result=await api<{token?:string;user?:User;registrationToken?:string;requiresProfile?:boolean}>(endpoints.verifyOtp,{method:'POST',body:{phone,otp}});if(result.registrationToken&&result.requiresProfile){navigation.replace('CompleteProfile',{phone,registrationToken:result.registrationToken});return;}if(!result.token||!result.user)throw new Error("Invalid sign-in response");await signIn(result.token,result.user);navigation.reset({index:0,routes:[{name:'Main'}]});}
     catch(e){if(e instanceof ApiError&&e.status===404){setRegister(true);setError(tr('Your number is not registered. Create an account to receive a fresh OTP.','ನಿಮ್ಮ ಸಂಖ್ಯೆ ನೋಂದಾಯಿಸಿಲ್ಲ. ಹೊಸ OTP ಪಡೆಯಲು ಖಾತೆ ರಚಿಸಿ.'));}else setError(errorMessage(e));}finally{lock.current=false;setBusy(false);}
   }
   async function resend(){if(lock.current||seconds)return;lock.current=true;setBusy(true);setError('');setInfo('');try{await api(endpoints.sendOtp,{method:'POST',body:{phone}});setOtp('');setResendAt(Date.now()+30_000);setInfo(tr('A new OTP was requested.','ಹೊಸ OTP ವಿನಂತಿಸಲಾಗಿದೆ.'));}catch(e){setError(errorMessage(e));}finally{lock.current=false;setBusy(false);}}

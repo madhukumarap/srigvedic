@@ -67,6 +67,27 @@ export const resources = {
     [select("status","Booking status",bookingStatus,{hint:"Administrative booking status is not proof of payment."})],
     [col("userId","Customer ID"),col("templeId","Temple ID"),col("poojaId","Pooja ID"),col("scheduledAt","Scheduled","datetime"),col("amount","Amount","money"),col("status","Status","status")],
     {canCreate:false,statusKey:"status",detailKeys:["userId","templeId","poojaId","panditId","scheduledAt","devoteeDetails","amount","status","createdAt"]}),
+  astrologers: common("Astrologers","Astrologer","Approve verified astrologer applications; deactivate accounts when necessary.",UserRound,["name"],
+    [{name:"approved",label:"Approved",type:"boolean"},{name:"active",label:"Active",type:"boolean"}],
+    [col("userId","Account ID"),col("specialization","Specialization"),col("languages","Languages"),col("experience","Years","number"),col("approved","Approval","status"),col("available","Availability","status"),col("active","Active","status")],
+    {canCreate:false,statusKey:"approved",detailKeys:["name","nameKn","bio","imageUrl","createdAt"]}),
+  consultations: common("Astrology consultations","Consultation","Review request metadata. The consultation messages and birth details remain private.",CalendarCheck,["topic"],
+    [],[col("customerId","Customer ID"),col("astrologerId","Astrologer ID"),col("topic","Topic"),col("status","Status","status"),col("scheduledAt","Preferred time","datetime")],
+    {canCreate:false,canEdit:false,statusKey:"status"}),
+  serviceRequests: common("Service requests","Service request","Review pooja, event arrangement and Vastu requests.",HeartHandshake,["title"],
+    [select("status","Status",bookingStatus)], [col("kind","Service"),col("userId","Customer ID"),col("panditName","Purohit"),col("contact","Mobile"),col("place","Place"),col("scheduledAt","Preferred time","datetime"),col("status","Status","status")],
+    {canCreate:false,statusKey:"status",detailKeys:["details","createdAt"]}),
+  directoryLinks: common("Training, temple & campaign links","Link","Publish WhatsApp training groups, temple service URLs and homepage campaigns.",BookOpen,["title","titleKn"],
+    [select("kind","Section",["ASTROLOGY_TRAINING","VEDA_TRAINING","MANTRA_TRAINING","TEMPLE_SERVICE","CAMPAIGN"]),text("title","Title",{required:true}),titleKn,description,text("url","HTTPS link",{required:true,type:"url"}),integer("sortOrder","Display order",{required:true,defaultValue:"0"}),active],
+    [col("kind","Section"),col("url","Link"),col("sortOrder","Order","number"),col("active","Visibility","status")]),
+  communities: common("Communities","Community","Review and moderate member-created communities.",Users,["name"],
+    [active],[col("ownerId","Owner ID"),col("description","Description"),col("active","Visibility","status")],{canCreate:false}),
+  communityPosts: common("Community posts","Community post","Moderate posts and hide inappropriate content.",BookOpen,["id"],
+    [active],[col("communityId","Community ID"),col("authorName","Author"),col("body","Post"),col("active","Visibility","status")],{canCreate:false}),
+  shopOrders: common("Shop orders (COD)","Shop order","Review customer orders and manage fulfilment. Cancelling before shipping restores stock.",ShoppingBag,["id"],
+    [select("status","Order status",["PENDING","PROCESSING","SHIPPED","DELIVERED","CANCELLED"])],
+    [col("userId","Customer ID"),col("total","Total","money"),col("contact","Contact"),col("paymentMethod","Payment"),col("status","Status","status"),col("createdAt","Created","datetime")],
+    {canCreate:false,statusKey:"status",detailKeys:["items","shippingAddress"]}),
   roomBookings: common("Room bookings","Room booking","Review accommodation reservations and administrative status.",Bed,["id"],
     [select("status","Booking status",bookingStatus,{hint:"Dates are read-only here to avoid bypassing the availability check."})],
     [col("userId","Customer ID"),col("roomId","Room ID"),col("checkIn","Check-in","date"),col("checkOut","Check-out","date"),col("guests","Guests","number"),col("amount","Amount","money"),col("status","Status","status")],
@@ -79,17 +100,23 @@ export type AdminRole=typeof roles[number];
 export type AdminUser={id:number|string;name?:string;email?:string;role:AdminRole;isActive?:boolean};
 export const isAdmin=(user:unknown):user is AdminUser=>!!user&&typeof user==="object"&&"id" in user&&"role" in user&&roles.includes(user.role as AdminRole)&&(!("isActive" in user)||user.isActive!==false);
 const createRoles:AdminRole[]=["SUPER_ADMIN","CONTENT_ADMIN","TEMPLE_ADMIN","STORE_ADMIN"];
+export function canView(resource:ResourceKey,role:AdminRole){
+  return ["astrologers","consultations","directoryLinks","communities","communityPosts"].includes(resource)?["SUPER_ADMIN","CONTENT_ADMIN"].includes(role):resource==="shopOrders"?["SUPER_ADMIN","STORE_ADMIN","FINANCE_ADMIN"].includes(role):resource==="serviceRequests"?["SUPER_ADMIN","CONTENT_ADMIN","TEMPLE_ADMIN"].includes(role):roles.includes(role);
+}
 export function permissions(resource:ResourceKey, role:AdminRole, flags={userEdit:false,delete:false}){
   const config=resources[resource], validAdmin=roles.includes(role);
-  return {create:validAdmin&&config.canCreate&&createRoles.includes(role),
-    edit:validAdmin&&(config.canEdit||(resource==="users"&&flags.userEdit&&role==="SUPER_ADMIN")),
-    delete:validAdmin&&flags.delete&&role==="SUPER_ADMIN"&&config.canCreate};
+  const newContent = ["astrologers","consultations","directoryLinks","communities","communityPosts"].includes(resource);
+  const scope = newContent?["SUPER_ADMIN","CONTENT_ADMIN"].includes(role):resource==="shopOrders"?["SUPER_ADMIN","STORE_ADMIN","FINANCE_ADMIN"].includes(role):resource==="serviceRequests"?["SUPER_ADMIN","CONTENT_ADMIN","TEMPLE_ADMIN"].includes(role):validAdmin;
+  const isNew=newContent||resource==="shopOrders"||resource==="serviceRequests";
+  return {create:scope&&validAdmin&&config.canCreate&&createRoles.includes(role),
+    edit:scope&&validAdmin&&(config.canEdit||(resource==="users"&&flags.userEdit&&role==="SUPER_ADMIN")),
+    delete:!isNew&&validAdmin&&flags.delete&&role==="SUPER_ADMIN"&&config.canCreate};
 }
 export const navGroups:{title:string;items:ResourceKey[]}[]=[
-  {title:"Administration",items:["users"]},{title:"Commerce",items:["products","orders"]},
-  {title:"Temple management",items:["temples","pandits","poojas","rooms","poojaBookings","roomBookings"]},
-  {title:"Learning & publishing",items:["courses","publications"]},{title:"Content & community",items:["services","events","panchanga"]}
+  {title:"Administration",items:["users"]},{title:"Commerce",items:["products","orders","shopOrders"]},
+  {title:"Astrology & services",items:["astrologers","consultations","serviceRequests"]},{title:"Temple management",items:["temples","pandits","poojas","rooms","poojaBookings","roomBookings"]},
+  {title:"Learning & publishing",items:["courses","publications"]},{title:"Content & community",items:["services","events","panchanga","directoryLinks","communities","communityPosts"]}
 ];
 export const overviewMetrics:{key:string;resource:ResourceKey;label:string}[]=[
-  {key:"users",resource:"users",label:"Registered users"},{key:"products",resource:"products",label:"Products"},{key:"orders",resource:"orders",label:"Orders"},{key:"poojaBookings",resource:"poojaBookings",label:"Pooja bookings"},{key:"roomBookings",resource:"roomBookings",label:"Room bookings"}
+  {key:"users",resource:"users",label:"Registered users"},{key:"products",resource:"products",label:"Products"},{key:"orders",resource:"orders",label:"Orders"},{key:"poojaBookings",resource:"poojaBookings",label:"Pooja bookings"},{key:"roomBookings",resource:"roomBookings",label:"Room bookings"},{key:"astrologers",resource:"astrologers",label:"Astrologers"},{key:"consultations",resource:"consultations",label:"Consultations"},{key:"serviceRequests",resource:"serviceRequests",label:"Service requests"},{key:"shopOrders",resource:"shopOrders",label:"Shop orders (COD)"}
 ];

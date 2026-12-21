@@ -87,15 +87,22 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.srigvedic"
+    namespace 'com.srigvedic.app'
     defaultConfig {
-        applicationId "com.srigvedic"
+        applicationId 'com.srigvedic.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
+
+    // Fix Windows CMake and Ninja long path issue
+    externalNativeBuild {
+        cmake {
+            arguments "-DCMAKE_OBJECT_PATH_MAX=1024"
+        }
+    }
     }
     signingConfigs {
         debug {

@@ -12,7 +12,7 @@ export class PendingVerificationError extends Error{
 }
 export async function retryVerification(error:PendingVerificationError,token:string){
   const result=await api<{status:string}>(endpoints.verifyPayment,{method:'POST',token,body:error.details});
-  if(result.status!=='AUTHORIZED'&&result.status!=='CAPTURED')throw error;
+  if(result.status!=='CAPTURED')throw error;
 }
 export async function makeBookingPayment(payment:BookingPayment,token:string,user:User){
   if(!canUseRazorpay())throw new Error('Booking payments are disabled or the native Razorpay module is not available.');

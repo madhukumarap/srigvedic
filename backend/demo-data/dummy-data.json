@@ -1,0 +1,5271 @@
+{
+  "description": "Synthetic Sri G Vedic v2 fixtures. Never use in production. References resolve to inserted IDs, dates relative to seed day.",
+  "groups": [
+    {
+      "group": "customers",
+      "model": "User",
+      "records": [
+        {
+          "key": "customers:01",
+          "data": {
+            "name": "[DEMO] Ananya Tester",
+            "phone": "0001000001",
+            "email": "customer1@example.invalid",
+            "age": 24,
+            "place": "Bengaluru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:02",
+          "data": {
+            "name": "[DEMO] Kiran Tester",
+            "phone": "0001000002",
+            "email": "customer2@example.invalid",
+            "age": 25,
+            "place": "Mysuru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:03",
+          "data": {
+            "name": "[DEMO] Nandini Tester",
+            "phone": "0001000003",
+            "email": "customer3@example.invalid",
+            "age": 26,
+            "place": "Tumakuru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:04",
+          "data": {
+            "name": "[DEMO] Vikram Tester",
+            "phone": "0001000004",
+            "email": "customer4@example.invalid",
+            "age": 27,
+            "place": "Hassan",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:05",
+          "data": {
+            "name": "[DEMO] Meera Tester",
+            "phone": "0001000005",
+            "email": "customer5@example.invalid",
+            "age": 28,
+            "place": "Mandya",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:06",
+          "data": {
+            "name": "[DEMO] Arjun Tester",
+            "phone": "0001000006",
+            "email": "customer6@example.invalid",
+            "age": 29,
+            "place": "Shivamogga",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:07",
+          "data": {
+            "name": "[DEMO] Kavya Tester",
+            "phone": "0001000007",
+            "email": "customer7@example.invalid",
+            "age": 30,
+            "place": "Udupi",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:08",
+          "data": {
+            "name": "[DEMO] Sanjay Tester",
+            "phone": "0001000008",
+            "email": "customer8@example.invalid",
+            "age": 31,
+            "place": "Dharwad",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:09",
+          "data": {
+            "name": "[DEMO] Deepa Tester",
+            "phone": "0001000009",
+            "email": "customer9@example.invalid",
+            "age": 32,
+            "place": "Belagavi",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "customers:10",
+          "data": {
+            "name": "[DEMO] Rahul Tester",
+            "phone": "0001000010",
+            "email": "customer10@example.invalid",
+            "age": 33,
+            "place": "Chikkamagaluru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "astrologerAccounts",
+      "model": "User",
+      "records": [
+        {
+          "key": "astrologerAccounts:01",
+          "data": {
+            "name": "[DEMO] Acharya Arun Shastri",
+            "phone": "0002000001",
+            "email": "astrologer1@example.invalid",
+            "age": 35,
+            "place": "Bengaluru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:02",
+          "data": {
+            "name": "[DEMO] Jyotishi Bhavana Rao",
+            "phone": "0002000002",
+            "email": "astrologer2@example.invalid",
+            "age": 36,
+            "place": "Mysuru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:03",
+          "data": {
+            "name": "[DEMO] Acharya Chetan Bhat",
+            "phone": "0002000003",
+            "email": "astrologer3@example.invalid",
+            "age": 37,
+            "place": "Tumakuru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:04",
+          "data": {
+            "name": "[DEMO] Jyotishi Divya Joshi",
+            "phone": "0002000004",
+            "email": "astrologer4@example.invalid",
+            "age": 38,
+            "place": "Hassan",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:05",
+          "data": {
+            "name": "[DEMO] Acharya Eshan Sharma",
+            "phone": "0002000005",
+            "email": "astrologer5@example.invalid",
+            "age": 39,
+            "place": "Mandya",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:06",
+          "data": {
+            "name": "[DEMO] Jyotishi Gauri Deshpande",
+            "phone": "0002000006",
+            "email": "astrologer6@example.invalid",
+            "age": 40,
+            "place": "Shivamogga",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:07",
+          "data": {
+            "name": "[DEMO] Acharya Harish Hegde",
+            "phone": "0002000007",
+            "email": "astrologer7@example.invalid",
+            "age": 41,
+            "place": "Udupi",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:08",
+          "data": {
+            "name": "[DEMO] Jyotishi Indira Murthy",
+            "phone": "0002000008",
+            "email": "astrologer8@example.invalid",
+            "age": 42,
+            "place": "Dharwad",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:09",
+          "data": {
+            "name": "[DEMO] Acharya Jayant Rao",
+            "phone": "0002000009",
+            "email": "astrologer9@example.invalid",
+            "age": 43,
+            "place": "Belagavi",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        },
+        {
+          "key": "astrologerAccounts:10",
+          "data": {
+            "name": "[DEMO] Jyotishi Kalyani Bhat",
+            "phone": "0002000010",
+            "email": "astrologer10@example.invalid",
+            "age": 44,
+            "place": "Chikkamagaluru",
+            "role": "CUSTOMER",
+            "isActive": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "astrologers",
+      "model": "SgvAstrologer",
+      "records": [
+        {
+          "key": "astrologers:01",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:01",
+              "$field": "id"
+            },
+            "name": "[DEMO] Acharya Arun Shastri",
+            "specialization": "Vedic astrology",
+            "languages": "Kannada, English",
+            "experience": 5,
+            "bio": "Demo fixture only. Fictional practitioner specializing in vedic astrology. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:02",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:02",
+              "$field": "id"
+            },
+            "name": "[DEMO] Jyotishi Bhavana Rao",
+            "specialization": "Career guidance",
+            "languages": "Kannada, Sanskrit",
+            "experience": 7,
+            "bio": "Demo fixture only. Fictional practitioner specializing in career guidance. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:03",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:03",
+              "$field": "id"
+            },
+            "name": "[DEMO] Acharya Chetan Bhat",
+            "specialization": "Marriage compatibility",
+            "languages": "Kannada, Hindi, English",
+            "experience": 9,
+            "bio": "Demo fixture only. Fictional practitioner specializing in marriage compatibility. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:04",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:04",
+              "$field": "id"
+            },
+            "name": "[DEMO] Jyotishi Divya Joshi",
+            "specialization": "Birth chart study",
+            "languages": "Kannada, English",
+            "experience": 11,
+            "bio": "Demo fixture only. Fictional practitioner specializing in birth chart study. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:05",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:05",
+              "$field": "id"
+            },
+            "name": "[DEMO] Acharya Eshan Sharma",
+            "specialization": "Muhurta selection",
+            "languages": "Kannada, Sanskrit",
+            "experience": 13,
+            "bio": "Demo fixture only. Fictional practitioner specializing in muhurta selection. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:06",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:06",
+              "$field": "id"
+            },
+            "name": "[DEMO] Jyotishi Gauri Deshpande",
+            "specialization": "Vastu consultation",
+            "languages": "Kannada, Hindi, English",
+            "experience": 15,
+            "bio": "Demo fixture only. Fictional practitioner specializing in vastu consultation. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:07",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:07",
+              "$field": "id"
+            },
+            "name": "[DEMO] Acharya Harish Hegde",
+            "specialization": "Traditional Panchanga",
+            "languages": "Kannada, English",
+            "experience": 17,
+            "bio": "Demo fixture only. Fictional practitioner specializing in traditional panchanga. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:08",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:08",
+              "$field": "id"
+            },
+            "name": "[DEMO] Jyotishi Indira Murthy",
+            "specialization": "Education guidance",
+            "languages": "Kannada, Sanskrit",
+            "experience": 19,
+            "bio": "Demo fixture only. Fictional practitioner specializing in education guidance. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:09",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:09",
+              "$field": "id"
+            },
+            "name": "[DEMO] Acharya Jayant Rao",
+            "specialization": "Family wellbeing",
+            "languages": "Kannada, Hindi, English",
+            "experience": 21,
+            "bio": "Demo fixture only. Fictional practitioner specializing in family wellbeing. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        },
+        {
+          "key": "astrologers:10",
+          "data": {
+            "userId": {
+              "$ref": "astrologerAccounts:10",
+              "$field": "id"
+            },
+            "name": "[DEMO] Jyotishi Kalyani Bhat",
+            "specialization": "Spiritual guidance",
+            "languages": "Kannada, English",
+            "experience": 23,
+            "bio": "Demo fixture only. Fictional practitioner specializing in spiritual guidance. Available for sample consultations.",
+            "approved": true,
+            "available": true,
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "consultations",
+      "model": "SgvConsultation",
+      "records": [
+        {
+          "key": "consultations:01",
+          "data": {
+            "customerId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:01",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:01",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:01",
+              "$field": "name"
+            },
+            "topic": "Career",
+            "question": "Demo fixture only. What should I consider while planning a career change?",
+            "birthDate": "1991-01-15",
+            "birthTime": "07:30",
+            "birthPlace": "Bengaluru",
+            "scheduledAt": {
+              "$days": 2,
+              "hour": 10
+            },
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "consultations:02",
+          "data": {
+            "customerId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:02",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:02",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:02",
+              "$field": "name"
+            },
+            "topic": "Marriage",
+            "question": "Demo fixture only. What factors are considered in traditional compatibility matching?",
+            "birthDate": "1992-02-15",
+            "birthTime": "08:30",
+            "birthPlace": "Mysuru",
+            "scheduledAt": {
+              "$days": 3,
+              "hour": 10
+            },
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "consultations:03",
+          "data": {
+            "customerId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:03",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:03",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:03",
+              "$field": "name"
+            },
+            "topic": "Education",
+            "question": "Demo fixture only. How can I plan my next education step?",
+            "birthDate": "1993-03-15",
+            "birthTime": "09:30",
+            "birthPlace": "Tumakuru",
+            "scheduledAt": {
+              "$days": 4,
+              "hour": 10
+            },
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "consultations:04",
+          "data": {
+            "customerId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:04",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:04",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:04",
+              "$field": "name"
+            },
+            "topic": "Business",
+            "question": "Demo fixture only. What is the traditional approach to choosing a business launch date?",
+            "birthDate": "1994-04-15",
+            "birthTime": "10:30",
+            "birthPlace": "Hassan",
+            "scheduledAt": {
+              "$days": 5,
+              "hour": 10
+            },
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "consultations:05",
+          "data": {
+            "customerId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:05",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:05",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:05",
+              "$field": "name"
+            },
+            "topic": "Family",
+            "question": "Demo fixture only. How can we plan a family ceremony together?",
+            "birthDate": "1995-05-15",
+            "birthTime": "11:30",
+            "birthPlace": "Mandya",
+            "scheduledAt": {
+              "$days": 6,
+              "hour": 10
+            },
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "consultations:06",
+          "data": {
+            "customerId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:06",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:06",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:06",
+              "$field": "name"
+            },
+            "topic": "Vastu",
+            "question": "Demo fixture only. What information is needed for a traditional home Vastu consultation?",
+            "birthDate": "1996-06-15",
+            "birthTime": "12:30",
+            "birthPlace": "Shivamogga",
+            "scheduledAt": {
+              "$days": 7,
+              "hour": 10
+            },
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "consultations:07",
+          "data": {
+            "customerId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:07",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:07",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:07",
+              "$field": "name"
+            },
+            "topic": "Muhurta",
+            "question": "Demo fixture only. How do I choose a suitable ceremony date?",
+            "birthDate": "1997-07-15",
+            "birthTime": "13:30",
+            "birthPlace": "Udupi",
+            "scheduledAt": {
+              "$days": 8,
+              "hour": 10
+            },
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "consultations:08",
+          "data": {
+            "customerId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:08",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:08",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:08",
+              "$field": "name"
+            },
+            "topic": "Monthly guidance",
+            "question": "Demo fixture only. Can we discuss general themes for the coming month?",
+            "birthDate": "1991-08-15",
+            "birthTime": "14:30",
+            "birthPlace": "Dharwad",
+            "scheduledAt": {
+              "$days": 9,
+              "hour": 10
+            },
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "consultations:09",
+          "data": {
+            "customerId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:09",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:09",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:09",
+              "$field": "name"
+            },
+            "topic": "Spiritual practice",
+            "question": "Demo fixture only. How can I build a regular spiritual practice?",
+            "birthDate": "1992-09-15",
+            "birthTime": "15:30",
+            "birthPlace": "Belagavi",
+            "scheduledAt": {
+              "$days": 10,
+              "hour": 10
+            },
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "consultations:10",
+          "data": {
+            "customerId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "astrologerId": {
+              "$ref": "astrologers:10",
+              "$field": "id"
+            },
+            "customerName": {
+              "$ref": "customers:10",
+              "$field": "name"
+            },
+            "astrologerName": {
+              "$ref": "astrologers:10",
+              "$field": "name"
+            },
+            "topic": "Personal growth",
+            "question": "Demo fixture only. What questions should I prepare for a general reading?",
+            "birthDate": "1993-01-15",
+            "birthTime": "16:30",
+            "birthPlace": "Chikkamagaluru",
+            "scheduledAt": {
+              "$days": 11,
+              "hour": 10
+            },
+            "status": "CANCELLED"
+          }
+        }
+      ]
+    },
+    {
+      "group": "consultationMessages",
+      "model": "SgvConsultationMessage",
+      "records": [
+        {
+          "key": "consultationMessages:01",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:02",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "senderRole": "CUSTOMER",
+            "body": "Demo fixture only. Hello, I would like to understand the consultation process."
+          }
+        },
+        {
+          "key": "consultationMessages:02",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:02",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "astrologerAccounts:02",
+              "$field": "id"
+            },
+            "senderRole": "ASTROLOGER",
+            "body": "Demo fixture only. Thank you. We can discuss your question and the traditional context during the session."
+          }
+        },
+        {
+          "key": "consultationMessages:03",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:03",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "senderRole": "CUSTOMER",
+            "body": "Demo fixture only. Hello, I would like to understand the consultation process."
+          }
+        },
+        {
+          "key": "consultationMessages:04",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:03",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "astrologerAccounts:03",
+              "$field": "id"
+            },
+            "senderRole": "ASTROLOGER",
+            "body": "Demo fixture only. Thank you. We can discuss your question and the traditional context during the session."
+          }
+        },
+        {
+          "key": "consultationMessages:05",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:04",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "senderRole": "CUSTOMER",
+            "body": "Demo fixture only. Hello, I would like to understand the consultation process."
+          }
+        },
+        {
+          "key": "consultationMessages:06",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:04",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "astrologerAccounts:04",
+              "$field": "id"
+            },
+            "senderRole": "ASTROLOGER",
+            "body": "Demo fixture only. Thank you. We can discuss your question and the traditional context during the session."
+          }
+        },
+        {
+          "key": "consultationMessages:07",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:06",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "senderRole": "CUSTOMER",
+            "body": "Demo fixture only. Hello, I would like to understand the consultation process."
+          }
+        },
+        {
+          "key": "consultationMessages:08",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:06",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "astrologerAccounts:06",
+              "$field": "id"
+            },
+            "senderRole": "ASTROLOGER",
+            "body": "Demo fixture only. Thank you. We can discuss your question and the traditional context during the session."
+          }
+        },
+        {
+          "key": "consultationMessages:09",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:08",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "senderRole": "CUSTOMER",
+            "body": "Demo fixture only. Hello, I would like to understand the consultation process."
+          }
+        },
+        {
+          "key": "consultationMessages:10",
+          "data": {
+            "consultationId": {
+              "$ref": "consultations:08",
+              "$field": "id"
+            },
+            "senderId": {
+              "$ref": "astrologerAccounts:08",
+              "$field": "id"
+            },
+            "senderRole": "ASTROLOGER",
+            "body": "Demo fixture only. Thank you. We can discuss your question and the traditional context during the session."
+          }
+        }
+      ]
+    },
+    {
+      "group": "productCategories",
+      "model": "ProductCategory",
+      "records": [
+        {
+          "key": "productCategories:01",
+          "data": {
+            "name": "[DEMO] Pooja essentials",
+            "slug": "sgv-demo-pooja-essentials",
+            "description": "Demo fixture only. Pooja essentials category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:02",
+          "data": {
+            "name": "[DEMO] Incense",
+            "slug": "sgv-demo-incense",
+            "description": "Demo fixture only. Incense category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:03",
+          "data": {
+            "name": "[DEMO] Lamps",
+            "slug": "sgv-demo-lamps",
+            "description": "Demo fixture only. Lamps category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:04",
+          "data": {
+            "name": "[DEMO] Ritual vessels",
+            "slug": "sgv-demo-ritual-vessels",
+            "description": "Demo fixture only. Ritual vessels category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:05",
+          "data": {
+            "name": "[DEMO] Sacred threads",
+            "slug": "sgv-demo-sacred-threads",
+            "description": "Demo fixture only. Sacred threads category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:06",
+          "data": {
+            "name": "[DEMO] Flowers and garlands",
+            "slug": "sgv-demo-flowers-and-garlands",
+            "description": "Demo fixture only. Flowers and garlands category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:07",
+          "data": {
+            "name": "[DEMO] Sandalwood",
+            "slug": "sgv-demo-sandalwood",
+            "description": "Demo fixture only. Sandalwood category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:08",
+          "data": {
+            "name": "[DEMO] Prasada supplies",
+            "slug": "sgv-demo-prasada-supplies",
+            "description": "Demo fixture only. Prasada supplies category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:09",
+          "data": {
+            "name": "[DEMO] Homa supplies",
+            "slug": "sgv-demo-homa-supplies",
+            "description": "Demo fixture only. Homa supplies category.",
+            "active": true
+          }
+        },
+        {
+          "key": "productCategories:10",
+          "data": {
+            "name": "[DEMO] Books and accessories",
+            "slug": "sgv-demo-books-and-accessories",
+            "description": "Demo fixture only. Books and accessories category.",
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "products",
+      "model": "Product",
+      "records": [
+        {
+          "key": "products:01",
+          "data": {
+            "name": "[DEMO] Kumkum and turmeric set",
+            "nameKn": "ಕುಂಕುಮ ಮತ್ತು ಅರಿಶಿನ",
+            "description": "Demo fixture only. Sample kumkum and turmeric set for the pooja supplies catalogue.",
+            "price": 89,
+            "stock": 40,
+            "sku": "SGV-DEMO-001",
+            "slug": "sgv-demo-kumkum-and-turmeric-set",
+            "categoryId": {
+              "$ref": "productCategories:01",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:02",
+          "data": {
+            "name": "[DEMO] Sandalwood incense sticks",
+            "nameKn": "ಚಂದನ ಧೂಪದ ಕಡ್ಡಿಗಳು",
+            "description": "Demo fixture only. Sample sandalwood incense sticks for the pooja supplies catalogue.",
+            "price": 120,
+            "stock": 45,
+            "sku": "SGV-DEMO-002",
+            "slug": "sgv-demo-sandalwood-incense-sticks",
+            "categoryId": {
+              "$ref": "productCategories:02",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:03",
+          "data": {
+            "name": "[DEMO] Brass diya",
+            "nameKn": "ಹಿತ್ತಾಳೆ ದೀಪ",
+            "description": "Demo fixture only. Sample brass diya for the pooja supplies catalogue.",
+            "price": 349,
+            "stock": 50,
+            "sku": "SGV-DEMO-003",
+            "slug": "sgv-demo-brass-diya",
+            "categoryId": {
+              "$ref": "productCategories:03",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:04",
+          "data": {
+            "name": "[DEMO] Copper kalasha",
+            "nameKn": "ತಾಮ್ರ ಕಲಶ",
+            "description": "Demo fixture only. Sample copper kalasha for the pooja supplies catalogue.",
+            "price": 599,
+            "stock": 55,
+            "sku": "SGV-DEMO-004",
+            "slug": "sgv-demo-copper-kalasha",
+            "categoryId": {
+              "$ref": "productCategories:04",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:05",
+          "data": {
+            "name": "[DEMO] Cotton pooja thread",
+            "nameKn": "ಪೂಜಾ ದಾರ",
+            "description": "Demo fixture only. Sample cotton pooja thread for the pooja supplies catalogue.",
+            "price": 45,
+            "stock": 60,
+            "sku": "SGV-DEMO-005",
+            "slug": "sgv-demo-cotton-pooja-thread",
+            "categoryId": {
+              "$ref": "productCategories:05",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:06",
+          "data": {
+            "name": "[DEMO] Decorative flower garland",
+            "nameKn": "ಹೂವಿನ ಮಾಲೆ",
+            "description": "Demo fixture only. Sample decorative flower garland for the pooja supplies catalogue.",
+            "price": 199,
+            "stock": 65,
+            "sku": "SGV-DEMO-006",
+            "slug": "sgv-demo-decorative-flower-garland",
+            "categoryId": {
+              "$ref": "productCategories:06",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:07",
+          "data": {
+            "name": "[DEMO] Sandalwood paste",
+            "nameKn": "ಚಂದನದ ಲೇಪ",
+            "description": "Demo fixture only. Sample sandalwood paste for the pooja supplies catalogue.",
+            "price": 179,
+            "stock": 70,
+            "sku": "SGV-DEMO-007",
+            "slug": "sgv-demo-sandalwood-paste",
+            "categoryId": {
+              "$ref": "productCategories:07",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:08",
+          "data": {
+            "name": "[DEMO] Prasada bowl",
+            "nameKn": "ಪ್ರಸಾದ ಬಟ್ಟಲು",
+            "description": "Demo fixture only. Sample prasada bowl for the pooja supplies catalogue.",
+            "price": 149,
+            "stock": 75,
+            "sku": "SGV-DEMO-008",
+            "slug": "sgv-demo-prasada-bowl",
+            "categoryId": {
+              "$ref": "productCategories:08",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:09",
+          "data": {
+            "name": "[DEMO] Homa samagri kit",
+            "nameKn": "ಹೋಮ ಸಾಮಗ್ರಿ ಕಿಟ್",
+            "description": "Demo fixture only. Sample homa samagri kit for the pooja supplies catalogue.",
+            "price": 499,
+            "stock": 80,
+            "sku": "SGV-DEMO-009",
+            "slug": "sgv-demo-homa-samagri-kit",
+            "categoryId": {
+              "$ref": "productCategories:09",
+              "$field": "id"
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "products:10",
+          "data": {
+            "name": "[DEMO] Pooja handbook",
+            "nameKn": "ಪೂಜಾ ಕೈಪಿಡಿ",
+            "description": "Demo fixture only. Sample pooja handbook for the pooja supplies catalogue.",
+            "price": 249,
+            "stock": 85,
+            "sku": "SGV-DEMO-010",
+            "slug": "sgv-demo-pooja-handbook",
+            "categoryId": {
+              "$ref": "productCategories:10",
+              "$field": "id"
+            },
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "temples",
+      "model": "Temple",
+      "records": [
+        {
+          "key": "temples:01",
+          "data": {
+            "name": "[DEMO] Ananta Ganapathi Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Bengaluru, Karnataka",
+            "place": "Bengaluru",
+            "city": "Bengaluru",
+            "district": "Bengaluru",
+            "contactPhone": "0003000001",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:02",
+          "data": {
+            "name": "[DEMO] Shanti Shiva Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Mysuru, Karnataka",
+            "place": "Mysuru",
+            "city": "Mysuru",
+            "district": "Mysuru",
+            "contactPhone": "0003000002",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:03",
+          "data": {
+            "name": "[DEMO] Veda Lakshmi Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Tumakuru, Karnataka",
+            "place": "Tumakuru",
+            "city": "Tumakuru",
+            "district": "Tumakuru",
+            "contactPhone": "0003000003",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:04",
+          "data": {
+            "name": "[DEMO] Mangala Hanuman Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Hassan, Karnataka",
+            "place": "Hassan",
+            "city": "Hassan",
+            "district": "Hassan",
+            "contactPhone": "0003000004",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:05",
+          "data": {
+            "name": "[DEMO] Sowmya Devi Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Mandya, Karnataka",
+            "place": "Mandya",
+            "city": "Mandya",
+            "district": "Mandya",
+            "contactPhone": "0003000005",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:06",
+          "data": {
+            "name": "[DEMO] Jnana Saraswati Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Shivamogga, Karnataka",
+            "place": "Shivamogga",
+            "city": "Shivamogga",
+            "district": "Shivamogga",
+            "contactPhone": "0003000006",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:07",
+          "data": {
+            "name": "[DEMO] Pranava Vishnu Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Udupi, Karnataka",
+            "place": "Udupi",
+            "city": "Udupi",
+            "district": "Udupi",
+            "contactPhone": "0003000007",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:08",
+          "data": {
+            "name": "[DEMO] Chaitanya Subrahmanya Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Dharwad, Karnataka",
+            "place": "Dharwad",
+            "city": "Dharwad",
+            "district": "Dharwad",
+            "contactPhone": "0003000008",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:09",
+          "data": {
+            "name": "[DEMO] Sampoorna Durga Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Belagavi, Karnataka",
+            "place": "Belagavi",
+            "city": "Belagavi",
+            "district": "Belagavi",
+            "contactPhone": "0003000009",
+            "active": true
+          }
+        },
+        {
+          "key": "temples:10",
+          "data": {
+            "name": "[DEMO] Ananda Krishna Temple",
+            "description": "Demo fixture only. Fictional temple profile for application testing; not a real place.",
+            "address": "Demo temple campus, Chikkamagaluru, Karnataka",
+            "place": "Chikkamagaluru",
+            "city": "Chikkamagaluru",
+            "district": "Chikkamagaluru",
+            "contactPhone": "0003000010",
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "pandits",
+      "model": "Pandit",
+      "records": [
+        {
+          "key": "pandits:01",
+          "data": {
+            "name": "[DEMO] Raghav Shastri",
+            "phone": "0004000001",
+            "email": "pandit1@example.invalid",
+            "specialization": "Ganapati Homa",
+            "experience": 5,
+            "bio": "Demo fixture only. Fictional purohit for Ganapati Homa.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:02",
+          "data": {
+            "name": "[DEMO] Mohan Shastri",
+            "phone": "0004000002",
+            "email": "pandit2@example.invalid",
+            "specialization": "Satyanarayana Pooja",
+            "experience": 6,
+            "bio": "Demo fixture only. Fictional purohit for Satyanarayana Pooja.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:03",
+          "data": {
+            "name": "[DEMO] Nagesh Shastri",
+            "phone": "0004000003",
+            "email": "pandit3@example.invalid",
+            "specialization": "Gruhapravesha",
+            "experience": 7,
+            "bio": "Demo fixture only. Fictional purohit for Gruhapravesha.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:04",
+          "data": {
+            "name": "[DEMO] Suresh Shastri",
+            "phone": "0004000004",
+            "email": "pandit4@example.invalid",
+            "specialization": "Lakshmi Pooja",
+            "experience": 8,
+            "bio": "Demo fixture only. Fictional purohit for Lakshmi Pooja.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:05",
+          "data": {
+            "name": "[DEMO] Prakash Shastri",
+            "phone": "0004000005",
+            "email": "pandit5@example.invalid",
+            "specialization": "Rudrabhisheka",
+            "experience": 9,
+            "bio": "Demo fixture only. Fictional purohit for Rudrabhisheka.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:06",
+          "data": {
+            "name": "[DEMO] Manjunath Shastri",
+            "phone": "0004000006",
+            "email": "pandit6@example.invalid",
+            "specialization": "Navagraha Homa",
+            "experience": 10,
+            "bio": "Demo fixture only. Fictional purohit for Navagraha Homa.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:07",
+          "data": {
+            "name": "[DEMO] Shankar Shastri",
+            "phone": "0004000007",
+            "email": "pandit7@example.invalid",
+            "specialization": "Ayushya Homa",
+            "experience": 11,
+            "bio": "Demo fixture only. Fictional purohit for Ayushya Homa.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:08",
+          "data": {
+            "name": "[DEMO] Ganesh Shastri",
+            "phone": "0004000008",
+            "email": "pandit8@example.invalid",
+            "specialization": "Durga Pooja",
+            "experience": 12,
+            "bio": "Demo fixture only. Fictional purohit for Durga Pooja.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:09",
+          "data": {
+            "name": "[DEMO] Ramesh Shastri",
+            "phone": "0004000009",
+            "email": "pandit9@example.invalid",
+            "specialization": "Saraswati Pooja",
+            "experience": 13,
+            "bio": "Demo fixture only. Fictional purohit for Saraswati Pooja.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        },
+        {
+          "key": "pandits:10",
+          "data": {
+            "name": "[DEMO] Sridhar Shastri",
+            "phone": "0004000010",
+            "email": "pandit10@example.invalid",
+            "specialization": "Vivaha Pooja",
+            "experience": 14,
+            "bio": "Demo fixture only. Fictional purohit for Vivaha Pooja.",
+            "languages": "Kannada, Sanskrit",
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "templePandits",
+      "model": "TemplePandit",
+      "records": [
+        {
+          "key": "templePandits:01",
+          "data": {
+            "templeId": {
+              "$ref": "temples:01",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:01",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:02",
+          "data": {
+            "templeId": {
+              "$ref": "temples:02",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:02",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:03",
+          "data": {
+            "templeId": {
+              "$ref": "temples:03",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:03",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:04",
+          "data": {
+            "templeId": {
+              "$ref": "temples:04",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:04",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:05",
+          "data": {
+            "templeId": {
+              "$ref": "temples:05",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:05",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:06",
+          "data": {
+            "templeId": {
+              "$ref": "temples:06",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:06",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:07",
+          "data": {
+            "templeId": {
+              "$ref": "temples:07",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:07",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:08",
+          "data": {
+            "templeId": {
+              "$ref": "temples:08",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:08",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:09",
+          "data": {
+            "templeId": {
+              "$ref": "temples:09",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:09",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "templePandits:10",
+          "data": {
+            "templeId": {
+              "$ref": "temples:10",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:10",
+              "$field": "id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "group": "poojas",
+      "model": "Pooja",
+      "records": [
+        {
+          "key": "poojas:01",
+          "data": {
+            "name": "[DEMO] Ganapati Homa",
+            "nameKn": "ಗಣಪತಿ ಹೋಮ",
+            "description": "Demo fixture only. Ganapati Homa programme listing, with sample duration and price.",
+            "price": 1500,
+            "durationMinutes": 60,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:02",
+          "data": {
+            "name": "[DEMO] Satyanarayana Pooja",
+            "nameKn": "ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ",
+            "description": "Demo fixture only. Satyanarayana Pooja programme listing, with sample duration and price.",
+            "price": 2200,
+            "durationMinutes": 90,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:03",
+          "data": {
+            "name": "[DEMO] Gruhapravesha",
+            "nameKn": "ಗೃಹಪ್ರವೇಶ",
+            "description": "Demo fixture only. Gruhapravesha programme listing, with sample duration and price.",
+            "price": 4500,
+            "durationMinutes": 120,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:04",
+          "data": {
+            "name": "[DEMO] Lakshmi Pooja",
+            "nameKn": "ಲಕ್ಷ್ಮೀ ಪೂಜೆ",
+            "description": "Demo fixture only. Lakshmi Pooja programme listing, with sample duration and price.",
+            "price": 1300,
+            "durationMinutes": 45,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:05",
+          "data": {
+            "name": "[DEMO] Rudrabhisheka",
+            "nameKn": "ರುದ್ರಾಭಿಷೇಕ",
+            "description": "Demo fixture only. Rudrabhisheka programme listing, with sample duration and price.",
+            "price": 1800,
+            "durationMinutes": 60,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:06",
+          "data": {
+            "name": "[DEMO] Navagraha Homa",
+            "nameKn": "ನವಗ್ರಹ ಹೋಮ",
+            "description": "Demo fixture only. Navagraha Homa programme listing, with sample duration and price.",
+            "price": 3500,
+            "durationMinutes": 120,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:07",
+          "data": {
+            "name": "[DEMO] Ayushya Homa",
+            "nameKn": "ಆಯುಷ್ಯ ಹೋಮ",
+            "description": "Demo fixture only. Ayushya Homa programme listing, with sample duration and price.",
+            "price": 2600,
+            "durationMinutes": 90,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:08",
+          "data": {
+            "name": "[DEMO] Durga Pooja",
+            "nameKn": "ದುರ್ಗಾ ಪೂಜೆ",
+            "description": "Demo fixture only. Durga Pooja programme listing, with sample duration and price.",
+            "price": 1700,
+            "durationMinutes": 60,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:09",
+          "data": {
+            "name": "[DEMO] Saraswati Pooja",
+            "nameKn": "ಸರಸ್ವತಿ ಪೂಜೆ",
+            "description": "Demo fixture only. Saraswati Pooja programme listing, with sample duration and price.",
+            "price": 900,
+            "durationMinutes": 45,
+            "active": true
+          }
+        },
+        {
+          "key": "poojas:10",
+          "data": {
+            "name": "[DEMO] Vivaha Pooja",
+            "nameKn": "ವಿವಾಹ ಪೂಜೆ",
+            "description": "Demo fixture only. Vivaha Pooja programme listing, with sample duration and price.",
+            "price": 6000,
+            "durationMinutes": 180,
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "templeRooms",
+      "model": "TempleRoom",
+      "records": [
+        {
+          "key": "templeRooms:01",
+          "data": {
+            "name": "[DEMO] Bengaluru Guest Room 1",
+            "templeId": {
+              "$ref": "temples:01",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 2,
+            "pricePerNight": 600,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:02",
+          "data": {
+            "name": "[DEMO] Mysuru Guest Room 2",
+            "templeId": {
+              "$ref": "temples:02",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 3,
+            "pricePerNight": 700,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:03",
+          "data": {
+            "name": "[DEMO] Tumakuru Guest Room 3",
+            "templeId": {
+              "$ref": "temples:03",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 4,
+            "pricePerNight": 800,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:04",
+          "data": {
+            "name": "[DEMO] Hassan Guest Room 4",
+            "templeId": {
+              "$ref": "temples:04",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 2,
+            "pricePerNight": 900,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:05",
+          "data": {
+            "name": "[DEMO] Mandya Guest Room 5",
+            "templeId": {
+              "$ref": "temples:05",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 3,
+            "pricePerNight": 1000,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:06",
+          "data": {
+            "name": "[DEMO] Shivamogga Guest Room 6",
+            "templeId": {
+              "$ref": "temples:06",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 4,
+            "pricePerNight": 1100,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:07",
+          "data": {
+            "name": "[DEMO] Udupi Guest Room 7",
+            "templeId": {
+              "$ref": "temples:07",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 2,
+            "pricePerNight": 1200,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:08",
+          "data": {
+            "name": "[DEMO] Dharwad Guest Room 8",
+            "templeId": {
+              "$ref": "temples:08",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 3,
+            "pricePerNight": 1300,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:09",
+          "data": {
+            "name": "[DEMO] Belagavi Guest Room 9",
+            "templeId": {
+              "$ref": "temples:09",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 4,
+            "pricePerNight": 1400,
+            "active": true
+          }
+        },
+        {
+          "key": "templeRooms:10",
+          "data": {
+            "name": "[DEMO] Chikkamagaluru Guest Room 10",
+            "templeId": {
+              "$ref": "temples:10",
+              "$field": "id"
+            },
+            "description": "Demo fixture only. Fictional temple guest accommodation.",
+            "type": "Standard",
+            "capacity": 2,
+            "pricePerNight": 1500,
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "courses",
+      "model": "Course",
+      "records": [
+        {
+          "key": "courses:01",
+          "data": {
+            "title": "[DEMO] Introduction to Jyotishya",
+            "description": "Demo fixture only. Introductory training programme: Introduction to Jyotishya.",
+            "category": "ASTROLOGY",
+            "duration": "4 weeks",
+            "fee": 500,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:02",
+          "data": {
+            "title": "[DEMO] Vedic Chanting Basics",
+            "description": "Demo fixture only. Introductory training programme: Vedic Chanting Basics.",
+            "category": "VEDA",
+            "duration": "5 weeks",
+            "fee": 750,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:03",
+          "data": {
+            "title": "[DEMO] Sanskrit Pronunciation",
+            "description": "Demo fixture only. Introductory training programme: Sanskrit Pronunciation.",
+            "category": "MANTRA",
+            "duration": "6 weeks",
+            "fee": 1000,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:04",
+          "data": {
+            "title": "[DEMO] Panchanga Reading",
+            "description": "Demo fixture only. Introductory training programme: Panchanga Reading.",
+            "category": "ASTROLOGY",
+            "duration": "7 weeks",
+            "fee": 1250,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:05",
+          "data": {
+            "title": "[DEMO] Mantra Foundations",
+            "description": "Demo fixture only. Introductory training programme: Mantra Foundations.",
+            "category": "VEDA",
+            "duration": "8 weeks",
+            "fee": 1500,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:06",
+          "data": {
+            "title": "[DEMO] Temple Rituals Overview",
+            "description": "Demo fixture only. Introductory training programme: Temple Rituals Overview.",
+            "category": "MANTRA",
+            "duration": "4 weeks",
+            "fee": 1750,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:07",
+          "data": {
+            "title": "[DEMO] Vastu Fundamentals",
+            "description": "Demo fixture only. Introductory training programme: Vastu Fundamentals.",
+            "category": "ASTROLOGY",
+            "duration": "5 weeks",
+            "fee": 2000,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:08",
+          "data": {
+            "title": "[DEMO] Bhagavad Gita Study",
+            "description": "Demo fixture only. Introductory training programme: Bhagavad Gita Study.",
+            "category": "VEDA",
+            "duration": "6 weeks",
+            "fee": 2250,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:09",
+          "data": {
+            "title": "[DEMO] Upanishad Reading",
+            "description": "Demo fixture only. Introductory training programme: Upanishad Reading.",
+            "category": "MANTRA",
+            "duration": "7 weeks",
+            "fee": 2500,
+            "active": true
+          }
+        },
+        {
+          "key": "courses:10",
+          "data": {
+            "title": "[DEMO] Muhurta Fundamentals",
+            "description": "Demo fixture only. Introductory training programme: Muhurta Fundamentals.",
+            "category": "ASTROLOGY",
+            "duration": "8 weeks",
+            "fee": 2750,
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "publications",
+      "model": "Publication",
+      "records": [
+        {
+          "key": "publications:01",
+          "data": {
+            "title": "[DEMO] Daily Pooja Guide",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Daily Pooja Guide.",
+            "price": 99,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:02",
+          "data": {
+            "title": "[DEMO] Essential Vedic Terms",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Essential Vedic Terms.",
+            "price": 124,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:03",
+          "data": {
+            "title": "[DEMO] Panchanga Explained",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Panchanga Explained.",
+            "price": 149,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:04",
+          "data": {
+            "title": "[DEMO] Introduction to Mantra",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Introduction to Mantra.",
+            "price": 174,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:05",
+          "data": {
+            "title": "[DEMO] Temple Visit Guide",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Temple Visit Guide.",
+            "price": 199,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:06",
+          "data": {
+            "title": "[DEMO] Beginner’s Jyotishya Notes",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Beginner’s Jyotishya Notes.",
+            "price": 224,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:07",
+          "data": {
+            "title": "[DEMO] Home Ritual Checklist",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Home Ritual Checklist.",
+            "price": 249,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:08",
+          "data": {
+            "title": "[DEMO] Gurukula Learning Journal",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Gurukula Learning Journal.",
+            "price": 274,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:09",
+          "data": {
+            "title": "[DEMO] Festival Calendar Companion",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Festival Calendar Companion.",
+            "price": 299,
+            "active": true
+          }
+        },
+        {
+          "key": "publications:10",
+          "data": {
+            "title": "[DEMO] Vastu Concepts Workbook",
+            "author": "Sri G Vedic Demo Editorial Team",
+            "description": "Demo fixture only. Sample publication metadata for Vastu Concepts Workbook.",
+            "price": 324,
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "services",
+      "model": "Service",
+      "records": [
+        {
+          "key": "services:01",
+          "data": {
+            "name": "[DEMO] Temple archana assistance",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 200,
+            "contactPhone": "0005000001",
+            "active": true
+          }
+        },
+        {
+          "key": "services:02",
+          "data": {
+            "name": "[DEMO] Prasada distribution",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 250,
+            "contactPhone": "0005000002",
+            "active": true
+          }
+        },
+        {
+          "key": "services:03",
+          "data": {
+            "name": "[DEMO] Annadana coordination",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 300,
+            "contactPhone": "0005000003",
+            "active": true
+          }
+        },
+        {
+          "key": "services:04",
+          "data": {
+            "name": "[DEMO] Festival seva registration",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 350,
+            "contactPhone": "0005000004",
+            "active": true
+          }
+        },
+        {
+          "key": "services:05",
+          "data": {
+            "name": "[DEMO] Temple visit planning",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 400,
+            "contactPhone": "0005000005",
+            "active": true
+          }
+        },
+        {
+          "key": "services:06",
+          "data": {
+            "name": "[DEMO] Prayer request coordination",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 450,
+            "contactPhone": "0005000006",
+            "active": true
+          }
+        },
+        {
+          "key": "services:07",
+          "data": {
+            "name": "[DEMO] Pooja kit arrangement",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 500,
+            "contactPhone": "0005000007",
+            "active": true
+          }
+        },
+        {
+          "key": "services:08",
+          "data": {
+            "name": "[DEMO] Vedic class enrolment assistance",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 550,
+            "contactPhone": "0005000008",
+            "active": true
+          }
+        },
+        {
+          "key": "services:09",
+          "data": {
+            "name": "[DEMO] Community volunteering",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 600,
+            "contactPhone": "0005000009",
+            "active": true
+          }
+        },
+        {
+          "key": "services:10",
+          "data": {
+            "name": "[DEMO] Temple room enquiry",
+            "description": "Demo fixture only. Example seva listing for testing.",
+            "category": "Temple service",
+            "price": 650,
+            "contactPhone": "0005000010",
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "communityEvents",
+      "model": "CommunityEvent",
+      "records": [
+        {
+          "key": "communityEvents:01",
+          "data": {
+            "title": "[DEMO] Gurukula orientation",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Bengaluru",
+            "place": "Bengaluru",
+            "address": "Demo venue, Bengaluru",
+            "startsAt": {
+              "$days": 12,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 12,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:02",
+          "data": {
+            "title": "[DEMO] Veda chanting workshop",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Mysuru",
+            "place": "Mysuru",
+            "address": "Demo venue, Mysuru",
+            "startsAt": {
+              "$days": 13,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 13,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:03",
+          "data": {
+            "title": "[DEMO] Community satsang",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Tumakuru",
+            "place": "Tumakuru",
+            "address": "Demo venue, Tumakuru",
+            "startsAt": {
+              "$days": 14,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 14,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:04",
+          "data": {
+            "title": "[DEMO] Pooja demonstration",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Hassan",
+            "place": "Hassan",
+            "address": "Demo venue, Hassan",
+            "startsAt": {
+              "$days": 15,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 15,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:05",
+          "data": {
+            "title": "[DEMO] Temple heritage talk",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Mandya",
+            "place": "Mandya",
+            "address": "Demo venue, Mandya",
+            "startsAt": {
+              "$days": 16,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 16,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:06",
+          "data": {
+            "title": "[DEMO] Sanskrit practice circle",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Shivamogga",
+            "place": "Shivamogga",
+            "address": "Demo venue, Shivamogga",
+            "startsAt": {
+              "$days": 17,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 17,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:07",
+          "data": {
+            "title": "[DEMO] Festival planning meetup",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Udupi",
+            "place": "Udupi",
+            "address": "Demo venue, Udupi",
+            "startsAt": {
+              "$days": 18,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 18,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:08",
+          "data": {
+            "title": "[DEMO] Mantra learning session",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Dharwad",
+            "place": "Dharwad",
+            "address": "Demo venue, Dharwad",
+            "startsAt": {
+              "$days": 19,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 19,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:09",
+          "data": {
+            "title": "[DEMO] Family spiritual retreat",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Belagavi",
+            "place": "Belagavi",
+            "address": "Demo venue, Belagavi",
+            "startsAt": {
+              "$days": 20,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 20,
+              "hour": 12
+            },
+            "active": true
+          }
+        },
+        {
+          "key": "communityEvents:10",
+          "data": {
+            "title": "[DEMO] Volunteer orientation",
+            "description": "Demo fixture only. Fictional community event for listing and calendar testing.",
+            "venue": "Demo community hall, Chikkamagaluru",
+            "place": "Chikkamagaluru",
+            "address": "Demo venue, Chikkamagaluru",
+            "startsAt": {
+              "$days": 21,
+              "hour": 10
+            },
+            "endsAt": {
+              "$days": 21,
+              "hour": 12
+            },
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "panchanga",
+      "model": "PanchangaDaily",
+      "records": [
+        {
+          "key": "panchanga:01",
+          "data": {
+            "date": {
+              "$days": 0,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 1",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:02",
+          "data": {
+            "date": {
+              "$days": 1,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 2",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:03",
+          "data": {
+            "date": {
+              "$days": 2,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 3",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:04",
+          "data": {
+            "date": {
+              "$days": 3,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 4",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:05",
+          "data": {
+            "date": {
+              "$days": 4,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 5",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:06",
+          "data": {
+            "date": {
+              "$days": 5,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 6",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:07",
+          "data": {
+            "date": {
+              "$days": 6,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 7",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:08",
+          "data": {
+            "date": {
+              "$days": 7,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 8",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:09",
+          "data": {
+            "date": {
+              "$days": 8,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 9",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        },
+        {
+          "key": "panchanga:10",
+          "data": {
+            "date": {
+              "$days": 9,
+              "hour": 0
+            },
+            "title": "[DEMO] Sample Panchanga Day 10",
+            "tithi": "Demo tithi — not calculated",
+            "nakshatra": "Demo nakshatra — not calculated",
+            "yoga": "Demo yoga",
+            "karana": "Demo karana",
+            "sunrise": "06:30",
+            "sunset": "18:00",
+            "rahukala": "Demo only",
+            "language": "en",
+            "details": {
+              "isDemo": true,
+              "warning": "Placeholder values; not an actual Panchanga calculation."
+            },
+            "published": false
+          }
+        }
+      ]
+    },
+    {
+      "group": "astrologyLinks",
+      "model": "SgvDirectoryLink",
+      "records": [
+        {
+          "key": "astrologyLinks:01",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Birth chart foundations",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/01",
+            "active": true,
+            "sortOrder": 1
+          }
+        },
+        {
+          "key": "astrologyLinks:02",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Planetary houses",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/02",
+            "active": true,
+            "sortOrder": 2
+          }
+        },
+        {
+          "key": "astrologyLinks:03",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Nakshatra concepts",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/03",
+            "active": true,
+            "sortOrder": 3
+          }
+        },
+        {
+          "key": "astrologyLinks:04",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Panchanga basics",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/04",
+            "active": true,
+            "sortOrder": 4
+          }
+        },
+        {
+          "key": "astrologyLinks:05",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Muhurta introduction",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/05",
+            "active": true,
+            "sortOrder": 5
+          }
+        },
+        {
+          "key": "astrologyLinks:06",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Traditional compatibility",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/06",
+            "active": true,
+            "sortOrder": 6
+          }
+        },
+        {
+          "key": "astrologyLinks:07",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Chart interpretation",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/07",
+            "active": true,
+            "sortOrder": 7
+          }
+        },
+        {
+          "key": "astrologyLinks:08",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Dasha concepts",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/08",
+            "active": true,
+            "sortOrder": 8
+          }
+        },
+        {
+          "key": "astrologyLinks:09",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Career themes",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/09",
+            "active": true,
+            "sortOrder": 9
+          }
+        },
+        {
+          "key": "astrologyLinks:10",
+          "data": {
+            "kind": "ASTROLOGY_TRAINING",
+            "title": "[DEMO] Astrology study group",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/astrology/10",
+            "active": true,
+            "sortOrder": 10
+          }
+        }
+      ]
+    },
+    {
+      "group": "vedaLinks",
+      "model": "SgvDirectoryLink",
+      "records": [
+        {
+          "key": "vedaLinks:01",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Veda introduction",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/01",
+            "active": true,
+            "sortOrder": 1
+          }
+        },
+        {
+          "key": "vedaLinks:02",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Chanting basics",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/02",
+            "active": true,
+            "sortOrder": 2
+          }
+        },
+        {
+          "key": "vedaLinks:03",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Pronunciation workshop",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/03",
+            "active": true,
+            "sortOrder": 3
+          }
+        },
+        {
+          "key": "vedaLinks:04",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Sanskrit alphabet",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/04",
+            "active": true,
+            "sortOrder": 4
+          }
+        },
+        {
+          "key": "vedaLinks:05",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Svara practice",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/05",
+            "active": true,
+            "sortOrder": 5
+          }
+        },
+        {
+          "key": "vedaLinks:06",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Daily recitation",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/06",
+            "active": true,
+            "sortOrder": 6
+          }
+        },
+        {
+          "key": "vedaLinks:07",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Vedic texts overview",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/07",
+            "active": true,
+            "sortOrder": 7
+          }
+        },
+        {
+          "key": "vedaLinks:08",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Gurukula orientation",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/08",
+            "active": true,
+            "sortOrder": 8
+          }
+        },
+        {
+          "key": "vedaLinks:09",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Shloka study",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/09",
+            "active": true,
+            "sortOrder": 9
+          }
+        },
+        {
+          "key": "vedaLinks:10",
+          "data": {
+            "kind": "VEDA_TRAINING",
+            "title": "[DEMO] Veda revision group",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/veda/10",
+            "active": true,
+            "sortOrder": 10
+          }
+        }
+      ]
+    },
+    {
+      "group": "mantraLinks",
+      "model": "SgvDirectoryLink",
+      "records": [
+        {
+          "key": "mantraLinks:01",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Mantra introduction",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/01",
+            "active": true,
+            "sortOrder": 1
+          }
+        },
+        {
+          "key": "mantraLinks:02",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Ganapati mantra study",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/02",
+            "active": true,
+            "sortOrder": 2
+          }
+        },
+        {
+          "key": "mantraLinks:03",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Gayatri meaning",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/03",
+            "active": true,
+            "sortOrder": 3
+          }
+        },
+        {
+          "key": "mantraLinks:04",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Shanti mantras",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/04",
+            "active": true,
+            "sortOrder": 4
+          }
+        },
+        {
+          "key": "mantraLinks:05",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Lakshmi hymns",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/05",
+            "active": true,
+            "sortOrder": 5
+          }
+        },
+        {
+          "key": "mantraLinks:06",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Shiva hymns",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/06",
+            "active": true,
+            "sortOrder": 6
+          }
+        },
+        {
+          "key": "mantraLinks:07",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Vishnu hymns",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/07",
+            "active": true,
+            "sortOrder": 7
+          }
+        },
+        {
+          "key": "mantraLinks:08",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Saraswati hymns",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/08",
+            "active": true,
+            "sortOrder": 8
+          }
+        },
+        {
+          "key": "mantraLinks:09",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Devotional recitation",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/09",
+            "active": true,
+            "sortOrder": 9
+          }
+        },
+        {
+          "key": "mantraLinks:10",
+          "data": {
+            "kind": "MANTRA_TRAINING",
+            "title": "[DEMO] Mantra revision group",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/mantra/10",
+            "active": true,
+            "sortOrder": 10
+          }
+        }
+      ]
+    },
+    {
+      "group": "templeLinks",
+      "model": "SgvDirectoryLink",
+      "records": [
+        {
+          "key": "templeLinks:01",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Archana enquiry",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/01",
+            "active": true,
+            "sortOrder": 1
+          }
+        },
+        {
+          "key": "templeLinks:02",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Pooja information",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/02",
+            "active": true,
+            "sortOrder": 2
+          }
+        },
+        {
+          "key": "templeLinks:03",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Temple opening hours",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/03",
+            "active": true,
+            "sortOrder": 3
+          }
+        },
+        {
+          "key": "templeLinks:04",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Room enquiries",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/04",
+            "active": true,
+            "sortOrder": 4
+          }
+        },
+        {
+          "key": "templeLinks:05",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Prasada information",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/05",
+            "active": true,
+            "sortOrder": 5
+          }
+        },
+        {
+          "key": "templeLinks:06",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Annadana information",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/06",
+            "active": true,
+            "sortOrder": 6
+          }
+        },
+        {
+          "key": "templeLinks:07",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Seva volunteering",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/07",
+            "active": true,
+            "sortOrder": 7
+          }
+        },
+        {
+          "key": "templeLinks:08",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Festival enquiries",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/08",
+            "active": true,
+            "sortOrder": 8
+          }
+        },
+        {
+          "key": "templeLinks:09",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Temple visit guide",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/09",
+            "active": true,
+            "sortOrder": 9
+          }
+        },
+        {
+          "key": "templeLinks:10",
+          "data": {
+            "kind": "TEMPLE_SERVICE",
+            "title": "[DEMO] Temple assistance",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/temple/10",
+            "active": true,
+            "sortOrder": 10
+          }
+        }
+      ]
+    },
+    {
+      "group": "campaignLinks",
+      "model": "SgvDirectoryLink",
+      "records": [
+        {
+          "key": "campaignLinks:01",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Vedic learning week",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/01",
+            "active": true,
+            "sortOrder": 1
+          }
+        },
+        {
+          "key": "campaignLinks:02",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Pooja awareness drive",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/02",
+            "active": true,
+            "sortOrder": 2
+          }
+        },
+        {
+          "key": "campaignLinks:03",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Temple cleanliness day",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/03",
+            "active": true,
+            "sortOrder": 3
+          }
+        },
+        {
+          "key": "campaignLinks:04",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Community reading campaign",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/04",
+            "active": true,
+            "sortOrder": 4
+          }
+        },
+        {
+          "key": "campaignLinks:05",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Gurukula enrolment drive",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/05",
+            "active": true,
+            "sortOrder": 5
+          }
+        },
+        {
+          "key": "campaignLinks:06",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Annadana awareness",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/06",
+            "active": true,
+            "sortOrder": 6
+          }
+        },
+        {
+          "key": "campaignLinks:07",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Festival preparation",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/07",
+            "active": true,
+            "sortOrder": 7
+          }
+        },
+        {
+          "key": "campaignLinks:08",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Mantra learning month",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/08",
+            "active": true,
+            "sortOrder": 8
+          }
+        },
+        {
+          "key": "campaignLinks:09",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Heritage appreciation",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/09",
+            "active": true,
+            "sortOrder": 9
+          }
+        },
+        {
+          "key": "campaignLinks:10",
+          "data": {
+            "kind": "CAMPAIGN",
+            "title": "[DEMO] Volunteer registration",
+            "description": "Demo fixture only. Placeholder link; replace with an actual approved HTTPS URL.",
+            "url": "https://example.invalid/sgv-demo/campaign/10",
+            "active": true,
+            "sortOrder": 10
+          }
+        }
+      ]
+    },
+    {
+      "group": "communities",
+      "model": "SgvCommunity",
+      "records": [
+        {
+          "key": "communities:01",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "name": "[DEMO] Vedic learners",
+            "description": "Demo fixture only. Fictional discussion group for vedic learners.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:02",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "name": "[DEMO] Daily mantra circle",
+            "description": "Demo fixture only. Fictional discussion group for daily mantra circle.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:03",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "name": "[DEMO] Temple volunteers",
+            "description": "Demo fixture only. Fictional discussion group for temple volunteers.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:04",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "name": "[DEMO] Pooja preparation group",
+            "description": "Demo fixture only. Fictional discussion group for pooja preparation group.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:05",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "name": "[DEMO] Sanskrit beginners",
+            "description": "Demo fixture only. Fictional discussion group for sanskrit beginners.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:06",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "name": "[DEMO] Gurukula discussion",
+            "description": "Demo fixture only. Fictional discussion group for gurukula discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:07",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "name": "[DEMO] Panchanga enthusiasts",
+            "description": "Demo fixture only. Fictional discussion group for panchanga enthusiasts.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:08",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "name": "[DEMO] Kannada devotional readers",
+            "description": "Demo fixture only. Fictional discussion group for kannada devotional readers.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:09",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "name": "[DEMO] Festival planning circle",
+            "description": "Demo fixture only. Fictional discussion group for festival planning circle.",
+            "active": true
+          }
+        },
+        {
+          "key": "communities:10",
+          "data": {
+            "ownerId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "name": "[DEMO] Community seva network",
+            "description": "Demo fixture only. Fictional discussion group for community seva network.",
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "communityMembers",
+      "model": "SgvCommunityMember",
+      "records": [
+        {
+          "key": "communityMembers:01",
+          "data": {
+            "communityId": {
+              "$ref": "communities:01",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:02",
+          "data": {
+            "communityId": {
+              "$ref": "communities:02",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:03",
+          "data": {
+            "communityId": {
+              "$ref": "communities:03",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:04",
+          "data": {
+            "communityId": {
+              "$ref": "communities:04",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:05",
+          "data": {
+            "communityId": {
+              "$ref": "communities:05",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:06",
+          "data": {
+            "communityId": {
+              "$ref": "communities:06",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:07",
+          "data": {
+            "communityId": {
+              "$ref": "communities:07",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:08",
+          "data": {
+            "communityId": {
+              "$ref": "communities:08",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:09",
+          "data": {
+            "communityId": {
+              "$ref": "communities:09",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            }
+          }
+        },
+        {
+          "key": "communityMembers:10",
+          "data": {
+            "communityId": {
+              "$ref": "communities:10",
+              "$field": "id"
+            },
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "group": "communityPosts",
+      "model": "SgvCommunityPost",
+      "records": [
+        {
+          "key": "communityPosts:01",
+          "data": {
+            "communityId": {
+              "$ref": "communities:01",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:01",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Vedic learners! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:02",
+          "data": {
+            "communityId": {
+              "$ref": "communities:02",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:02",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Daily mantra circle! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:03",
+          "data": {
+            "communityId": {
+              "$ref": "communities:03",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:03",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Temple volunteers! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:04",
+          "data": {
+            "communityId": {
+              "$ref": "communities:04",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:04",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Pooja preparation group! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:05",
+          "data": {
+            "communityId": {
+              "$ref": "communities:05",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:05",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Sanskrit beginners! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:06",
+          "data": {
+            "communityId": {
+              "$ref": "communities:06",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:06",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Gurukula discussion! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:07",
+          "data": {
+            "communityId": {
+              "$ref": "communities:07",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:07",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Panchanga enthusiasts! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:08",
+          "data": {
+            "communityId": {
+              "$ref": "communities:08",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:08",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Kannada devotional readers! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:09",
+          "data": {
+            "communityId": {
+              "$ref": "communities:09",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:09",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Festival planning circle! Please share ideas for our next discussion.",
+            "active": true
+          }
+        },
+        {
+          "key": "communityPosts:10",
+          "data": {
+            "communityId": {
+              "$ref": "communities:10",
+              "$field": "id"
+            },
+            "authorId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "authorName": {
+              "$ref": "customers:10",
+              "$field": "name"
+            },
+            "body": "Demo fixture only. Welcome to Community seva network! Please share ideas for our next discussion.",
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "group": "poojaRequests",
+      "model": "SgvServiceRequest",
+      "records": [
+        {
+          "key": "poojaRequests:01",
+          "data": {
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Ganapati Homa",
+            "panditId": {
+              "$ref": "pandits:01",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:01",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:01",
+              "$field": "phone"
+            },
+            "place": "Bengaluru",
+            "scheduledAt": {
+              "$days": 20,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about ganapati homa; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaRequests:02",
+          "data": {
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Satyanarayana Pooja",
+            "panditId": {
+              "$ref": "pandits:02",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:02",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:02",
+              "$field": "phone"
+            },
+            "place": "Mysuru",
+            "scheduledAt": {
+              "$days": 21,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about satyanarayana pooja; sample request only.",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "poojaRequests:03",
+          "data": {
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Gruhapravesha",
+            "panditId": {
+              "$ref": "pandits:03",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:03",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:03",
+              "$field": "phone"
+            },
+            "place": "Tumakuru",
+            "scheduledAt": {
+              "$days": 22,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about gruhapravesha; sample request only.",
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "poojaRequests:04",
+          "data": {
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Lakshmi Pooja",
+            "panditId": {
+              "$ref": "pandits:04",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:04",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:04",
+              "$field": "phone"
+            },
+            "place": "Hassan",
+            "scheduledAt": {
+              "$days": 23,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about lakshmi pooja; sample request only.",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "poojaRequests:05",
+          "data": {
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Rudrabhisheka",
+            "panditId": {
+              "$ref": "pandits:05",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:05",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:05",
+              "$field": "phone"
+            },
+            "place": "Mandya",
+            "scheduledAt": {
+              "$days": 24,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about rudrabhisheka; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaRequests:06",
+          "data": {
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Navagraha Homa",
+            "panditId": {
+              "$ref": "pandits:06",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:06",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:06",
+              "$field": "phone"
+            },
+            "place": "Shivamogga",
+            "scheduledAt": {
+              "$days": 25,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about navagraha homa; sample request only.",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "poojaRequests:07",
+          "data": {
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Ayushya Homa",
+            "panditId": {
+              "$ref": "pandits:07",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:07",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:07",
+              "$field": "phone"
+            },
+            "place": "Udupi",
+            "scheduledAt": {
+              "$days": 26,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about ayushya homa; sample request only.",
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "poojaRequests:08",
+          "data": {
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Durga Pooja",
+            "panditId": {
+              "$ref": "pandits:08",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:08",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:08",
+              "$field": "phone"
+            },
+            "place": "Dharwad",
+            "scheduledAt": {
+              "$days": 27,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about durga pooja; sample request only.",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "poojaRequests:09",
+          "data": {
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Saraswati Pooja",
+            "panditId": {
+              "$ref": "pandits:09",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:09",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:09",
+              "$field": "phone"
+            },
+            "place": "Belagavi",
+            "scheduledAt": {
+              "$days": 28,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about saraswati pooja; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaRequests:10",
+          "data": {
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "kind": "POOJA",
+            "title": "[DEMO] Vivaha Pooja",
+            "panditId": {
+              "$ref": "pandits:10",
+              "$field": "id"
+            },
+            "panditName": {
+              "$ref": "pandits:10",
+              "$field": "name"
+            },
+            "contact": {
+              "$ref": "customers:10",
+              "$field": "phone"
+            },
+            "place": "Chikkamagaluru",
+            "scheduledAt": {
+              "$days": 29,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about vivaha pooja; sample request only.",
+            "status": "CONFIRMED"
+          }
+        }
+      ]
+    },
+    {
+      "group": "eventRequests",
+      "model": "SgvServiceRequest",
+      "records": [
+        {
+          "key": "eventRequests:01",
+          "data": {
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Housewarming arrangements",
+            "contact": {
+              "$ref": "customers:01",
+              "$field": "phone"
+            },
+            "place": "Bengaluru",
+            "scheduledAt": {
+              "$days": 20,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about housewarming arrangements; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "eventRequests:02",
+          "data": {
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Marriage ceremony support",
+            "contact": {
+              "$ref": "customers:02",
+              "$field": "phone"
+            },
+            "place": "Mysuru",
+            "scheduledAt": {
+              "$days": 21,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about marriage ceremony support; sample request only.",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "eventRequests:03",
+          "data": {
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Naming ceremony",
+            "contact": {
+              "$ref": "customers:03",
+              "$field": "phone"
+            },
+            "place": "Tumakuru",
+            "scheduledAt": {
+              "$days": 22,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about naming ceremony; sample request only.",
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "eventRequests:04",
+          "data": {
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Engagement arrangements",
+            "contact": {
+              "$ref": "customers:04",
+              "$field": "phone"
+            },
+            "place": "Hassan",
+            "scheduledAt": {
+              "$days": 23,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about engagement arrangements; sample request only.",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "eventRequests:05",
+          "data": {
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Family pooja setup",
+            "contact": {
+              "$ref": "customers:05",
+              "$field": "phone"
+            },
+            "place": "Mandya",
+            "scheduledAt": {
+              "$days": 24,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about family pooja setup; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "eventRequests:06",
+          "data": {
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Festival decorations",
+            "contact": {
+              "$ref": "customers:06",
+              "$field": "phone"
+            },
+            "place": "Shivamogga",
+            "scheduledAt": {
+              "$days": 25,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about festival decorations; sample request only.",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "eventRequests:07",
+          "data": {
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Temple group visit",
+            "contact": {
+              "$ref": "customers:07",
+              "$field": "phone"
+            },
+            "place": "Udupi",
+            "scheduledAt": {
+              "$days": 26,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about temple group visit; sample request only.",
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "eventRequests:08",
+          "data": {
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Community satsang setup",
+            "contact": {
+              "$ref": "customers:08",
+              "$field": "phone"
+            },
+            "place": "Dharwad",
+            "scheduledAt": {
+              "$days": 27,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about community satsang setup; sample request only.",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "eventRequests:09",
+          "data": {
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Birthday pooja arrangement",
+            "contact": {
+              "$ref": "customers:09",
+              "$field": "phone"
+            },
+            "place": "Belagavi",
+            "scheduledAt": {
+              "$days": 28,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about birthday pooja arrangement; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "eventRequests:10",
+          "data": {
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "kind": "EVENT",
+            "title": "[DEMO] Spiritual gathering",
+            "contact": {
+              "$ref": "customers:10",
+              "$field": "phone"
+            },
+            "place": "Chikkamagaluru",
+            "scheduledAt": {
+              "$days": 29,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about spiritual gathering; sample request only.",
+            "status": "CONFIRMED"
+          }
+        }
+      ]
+    },
+    {
+      "group": "vastuRequests",
+      "model": "SgvServiceRequest",
+      "records": [
+        {
+          "key": "vastuRequests:01",
+          "data": {
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] New home consultation",
+            "contact": {
+              "$ref": "customers:01",
+              "$field": "phone"
+            },
+            "place": "Bengaluru",
+            "scheduledAt": {
+              "$days": 20,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about new home consultation; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "vastuRequests:02",
+          "data": {
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Apartment layout review",
+            "contact": {
+              "$ref": "customers:02",
+              "$field": "phone"
+            },
+            "place": "Mysuru",
+            "scheduledAt": {
+              "$days": 21,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about apartment layout review; sample request only.",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "vastuRequests:03",
+          "data": {
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Office layout review",
+            "contact": {
+              "$ref": "customers:03",
+              "$field": "phone"
+            },
+            "place": "Tumakuru",
+            "scheduledAt": {
+              "$days": 22,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about office layout review; sample request only.",
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "vastuRequests:04",
+          "data": {
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Shop layout review",
+            "contact": {
+              "$ref": "customers:04",
+              "$field": "phone"
+            },
+            "place": "Hassan",
+            "scheduledAt": {
+              "$days": 23,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about shop layout review; sample request only.",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "vastuRequests:05",
+          "data": {
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Kitchen arrangement guidance",
+            "contact": {
+              "$ref": "customers:05",
+              "$field": "phone"
+            },
+            "place": "Mandya",
+            "scheduledAt": {
+              "$days": 24,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about kitchen arrangement guidance; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "vastuRequests:06",
+          "data": {
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Prayer room planning",
+            "contact": {
+              "$ref": "customers:06",
+              "$field": "phone"
+            },
+            "place": "Shivamogga",
+            "scheduledAt": {
+              "$days": 25,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about prayer room planning; sample request only.",
+            "status": "CONFIRMED"
+          }
+        },
+        {
+          "key": "vastuRequests:07",
+          "data": {
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Entrance orientation discussion",
+            "contact": {
+              "$ref": "customers:07",
+              "$field": "phone"
+            },
+            "place": "Udupi",
+            "scheduledAt": {
+              "$days": 26,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about entrance orientation discussion; sample request only.",
+            "status": "COMPLETED"
+          }
+        },
+        {
+          "key": "vastuRequests:08",
+          "data": {
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Bedroom layout discussion",
+            "contact": {
+              "$ref": "customers:08",
+              "$field": "phone"
+            },
+            "place": "Dharwad",
+            "scheduledAt": {
+              "$days": 27,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about bedroom layout discussion; sample request only.",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "vastuRequests:09",
+          "data": {
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] Study room planning",
+            "contact": {
+              "$ref": "customers:09",
+              "$field": "phone"
+            },
+            "place": "Belagavi",
+            "scheduledAt": {
+              "$days": 28,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about study room planning; sample request only.",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "vastuRequests:10",
+          "data": {
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "kind": "VASTU",
+            "title": "[DEMO] General property discussion",
+            "contact": {
+              "$ref": "customers:10",
+              "$field": "phone"
+            },
+            "place": "Chikkamagaluru",
+            "scheduledAt": {
+              "$days": 29,
+              "hour": 10
+            },
+            "details": "Demo fixture only. Requesting an initial discussion about general property discussion; sample request only.",
+            "status": "CONFIRMED"
+          }
+        }
+      ]
+    },
+    {
+      "group": "shopOrders",
+      "model": "SgvShopOrder",
+      "records": [
+        {
+          "key": "shopOrders:01",
+          "data": {
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:01",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:01",
+                  "$field": "name"
+                },
+                "quantity": 1,
+                "unitPrice": 89
+              }
+            ],
+            "total": 89,
+            "shippingAddress": "DEMO only — fictional delivery address, Bengaluru, Karnataka",
+            "contact": {
+              "$ref": "customers:01",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "shopOrders:02",
+          "data": {
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:02",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:02",
+                  "$field": "name"
+                },
+                "quantity": 2,
+                "unitPrice": 120
+              }
+            ],
+            "total": 240,
+            "shippingAddress": "DEMO only — fictional delivery address, Mysuru, Karnataka",
+            "contact": {
+              "$ref": "customers:02",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "PROCESSING"
+          }
+        },
+        {
+          "key": "shopOrders:03",
+          "data": {
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:03",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:03",
+                  "$field": "name"
+                },
+                "quantity": 1,
+                "unitPrice": 349
+              }
+            ],
+            "total": 349,
+            "shippingAddress": "DEMO only — fictional delivery address, Tumakuru, Karnataka",
+            "contact": {
+              "$ref": "customers:03",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "SHIPPED"
+          }
+        },
+        {
+          "key": "shopOrders:04",
+          "data": {
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:04",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:04",
+                  "$field": "name"
+                },
+                "quantity": 2,
+                "unitPrice": 599
+              }
+            ],
+            "total": 1198,
+            "shippingAddress": "DEMO only — fictional delivery address, Hassan, Karnataka",
+            "contact": {
+              "$ref": "customers:04",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "DELIVERED"
+          }
+        },
+        {
+          "key": "shopOrders:05",
+          "data": {
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:05",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:05",
+                  "$field": "name"
+                },
+                "quantity": 1,
+                "unitPrice": 45
+              }
+            ],
+            "total": 45,
+            "shippingAddress": "DEMO only — fictional delivery address, Mandya, Karnataka",
+            "contact": {
+              "$ref": "customers:05",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "CANCELLED"
+          }
+        },
+        {
+          "key": "shopOrders:06",
+          "data": {
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:06",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:06",
+                  "$field": "name"
+                },
+                "quantity": 2,
+                "unitPrice": 199
+              }
+            ],
+            "total": 398,
+            "shippingAddress": "DEMO only — fictional delivery address, Shivamogga, Karnataka",
+            "contact": {
+              "$ref": "customers:06",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "shopOrders:07",
+          "data": {
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:07",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:07",
+                  "$field": "name"
+                },
+                "quantity": 1,
+                "unitPrice": 179
+              }
+            ],
+            "total": 179,
+            "shippingAddress": "DEMO only — fictional delivery address, Udupi, Karnataka",
+            "contact": {
+              "$ref": "customers:07",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "PROCESSING"
+          }
+        },
+        {
+          "key": "shopOrders:08",
+          "data": {
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:08",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:08",
+                  "$field": "name"
+                },
+                "quantity": 2,
+                "unitPrice": 149
+              }
+            ],
+            "total": 298,
+            "shippingAddress": "DEMO only — fictional delivery address, Dharwad, Karnataka",
+            "contact": {
+              "$ref": "customers:08",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "SHIPPED"
+          }
+        },
+        {
+          "key": "shopOrders:09",
+          "data": {
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:09",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:09",
+                  "$field": "name"
+                },
+                "quantity": 1,
+                "unitPrice": 499
+              }
+            ],
+            "total": 499,
+            "shippingAddress": "DEMO only — fictional delivery address, Belagavi, Karnataka",
+            "contact": {
+              "$ref": "customers:09",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "DELIVERED"
+          }
+        },
+        {
+          "key": "shopOrders:10",
+          "data": {
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "items": [
+              {
+                "productId": {
+                  "$ref": "products:10",
+                  "$field": "id"
+                },
+                "name": {
+                  "$ref": "products:10",
+                  "$field": "name"
+                },
+                "quantity": 2,
+                "unitPrice": 249
+              }
+            ],
+            "total": 498,
+            "shippingAddress": "DEMO only — fictional delivery address, Chikkamagaluru, Karnataka",
+            "contact": {
+              "$ref": "customers:10",
+              "$field": "phone"
+            },
+            "paymentMethod": "COD",
+            "status": "CANCELLED"
+          }
+        }
+      ]
+    },
+    {
+      "group": "poojaBookings",
+      "model": "PoojaBooking",
+      "records": [
+        {
+          "key": "poojaBookings:01",
+          "data": {
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:01",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:01",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:01",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 25,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 1500,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:02",
+          "data": {
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:02",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:02",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:02",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 26,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 2200,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:03",
+          "data": {
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:03",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:03",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:03",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 27,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 4500,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:04",
+          "data": {
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:04",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:04",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:04",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 28,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 1300,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:05",
+          "data": {
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:05",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:05",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:05",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 29,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 1800,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:06",
+          "data": {
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:06",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:06",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:06",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 30,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 3500,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:07",
+          "data": {
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:07",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:07",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:07",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 31,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 2600,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:08",
+          "data": {
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:08",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:08",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:08",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 32,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 1700,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:09",
+          "data": {
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:09",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:09",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:09",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 33,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 900,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "poojaBookings:10",
+          "data": {
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "templeId": {
+              "$ref": "temples:10",
+              "$field": "id"
+            },
+            "panditId": {
+              "$ref": "pandits:10",
+              "$field": "id"
+            },
+            "poojaId": {
+              "$ref": "poojas:10",
+              "$field": "id"
+            },
+            "scheduledAt": {
+              "$days": 34,
+              "hour": 10
+            },
+            "devoteeDetails": "Demo fixture only. Fictional devotee booking; no payment.",
+            "amount": 6000,
+            "status": "PENDING"
+          }
+        }
+      ]
+    },
+    {
+      "group": "roomBookings",
+      "model": "RoomBooking",
+      "records": [
+        {
+          "key": "roomBookings:01",
+          "data": {
+            "userId": {
+              "$ref": "customers:01",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:01",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 30,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 31,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 600,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:02",
+          "data": {
+            "userId": {
+              "$ref": "customers:02",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:02",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 31,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 32,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 700,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:03",
+          "data": {
+            "userId": {
+              "$ref": "customers:03",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:03",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 32,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 33,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 800,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:04",
+          "data": {
+            "userId": {
+              "$ref": "customers:04",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:04",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 33,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 34,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 900,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:05",
+          "data": {
+            "userId": {
+              "$ref": "customers:05",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:05",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 34,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 35,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 1000,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:06",
+          "data": {
+            "userId": {
+              "$ref": "customers:06",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:06",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 35,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 36,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 1100,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:07",
+          "data": {
+            "userId": {
+              "$ref": "customers:07",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:07",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 36,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 37,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 1200,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:08",
+          "data": {
+            "userId": {
+              "$ref": "customers:08",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:08",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 37,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 38,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 1300,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:09",
+          "data": {
+            "userId": {
+              "$ref": "customers:09",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:09",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 38,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 39,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 1400,
+            "status": "PENDING"
+          }
+        },
+        {
+          "key": "roomBookings:10",
+          "data": {
+            "userId": {
+              "$ref": "customers:10",
+              "$field": "id"
+            },
+            "roomId": {
+              "$ref": "templeRooms:10",
+              "$field": "id"
+            },
+            "checkIn": {
+              "$days": 39,
+              "hour": 0
+            },
+            "checkOut": {
+              "$days": 40,
+              "hour": 0
+            },
+            "guests": 2,
+            "amount": 1500,
+            "status": "PENDING"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+// Append these models to the EXISTING schema via scripts/install-sgv-schema.js.
+// No changes to your existing models or UserRole enum are required.
+// User IDs reference existing users logically; account and ownership checks are enforced by API.
+model SgvAstrologer {
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  name String
+  nameKn String?
+  specialization String
+  languages String
+  experience Int @default(0)
+  bio String? @db.Text
+  imageUrl String? @db.Text
+  approved Boolean @default(false)
+  available Boolean @default(false)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([approved, active, available])
+}
+model SgvConsultation {
+  id Int @id @default(autoincrement())
+  customerId Int
+  astrologerId Int
+  customerName String
+  astrologerName String
+  topic String
+  question String @db.Text
+  birthDate String?
+  birthTime String?
+  birthPlace String?
+  scheduledAt DateTime?
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([customerId, createdAt])
+  @@index([astrologerId, status])
+}
+model SgvConsultationMessage {
+  id Int @id @default(autoincrement())
+  consultationId Int
+  senderId Int
+  senderRole String
+  body String @db.Text
+  createdAt DateTime @default(now())
+  @@index([consultationId, id])
+}
+model SgvServiceRequest {
+  id Int @id @default(autoincrement())
+  userId Int
+  kind String
+  title String
+  panditId Int?
+  panditName String?
+  contact String
+  place String
+  scheduledAt DateTime?
+  details String @db.Text
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+  @@index([kind, status])
+}
+model SgvDirectoryLink {
+  id Int @id @default(autoincrement())
+  kind String
+  title String
+  titleKn String?
+  description String? @db.Text
+  url String @db.Text
+  active Boolean @default(true)
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([kind, active, sortOrder])
+}
+model SgvCommunity {
+  id Int @id @default(autoincrement())
+  ownerId Int
+  name String
+  description String @db.Text
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model SgvCommunityMember {
+  id Int @id @default(autoincrement())
+  communityId Int
+  userId Int
+  createdAt DateTime @default(now())
+  @@unique([communityId, userId])
+  @@index([userId])
+}
+model SgvCommunityPost {
+  id Int @id @default(autoincrement())
+  communityId Int
+  authorId Int
+  authorName String
+  body String @db.Text
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  @@index([communityId, active, id])
+}
+model SgvShopOrder {
+  id Int @id @default(autoincrement())
+  userId Int
+  items Json
+  total Decimal @db.Decimal(12,2)
+  shippingAddress String @db.Text
+  contact String
+  paymentMethod String @default("COD")
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+}

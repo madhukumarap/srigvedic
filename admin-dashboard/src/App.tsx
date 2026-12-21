@@ -38,6 +38,7 @@ export default function App(){
   const [user,setUser]=useState<AdminUser|null>(null),[sessionChecking,setSessionChecking]=useState(!!token),[sessionError,setSessionError]=useState(""),[loginMessage,setLoginMessage]=useState("");
   const [page,setPage]=useState<PageKey>("overview"),[drawer,setDrawer]=useState(false),[refreshSerial,setRefreshSerial]=useState(0),[sessionSerial,setSessionSerial]=useState(0);
   const [rows,setRows]=useState<DataRow[]>([]),[rowLoading,setRowLoading]=useState(true),[rowError,setRowError]=useState("");
+  const [schema,setSchema]=useState<Record<string,string[]>|null>(null);
   const [overview,setOverview]=useState<DataRow|null>(null),[overviewLoading,setOverviewLoading]=useState(true),[overviewError,setOverviewError]=useState("");
   const [notice,setNotice]=useState(""),[dialog,setDialog]=useState<Dialog|null>(null),[deleting,setDeleting]=useState(false),[actionError,setActionError]=useState("");
   const logout=useCallback((message="")=>{
@@ -79,13 +80,25 @@ export default function App(){
       .finally(()=>{if(!controller.signal.aborted)setRowLoading(false);});
     return()=>controller.abort();
   },[token,user,page,onAuthError,refreshSerial]);
+  useEffect(()=>{
+    if(!token||!user)return;
+    const controller=new AbortController();
+    setSchema(null);
+    request<Record<string,string[]>>("/admin/schema",{token,signal:controller.signal}).then(x=>{if(!controller.signal.aborted)setSchema(x);}).catch(e=>{if(e instanceof AuthError)onAuthError(e);});
+    return()=>controller.abort();
+  },[token,user,onAuthError]);
   const refresh=()=>setRefreshSerial(i=>i+1);
   function select(next:PageKey){
     setDrawer(false);if(next===page)return;
     setPage(next);setRows([]);setRowLoading(true);setRowError("");setNotice("");setActionError("");setDialog(null);
   }
   function closeDialog(){if(!deleting){setDialog(null);setActionError("");}}
-  const config=page==="overview"?null:resources[page];
+  const config=page==="overview"?null:(()=>{
+    const base:Config=resources[page];const allowed=schema?.[page];if(!allowed)return base;
+    const aliases:Record<string,string>={title:"name",name:"title",titleKn:"nameKn",nameKn:"titleKn",categoryId:"productCategoryId",rahukala:"rahuKalam"};
+    const fields=base.fields.flatMap(f=>allowed.includes(f.name)?[f]:allowed.includes(aliases[f.name]||"")?[{...f,name:aliases[f.name]}]:[]);
+    return {...base,fields,columns:base.columns.map(c=>allowed.includes(aliases[c.key]||"")&&!allowed.includes(c.key)?{...c,key:aliases[c.key]}:c)};
+  })();
   const perms=page==="overview"||!user?{create:false,edit:false,delete:false}:permissions(page,user.role,flags);
   async function save(body:DataRow){
     if(!config||page==="overview"||!dialog||!user)throw new Error("No record selected.");

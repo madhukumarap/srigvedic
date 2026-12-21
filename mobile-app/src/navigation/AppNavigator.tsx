@@ -8,12 +8,13 @@ import {useApp} from '../context/AppContext';
 import {RootStackParamList,TabParamList} from '../types';
 import {colors as c} from '../theme/colors';
 import {Button,Notice,Screen,IconName} from '../components/ui';
-import {Brand,OtpScreen,WelcomeScreen} from '../screens/AuthScreens';
-import {AstrologyScreen,ExploreScreen,HomeScreen,PanchangaScreen} from '../screens/DiscoveryScreens';
+import {Brand,OtpScreen,WelcomeScreen,CompleteProfileScreen} from '../screens/AuthScreens';
+import {ExploreScreen,HomeScreen,PanchangaScreen} from '../screens/DiscoveryScreens';
 import {CatalogScreen,DetailsScreen} from '../screens/CatalogScreens';
 import {BookingsScreen,PoojaBookingScreen,RoomSearchScreen} from '../screens/BookingScreens';
 import {CartScreen,OrdersScreen,ProfileEditScreen,ProfileScreen} from '../screens/AccountScreens';
 import {getModule} from './modules';
+import {AstrologyScreen,ConsultationScreen,ConsultationsScreen,PoojaProgramsScreen,ServiceRequestScreen,ServiceRequestsScreen,LearningScreen,TempleServicesScreen,CommunityScreen,CommunityDetailScreen} from '../screens/VedicScreens';
 
 const Stack=createNativeStackNavigator<RootStackParamList>();
 const Tabs=createBottomTabNavigator<TabParamList>();
@@ -39,11 +40,21 @@ export default function AppNavigator(){
   return <NavigationContainer theme={theme}><Stack.Navigator initialRouteName={token?'Main':'Welcome'} screenOptions={{headerStyle:{backgroundColor:c.background},headerTintColor:c.primaryDark,headerShadowVisible:false,headerTitleStyle:{fontWeight:'800'},contentStyle:{backgroundColor:c.background},headerBackButtonDisplayMode:'minimal'}}>
     <Stack.Screen name="Welcome" component={WelcomeScreen} options={{headerShown:false}}/>
     <Stack.Screen name="Otp" component={OtpScreen} options={{title:tr('Verification','ಪರಿಶೀಲನೆ')}}/>
+    <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} options={{title:tr("Complete profile","ವಿವರಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ")}}/>
     <Stack.Screen name="Main" component={MainTabs} options={{title:tr('Sri G Vedic','ಶ್ರೀ ಜಿ ವೇದಿಕ್'),headerBackVisible:false}}/>
     <Stack.Screen name="Catalog" component={CatalogScreen} options={({route})=>({title:tr(getModule(route.params.module).en,getModule(route.params.module).kn)})}/>
     <Stack.Screen name="Details" component={DetailsScreen} options={{title:tr('Details','ವಿವರಗಳು')}}/>
     <Stack.Screen name="Panchanga" component={PanchangaScreen} options={{title:tr('Panchanga','ಪಂಚಾಂಗ')}}/>
     <Stack.Screen name="Astrology" component={AstrologyScreen} options={{title:tr('Jyotishya','ಜ್ಯೋತಿಷ್ಯ')}}/>
+    <Stack.Screen name="Consultation" component={ConsultationScreen} options={{title:tr('Consultation','ಸಮಾಲೋಚನೆ')}}/>
+    <Stack.Screen name="Consultations" component={ConsultationsScreen} options={{title:tr('My consultations','ನನ್ನ ಸಮಾಲೋಚನೆಗಳು')}}/>
+    <Stack.Screen name="PoojaPrograms" component={PoojaProgramsScreen} options={{title:tr('Pooja programmes','ಪೂಜಾ ಕಾರ್ಯಕ್ರಮಗಳು')}}/>
+    <Stack.Screen name="ServiceRequest" component={ServiceRequestScreen} options={{title:tr('Request service','ಸೇವೆ ವಿನಂತಿಸಿ')}}/>
+    <Stack.Screen name="ServiceRequests" component={ServiceRequestsScreen} options={{title:tr('My service requests','ನನ್ನ ಸೇವಾ ವಿನಂತಿಗಳು')}}/>
+    <Stack.Screen name="Learning" component={LearningScreen} options={{title:tr('Vedic education','ವೈದಿಕ ಶಿಕ್ಷಣ')}}/>
+    <Stack.Screen name="TempleServices" component={TempleServicesScreen} options={{title:tr('Temple services','ದೇವಾಲಯ ಸೇವೆಗಳು')}}/>
+    <Stack.Screen name="Community" component={CommunityScreen} options={{title:tr('Community','ಸಮುದಾಯ')}}/>
+    <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} options={{title:tr('Community','ಸಮುದಾಯ')}}/>
     <Stack.Screen name="PoojaBooking" component={PoojaBookingScreen} options={{title:tr('Book pooja','ಪೂಜೆ ಬುಕ್ ಮಾಡಿ')}}/>
     <Stack.Screen name="RoomSearch" component={RoomSearchScreen} options={{title:tr('Temple stays','ದೇವಸ್ಥಾನ ವಸತಿ')}}/>
     <Stack.Screen name="ProfileEdit" component={ProfileEditScreen} options={{title:tr('Edit profile','ವಿವರ ಸಂಪಾದಿಸಿ')}}/>
