@@ -1,0 +1,22 @@
+// Private application record. Intentionally separate from the public directory.
+model SgvPartnerReview {
+  astrologerId Int @id
+  legalName String
+  city String
+  proofType String
+  consentAt DateTime
+  reviewedAt DateTime?
+  reviewedBy Int?
+  reviewNote String? @db.Text
+  revision Int @default(1)
+}
+
+model SgvAppointmentSlot {
+  id Int @id @default(autoincrement())
+  astrologerId Int
+  startsAt DateTime
+  state String @default("OPEN")
+  consultationId Int? @unique
+  @@unique([astrologerId, startsAt])
+  @@index([astrologerId, state, startsAt])
+}

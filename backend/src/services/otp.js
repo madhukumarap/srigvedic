@@ -1,5 +1,5 @@
-const crypto = require("node:crypto");
-const { normalizePhone } = require("../lib/phone");
+const crypto = require('node:crypto');
+const { normalizePhone } = require('../lib/phone');
 
 // ==========================================
 // OTP Configuration
@@ -10,8 +10,7 @@ const RESEND_SECONDS = 30;
 const MAX_ATTEMPTS = 5;
 const MAX_SENDS_PER_HOUR = 5;
 
-const FAST2SMS_DEFAULT_URL =
-  "https://www.fast2sms.com/dev/bulkV2";
+const FAST2SMS_DEFAULT_URL = 'https://www.fast2sms.com/dev/bulkV2';
 
 // ==========================================
 // Custom OTP Error
@@ -21,17 +20,14 @@ class OtpError extends Error {
   constructor(status, code, message, retryAfterSeconds) {
     super(message);
 
-    this.name = "OtpError";
+    this.name = 'OtpError';
     this.status = status;
     this.code = code;
     this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
-const latestOrder = [
-  { createdAt: "desc" },
-  { id: "desc" }
-];
+const latestOrder = [{ createdAt: 'desc' }, { id: 'desc' }];
 
 // ==========================================
 // OTP Hashing
@@ -40,34 +36,18 @@ const latestOrder = [
 function getHash(phone, otp, env) {
   const key = env.OTP_HASH_SECRET || env.JWT_SECRET;
 
-  if (
-    !key ||
-    (
-      env.NODE_ENV === "production" &&
-      Buffer.byteLength(key) < 32
-    )
-  ) {
-    throw new OtpError(
-      503,
-      "OTP_NOT_CONFIGURED",
-      "OTP service is not configured"
-    );
+  if (!key || (env.NODE_ENV === 'production' && Buffer.byteLength(key) < 32)) {
+    throw new OtpError(503, 'OTP_NOT_CONFIGURED', 'OTP service is not configured');
   }
 
-  return crypto
-    .createHmac("sha256", key)
-    .update(`sgv:otp:v1:${phone}:${otp}`)
-    .digest("hex");
+  return crypto.createHmac('sha256', key).update(`sgv:otp:v1:${phone}:${otp}`).digest('hex');
 }
 
 function safeEqual(left, right) {
   const a = Buffer.from(String(left));
   const b = Buffer.from(String(right));
 
-  return (
-    a.length === b.length &&
-    crypto.timingSafeEqual(a, b)
-  );
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 // ==========================================
@@ -75,79 +55,48 @@ function safeEqual(left, right) {
 // ==========================================
 
 function getMode(env) {
-  if (env.OTP_DEV_MODE === "true") {
-    if (env.NODE_ENV === "production") {
-      throw new OtpError(
-        503,
-        "OTP_NOT_CONFIGURED",
-        "Development OTP mode is disabled in production"
-      );
+  if (env.OTP_DEV_MODE === 'true') {
+    if (env.NODE_ENV === 'production') {
+      throw new OtpError(503, 'OTP_NOT_CONFIGURED', 'Development OTP mode is disabled in production');
     }
 
-    return "development";
+    return 'development';
   }
 
-  if (
-    env.FAST2SMS_API_KEY?.trim() &&
-    env.FAST2SMS_TEMPLATE_ID?.trim()
-  ) {
-    return "fast2sms";
+  if (env.FAST2SMS_API_KEY?.trim() && env.FAST2SMS_TEMPLATE_ID?.trim()) {
+    return 'fast2sms';
   }
 
-  throw new OtpError(
-    503,
-    "OTP_NOT_CONFIGURED",
-    "Fast2SMS service is not configured"
-  );
+  throw new OtpError(503, 'OTP_NOT_CONFIGURED', 'Fast2SMS service is not configured');
 }
 
 // ==========================================
 // Fast2SMS Integration
 // ==========================================
 
-async function sendFast2SMS({
-  phone,
-  otp,
-  env,
-  fetchImpl,
-  logger
-}) {
+async function sendFast2SMS({ phone, otp, env, fetchImpl, logger }) {
   const apiKey = env.FAST2SMS_API_KEY?.trim();
 
-  const senderId =
-    env.FAST2SMS_SENDER_ID || "SRIGVE";
+  const senderId = env.FAST2SMS_SENDER_ID || 'SRIGVE';
 
-  const templateId =
-    env.FAST2SMS_TEMPLATE_ID?.trim();
+  const templateId = env.FAST2SMS_TEMPLATE_ID?.trim();
 
-  const route =
-    env.FAST2SMS_ROUTE || "dlt";
+  const route = env.FAST2SMS_ROUTE || 'dlt';
 
-  const countryCode =
-    String(env.FAST2SMS_COUNTRY_CODE || "91");
+  const countryCode = String(env.FAST2SMS_COUNTRY_CODE || '91');
 
   if (!apiKey || !templateId) {
-    throw new OtpError(
-      503,
-      "OTP_NOT_CONFIGURED",
-      "Fast2SMS API key or template ID is missing"
-    );
+    throw new OtpError(503, 'OTP_NOT_CONFIGURED', 'Fast2SMS API key or template ID is missing');
   }
 
-  if (countryCode !== "91") {
-    throw new OtpError(
-      503,
-      "OTP_NOT_CONFIGURED",
-      "OTP service is configured for Indian mobile numbers"
-    );
+  if (countryCode !== '91') {
+    throw new OtpError(503, 'OTP_NOT_CONFIGURED', 'OTP service is configured for Indian mobile numbers');
   }
 
   // Same phone format as existing Python backend.
   const mobileNumber = countryCode + phone;
 
-  const url = new URL(
-    env.FAST2SMS_API_URL || FAST2SMS_DEFAULT_URL
-  );
+  const url = new URL(env.FAST2SMS_API_URL || FAST2SMS_DEFAULT_URL);
 
   // Fast2SMS DLT API query parameters.
   const params = new URLSearchParams({
@@ -157,48 +106,41 @@ async function sendFast2SMS({
     message: templateId,
     variables_values: String(otp),
     numbers: mobileNumber,
-    flash: "0"
+    flash: '0',
   });
 
   // Optional DLT Entity ID.
   if (env.FAST2SMS_ENTITY_ID?.trim()) {
-    params.set(
-      "entity_id",
-      env.FAST2SMS_ENTITY_ID.trim()
-    );
+    params.set('entity_id', env.FAST2SMS_ENTITY_ID.trim());
   }
 
   url.search = params.toString();
 
-  console.log("[Fast2SMS] Sending OTP", {
+  console.log('[Fast2SMS] Sending OTP', {
     phone: `******${phone.slice(-4)}`,
     senderId,
     templateId,
-    route
+    route,
   });
 
   let response;
 
   try {
     response = await fetchImpl(url, {
-      method: "GET",
+      method: 'GET',
 
       headers: {
-        Accept: "application/json"
+        Accept: 'application/json',
       },
 
       signal: AbortSignal.timeout(10000),
 
-      redirect: "error"
+      redirect: 'error',
     });
   } catch {
-    console.log("[Fast2SMS] Connection failed");
+    console.log('[Fast2SMS] Connection failed');
 
-    throw new OtpError(
-      502,
-      "OTP_DELIVERY_FAILED",
-      "Unable to send OTP. Please try again later"
-    );
+    throw new OtpError(502, 'OTP_DELIVERY_FAILED', 'Unable to send OTP. Please try again later');
   }
 
   let result;
@@ -217,26 +159,22 @@ async function sendFast2SMS({
   // }
 
   if (!response.ok || result?.return !== true) {
-    console.log("[Fast2SMS] SMS request rejected", {
+    console.log('[Fast2SMS] SMS request rejected', {
       status: response.status,
-      providerSuccess: result?.return === true
+      providerSuccess: result?.return === true,
     });
 
-    throw new OtpError(
-      502,
-      "OTP_DELIVERY_FAILED",
-      "Unable to send OTP. Please try again later"
-    );
+    throw new OtpError(502, 'OTP_DELIVERY_FAILED', 'Unable to send OTP. Please try again later');
   }
 
-  console.log("[Fast2SMS] OTP request accepted", {
+  console.log('[Fast2SMS] OTP request accepted', {
     phone: `******${phone.slice(-4)}`,
-    requestId: result.request_id || null
+    requestId: result.request_id || null,
   });
 
   return {
     success: true,
-    requestId: result.request_id || null
+    requestId: result.request_id || null,
   };
 }
 
@@ -249,13 +187,10 @@ function createOtpService({
   env = process.env,
   fetchImpl = globalThis.fetch,
   now = () => new Date(),
-  generateCode = () =>
-    String(crypto.randomInt(100000, 1000000)),
-  logger = console
+  generateCode = () => String(crypto.randomInt(100000, 1000000)),
+  logger = console,
 } = {}) {
-
-  const db = () =>
-    prisma || require("../lib/prisma");
+  const db = () => prisma || require('../lib/prisma');
 
   // ========================================
   // Send OTP
@@ -265,17 +200,13 @@ function createOtpService({
     const phone = normalizePhone(rawPhone);
 
     if (!phone || !/^[6-9]\d{9}$/.test(phone)) {
-      throw new OtpError(
-        400,
-        "INVALID_PHONE",
-        "Enter a valid 10-digit Indian mobile number"
-      );
+      throw new OtpError(400, 'INVALID_PHONE', 'Enter a valid 10-digit Indian mobile number');
     }
 
     const mode = getMode(env);
 
     // Validate hashing configuration.
-    getHash(phone, "000000", env);
+    getHash(phone, '000000', env);
 
     let issued;
 
@@ -284,55 +215,46 @@ function createOtpService({
       try {
         issued = await db().$transaction(
           async (tx) => {
-
             const at = now();
 
             // Get the most recent OTP.
-            const last =
-              await tx.otpVerification.findFirst({
-                where: { phone },
-                orderBy: latestOrder
-              });
+            const last = await tx.otpVerification.findFirst({
+              where: { phone },
+              orderBy: latestOrder,
+            });
 
             // Enforce resend cooldown.
             if (last) {
               const seconds = Math.ceil(
-                (
-                  last.createdAt.getTime() +
-                  RESEND_SECONDS * 1000 -
-                  at.getTime()
-                ) / 1000
+                (last.createdAt.getTime() + RESEND_SECONDS * 1000 - at.getTime()) / 1000,
               );
 
               if (seconds > 0) {
                 throw new OtpError(
                   429,
-                  "OTP_RESEND_WAIT",
-                  "Please wait before requesting another OTP",
-                  seconds
+                  'OTP_RESEND_WAIT',
+                  'Please wait before requesting another OTP',
+                  seconds,
                 );
               }
             }
 
             // Maximum OTP requests per hour.
-            const count =
-              await tx.otpVerification.count({
-                where: {
-                  phone,
-                  createdAt: {
-                    gte: new Date(
-                      at.getTime() - 3600000
-                    )
-                  }
-                }
-              });
+            const count = await tx.otpVerification.count({
+              where: {
+                phone,
+                createdAt: {
+                  gte: new Date(at.getTime() - 3600000),
+                },
+              },
+            });
 
             if (count >= MAX_SENDS_PER_HOUR) {
               throw new OtpError(
                 429,
-                "OTP_SEND_LIMIT",
-                "Too many OTP requests. Please try again later",
-                3600
+                'OTP_SEND_LIMIT',
+                'Too many OTP requests. Please try again later',
+                3600,
               );
             }
 
@@ -345,24 +267,17 @@ function createOtpService({
               code = generateCode();
 
               if (!/^\d{6}$/.test(code)) {
-                throw new Error(
-                  "OTP generator must return six digits"
-                );
+                throw new Error('OTP generator must return six digits');
               }
 
               hash = getHash(phone, code, env);
 
-              if (
-                !last ||
-                !safeEqual(hash, last.hash)
-              ) {
+              if (!last || !safeEqual(hash, last.hash)) {
                 break;
               }
 
               if (i === 9) {
-                throw new Error(
-                  "Could not generate a different OTP"
-                );
+                throw new Error('Could not generate a different OTP');
               }
             }
 
@@ -372,45 +287,37 @@ function createOtpService({
                 phone,
                 verified: false,
                 expiresAt: {
-                  gt: at
-                }
+                  gt: at,
+                },
               },
               data: {
-                expiresAt: at
-              }
+                expiresAt: at,
+              },
             });
 
             // Store only the OTP hash.
-            const record =
-              await tx.otpVerification.create({
-                data: {
-                  phone,
-                  hash,
-                  createdAt: at,
-                  expiresAt: new Date(
-                    at.getTime() +
-                    OTP_EXPIRY_SECONDS * 1000
-                  )
-                }
-              });
+            const record = await tx.otpVerification.create({
+              data: {
+                phone,
+                hash,
+                createdAt: at,
+                expiresAt: new Date(at.getTime() + OTP_EXPIRY_SECONDS * 1000),
+              },
+            });
 
             return {
               record,
-              code
+              code,
             };
           },
           {
-            isolationLevel: "Serializable"
-          }
+            isolationLevel: 'Serializable',
+          },
         );
 
         break;
-
       } catch (e) {
-        if (
-          e.code === "P2034" &&
-          retry < 2
-        ) {
+        if (e.code === 'P2034' && retry < 2) {
           continue;
         }
 
@@ -423,60 +330,45 @@ function createOtpService({
     // ======================================
 
     try {
-      if (mode === "development") {
-
+      if (mode === 'development') {
         // Development mode only.
-        console.log(
-          `[DEV OTP] ***${phone.slice(-4)}: ${issued.code}`
-        );
-
+        logger.info(`[DEV OTP] ***${phone.slice(-4)}: ${issued.code}`);
       } else {
-
         // Production SMS using Fast2SMS.
         await sendFast2SMS({
           phone,
           otp: issued.code,
           env,
           fetchImpl,
-          logger
+          logger,
         });
-
       }
 
       return {
         expiresInSeconds: OTP_EXPIRY_SECONDS,
-        resendAfterSeconds: RESEND_SECONDS
+        resendAfterSeconds: RESEND_SECONDS,
       };
-
     } catch (e) {
-
       // Invalidate OTP if delivery fails.
       await db().otpVerification.updateMany({
         where: {
           id: issued.record.id,
-          verified: false
+          verified: false,
         },
         data: {
-          expiresAt: now()
-        }
+          expiresAt: now(),
+        },
       });
 
-      console.log("[OTP] Delivery failed", {
-        code:
-          e instanceof OtpError
-            ? e.code
-            : "PROVIDER_UNAVAILABLE"
+      console.log('[OTP] Delivery failed', {
+        code: e instanceof OtpError ? e.code : 'PROVIDER_UNAVAILABLE',
       });
 
       if (e instanceof OtpError) {
         throw e;
       }
 
-      throw new OtpError(
-        502,
-        "OTP_DELIVERY_FAILED",
-        "Unable to send OTP. Please try again later"
-      );
+      throw new OtpError(502, 'OTP_DELIVERY_FAILED', 'Unable to send OTP. Please try again later');
     }
   }
 
@@ -487,32 +379,22 @@ function createOtpService({
   async function verifyOtp(rawPhone, rawCode) {
     const phone = normalizePhone(rawPhone);
 
-    const code = String(rawCode ?? "").trim();
+    const code = String(rawCode ?? '').trim();
 
-    if (
-      !phone ||
-      !/^[6-9]\d{9}$/.test(phone) ||
-      !/^\d{6}$/.test(code)
-    ) {
+    if (!phone || !/^[6-9]\d{9}$/.test(phone) || !/^\d{6}$/.test(code)) {
       return false;
     }
 
     const at = now();
 
     // Only verify the latest OTP record.
-    const row =
-      await db().otpVerification.findFirst({
-        where: { phone },
-        orderBy: latestOrder
-      });
+    const row = await db().otpVerification.findFirst({
+      where: { phone },
+      orderBy: latestOrder,
+    });
 
     // Reject expired, consumed or blocked OTP.
-    if (
-      !row ||
-      row.verified ||
-      row.expiresAt <= at ||
-      row.attempts >= MAX_ATTEMPTS
-    ) {
+    if (!row || row.verified || row.expiresAt <= at || row.attempts >= MAX_ATTEMPTS) {
       return false;
     }
 
@@ -525,49 +407,47 @@ function createOtpService({
 
       expiresAt: {
         equals: row.expiresAt,
-        gt: now()
+        gt: now(),
       },
 
       attempts: {
-        lt: MAX_ATTEMPTS
-      }
+        lt: MAX_ATTEMPTS,
+      },
     };
 
     // Incorrect OTP.
     if (!safeEqual(row.hash, hash)) {
-
       await db().otpVerification.updateMany({
         where,
 
         data: {
           attempts: {
-            increment: 1
-          }
-        }
+            increment: 1,
+          },
+        },
       });
 
       return false;
     }
 
     // Atomic update prevents OTP reuse.
-    const result =
-      await db().otpVerification.updateMany({
-        where: {
-          ...where,
-          hash
-        },
+    const result = await db().otpVerification.updateMany({
+      where: {
+        ...where,
+        hash,
+      },
 
-        data: {
-          verified: true
-        }
-      });
+      data: {
+        verified: true,
+      },
+    });
 
     return result.count === 1;
   }
 
   return {
     sendOtp,
-    verifyOtp
+    verifyOtp,
   };
 }
 
@@ -584,5 +464,5 @@ module.exports = {
   OTP_EXPIRY_SECONDS,
   RESEND_SECONDS,
   MAX_ATTEMPTS,
-  MAX_SENDS_PER_HOUR
+  MAX_SENDS_PER_HOUR,
 };
