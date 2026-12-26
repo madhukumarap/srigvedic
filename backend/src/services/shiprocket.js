@@ -210,6 +210,7 @@ async function run(db, orderId, action, body) {
   try {
     if (action === 'create') {
       const p = await call('/orders/create/adhoc', payload(row, c, held.pack));
+      console.log('Shiprocket create response:', p);
       if (
         !numeric(p.order_id) ||
         !numeric(p.shipment_id) ||
