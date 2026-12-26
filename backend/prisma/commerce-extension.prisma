@@ -1,0 +1,33 @@
+// Sidecar for the app's SgvShopOrder. Legacy COD orders need no backfill.
+// All writes that change stock/order state use a transaction with SgvShopOrder.
+model SgvCommerce {
+  orderId           Int      @id
+  checkoutKey       String   @unique
+  requestHash       String
+  recipient         Json
+  paymentStatus     String
+  providerOrderId   String?  @unique
+  providerPaymentId String?  @unique
+  expiresAt         DateTime?
+  paidAt            DateTime?
+  nextCheckAt       DateTime?
+  paymentLease      DateTime?
+  channelOrderId    String   @unique
+  shippingOrderId   String?  @unique
+  shipmentId        String?  @unique
+  dimensions        Json?
+  awb               String?  @unique
+  courier           String?
+  pickupAt          String?
+  pickupReference   String?
+  shipmentStatus    String?
+  shipmentCode      Int?
+  eta               String?
+  scans             Json?
+  eventAt           DateTime?
+  checkedAt         DateTime?
+  action            String?
+  actionUntil       DateTime?
+  updatedAt         DateTime @updatedAt
+  @@index([paymentStatus, nextCheckAt])
+}

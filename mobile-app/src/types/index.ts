@@ -92,7 +92,7 @@ export type RootStackParamList = {
   PoojaBooking: { pooja: ApiRecord; temple?: ApiRecord };
   RoomSearch: { temple?: ApiRecord } | undefined;
   ProfileEdit: undefined;
-  Orders: undefined;
+  Orders: { openId: number } | undefined;
 };
 export type TabParamList = {
   Home: undefined;

@@ -8,9 +8,19 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/*.test.js",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "test:workflow": "node --test tests/workflow.cjs",
+    "schema:install": "node scripts/install-sgv-schema.js",
+    "seed:check": "node scripts/seed-demo-data.cjs",
+    "seed:demo": "node scripts/seed-demo-data.cjs --apply --confirm-dev",
+    "demo": "node scripts/local-demo.cjs",
+    "db:extensions": "prisma db execute --file prisma/add-booking-tables.sql --schema prisma/schema.prisma",
+    "db:commerce": "prisma db execute --file prisma/add-commerce.sql --schema prisma/schema.prisma",
+    "test:commerce": "node --test tests/commerce.cjs"
   },
-  "engines": {"node": ">=20"},
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.0",
     "bcryptjs": "^3.0.2",
@@ -23,5 +33,7 @@
     "razorpay": "^2.9.6",
     "zod": "^3.25.76"
   },
-  "devDependencies": {"prisma": "^6.19.0"}
+  "devDependencies": {
+    "prisma": "^6.19.0"
+  }
 }

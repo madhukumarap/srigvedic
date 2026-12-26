@@ -10,7 +10,13 @@ if (!fresh && !fs.existsSync(schema))
   throw Error('Run in your existing backend or use --new for a fresh development database.');
 const original = fresh ? read('starter.txt') : fs.readFileSync(schema, 'utf8');
 let updated = original;
-for (const file of ['sgv-extension.prisma', 'booking-extension.prisma']) {
+const onlyCommerce = args.includes('--commerce-only');
+if (onlyCommerce && (fresh || !/^\s*model\s+SgvShopOrder\s*\{/m.test(original)))
+  throw Error('Expected an existing deployed schema with SgvShopOrder.');
+const extensions = onlyCommerce
+  ? ['commerce-extension.prisma']
+  : ['sgv-extension.prisma', 'booking-extension.prisma', 'commerce-extension.prisma'];
+for (const file of extensions) {
   const extension = read(file);
   const names = [...extension.matchAll(/^model\s+(\w+)/gm)].map((m) => m[1]);
   const found = names.filter((name) =>
@@ -25,7 +31,7 @@ for (const file of ['sgv-extension.prisma', 'booking-extension.prisma']) {
 if (updated === original && !fresh) console.log('All models already installed.');
 else {
   if (!fresh) {
-    const backup = schema + '.before-booking-' + Date.now();
+    const backup = schema + '.before-commerce-' + Date.now();
     fs.copyFileSync(schema, backup, fs.constants.COPYFILE_EXCL);
     console.log('Schema backup saved to ' + backup);
   }

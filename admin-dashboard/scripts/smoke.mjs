@@ -46,7 +46,24 @@ try {
     role: 'SUPER_ADMIN',
     isActive: true,
   };
+  const shopOrder = {
+    id: 15,
+    userId: 12,
+    total: '251',
+    status: 'PROCESSING',
+    paymentMethod: 'RAZORPAY',
+    paymentStatus: 'CAPTURED',
+    providerOrderId: 'order_example',
+    paymentReference: 'pay_example',
+    shippingAddress: 'Test buyer, Bengaluru 560001',
+    contact: '9000000000',
+    hasDeliveryDetails: true,
+    items: [{ quantity: 2, unitPrice: 125.5, name: 'Lamp' }],
+    channelOrderId: 'SGV-Test-15',
+    scans: [],
+  };
   const rows = {
+    shopOrders: [shopOrder],
     astrologers: [
       {
         id: 7,
@@ -106,6 +123,26 @@ try {
         poojaBookings: 8,
         roomBookings: 3,
       });
+    if (path.startsWith('/admin/shopOrders/15')) {
+      const action = path.split('/').pop();
+      if (action === 'quotes')
+        return fulfill(200, { rates: [{ name: 'Example Express', rate: 55, days: '2', id: 2 }] });
+      if (action === 'create')
+        Object.assign(shopOrder, {
+          shipmentId: '900',
+          shippingOrderId: '800',
+          dimensions: req.postDataJSON(),
+        });
+      if (action === 'assign') Object.assign(shopOrder, { awb: 'TEST900', courier: 'Example Express' });
+      if (action === 'pickup')
+        Object.assign(shopOrder, { pickupAt: '2026-12-29', pickupReference: 'PICKUP900' });
+      if (action === 'tracking')
+        Object.assign(shopOrder, {
+          shipmentStatus: 'In transit',
+          scans: [{ activity: 'Left sorting centre', date: '2026-12-30', location: 'Bengaluru' }],
+        });
+      return fulfill(200, shopOrder);
+    }
     const [, , resource, id] = path.split('/');
     if (!rows[resource]) rows[resource] = [];
     if (method === 'GET') return fulfill(200, rows[resource]);
@@ -213,7 +250,31 @@ try {
     revision: 2,
     reviewNote: null,
   });
+  await page.locator('nav').getByRole('button', { name: 'Shop orders', exact: true }).click();
+  await page.getByRole('button', { name: 'View Shop order #15' }).click();
+  for (const [name, value] of [
+    ['Length', '15'],
+    ['Breadth', '10'],
+    ['Height', '5'],
+    ['Weight', '0.3'],
+  ])
+    await page.getByLabel(name).fill(value);
+  await page.getByRole('button', { name: 'Compare rates' }).click();
+  await page.getByLabel('Courier', { exact: true }).selectOption('2');
+  if (process.env.SMOKE_SCREENSHOTS)
+    await page.screenshot({ path: process.env.SMOKE_SCREENSHOTS + '/rates.png' });
+  page.on('dialog', (d) => d.accept());
+  for (const name of ['Create shipment', 'Assign AWB', 'Request pickup', 'Refresh tracking'])
+    await page.getByRole('button', { name, exact: true }).click();
+  await page.getByText('Left sorting centre').waitFor();
+  await page.getByText(/PICKUP900/).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
+  const fit = await page.locator('.ship-view').evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+  assert.equal(fit, true, 'Order modal should fit a narrow viewport');
+  if (process.env.SMOKE_SCREENSHOTS)
+    await page.screenshot({ path: process.env.SMOKE_SCREENSHOTS + '/ship.png' });
+  await page.getByRole('button', { name: 'Close', exact: true }).last().click();
+
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click();
   await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
@@ -225,7 +286,7 @@ try {
   await page.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: manual application review, admin login, overview, POST/PATCH product, event schema, view, search, filters, permissions, responsive drawer and expired session.',
+    'PASS: shipping rates, shipment, AWB, pickup and tracking, manual application review, admin login, overview, POST/PATCH product, event schema, view, search, filters, permissions, responsive drawer and expired session.',
   );
 } finally {
   await browser?.close();

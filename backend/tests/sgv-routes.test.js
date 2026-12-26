@@ -27,6 +27,7 @@ function makeDb() {
     sgvCommunityMember: [],
     sgvCommunityPost: [],
     sgvShopOrder: [],
+    sgvCommerce: [],
     product: [{ id: 1, name: 'Lamp', price: 125, stock: 5, active: true }],
     pandit: [{ id: 1, name: 'Pandit', active: true, phone: 'PRIVATE' }],
   };

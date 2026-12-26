@@ -49,21 +49,26 @@ app.use((err, req, res, next) => {
           ? 404
           : 500);
   if (status >= 500) console.error('[API ERROR]', { name: err.name, code: err.code });
-  res
-    .status(status)
-    .json({
-      message: err.httpStatus
-        ? err.message
-        : status === 404
-          ? 'Record not found'
-          : status === 400
-            ? 'Validation failed'
-            : status === 409
-              ? 'Conflict. Please refresh and try again.'
-              : 'Internal server error',
-    });
+  res.status(status).json({
+    message: err.httpStatus
+      ? err.message
+      : status === 404
+        ? 'Record not found'
+        : status === 400
+          ? 'Validation failed'
+          : status === 409
+            ? 'Conflict. Please refresh and try again.'
+            : 'Internal server error',
+  });
 });
 const port = process.env.PORT || 4000;
-if (require.main === module)
+if (require.main === module) {
+  const check = () =>
+    require('./services/shopPayments')
+      .sweep(require('./lib/prisma'))
+      .catch(() => console.warn('[commerce] Check the database and commerce migration.'));
+  setInterval(check, 60000).unref();
+  void check();
   app.listen(port, '0.0.0.0', () => console.log(`Sri G Vedic API listening on ${port}`));
+}
 module.exports = app;

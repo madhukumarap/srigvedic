@@ -277,13 +277,11 @@ function createSgvRouter(db = require('../lib/prisma')) {
         ? await db.pandit.findFirst({ where: { id: data.panditId, active: true } })
         : null;
       if (data.panditId && !p) throw fail(404, 'Purohit not available');
-      res
-        .status(201)
-        .json(
-          await db.sgvServiceRequest.create({
-            data: { ...data, panditName: p?.name ?? null, userId: req.user.id, contact: req.user.phone },
-          }),
-        );
+      res.status(201).json(
+        await db.sgvServiceRequest.create({
+          data: { ...data, panditName: p?.name ?? null, userId: req.user.id, contact: req.user.phone },
+        }),
+      );
     }),
   );
   r.get(
@@ -407,90 +405,19 @@ function createSgvRouter(db = require('../lib/prisma')) {
       });
       if (!member) throw fail(403, 'Join the community first');
       const { body } = z.object({ body: str(1500) }).parse(req.body);
-      res
-        .status(201)
-        .json(
-          await db.sgvCommunityPost.create({
-            data: {
-              communityId: g.id,
-              authorId: req.user.id,
-              authorName: req.user.name || 'Member',
-              body,
-            },
-          }),
-        );
-    }),
-  );
-  // Checkout uses server-side catalog price and atomic stock reservation. COD only.
-  r.post(
-    '/shop/orders',
-    auth,
-    customer,
-    wrap(async (req, res) => {
-      const data = z
-        .object({
-          items: z
-            .array(z.object({ productId: id, quantity: z.coerce.number().int().min(1).max(99) }))
-            .min(1)
-            .max(30),
-          shippingAddress: str(1000),
-        })
-        .parse(req.body);
-      if (new Set(data.items.map((i) => i.productId)).size !== data.items.length)
-        throw fail(400, 'Duplicate products');
-      const order = await db.$transaction(
-        async (tx) => {
-          const items = [];
-          let paise = 0;
-          for (const line of data.items.sort((a, b) => a.productId - b.productId)) {
-            const p = await tx.product.findFirst({ where: { id: line.productId, active: true } });
-            if (!p) throw fail(404, 'Product unavailable');
-            const unit = Math.round(Number(p.price) * 100);
-            if (!Number.isSafeInteger(unit) || unit < 0) throw fail(400, 'Invalid product price');
-            const move = await tx.product.updateMany({
-              where: { id: p.id, active: true, stock: { gte: line.quantity } },
-              data: { stock: { decrement: line.quantity } },
-            });
-            if (!move.count) throw fail(409, p.name + ' is out of stock');
-            paise += unit * line.quantity;
-            items.push({
-              productId: p.id,
-              name: p.name,
-              quantity: line.quantity,
-              unitPrice: unit / 100,
-            });
-          }
-          if (!Number.isSafeInteger(paise) || paise > 999999999999)
-            throw fail(400, 'Order total exceeds limit');
-          return tx.sgvShopOrder.create({
-            data: {
-              userId: req.user.id,
-              items,
-              total: (paise / 100).toFixed(2),
-              shippingAddress: data.shippingAddress,
-              contact: req.user.phone,
-            },
-          });
-        },
-        { isolationLevel: 'Serializable' },
-      );
-      res.status(201).json(order);
-    }),
-  );
-  r.get(
-    '/shop/orders/my',
-    auth,
-    customer,
-    wrap(async (req, res) =>
-      res.json(
-        await db.sgvShopOrder.findMany({
-          where: { userId: req.user.id },
-          orderBy: { id: 'desc' },
-          take: 200,
+      res.status(201).json(
+        await db.sgvCommunityPost.create({
+          data: {
+            communityId: g.id,
+            authorId: req.user.id,
+            authorName: req.user.name || 'Member',
+            body,
+          },
         }),
-      ),
-    ),
+      );
+    }),
   );
+  require('./shop')(r, db, auth, wrap);
   // New admin resources are explicit, scoped and never expose private consultation chat.
   const map = {
     consultations: 'sgvConsultation',
@@ -498,15 +425,10 @@ function createSgvRouter(db = require('../lib/prisma')) {
     directoryLinks: 'sgvDirectoryLink',
     communities: 'sgvCommunity',
     communityPosts: 'sgvCommunityPost',
-    shopOrders: 'sgvShopOrder',
   };
   for (const [key, model] of Object.entries(map)) {
     const roles =
-      key === 'shopOrders'
-        ? allow('SUPER_ADMIN', 'STORE_ADMIN', 'FINANCE_ADMIN')
-        : key === 'serviceRequests'
-          ? allow('SUPER_ADMIN', 'CONTENT_ADMIN', 'TEMPLE_ADMIN')
-          : contentAdmin;
+      key === 'serviceRequests' ? allow('SUPER_ADMIN', 'CONTENT_ADMIN', 'TEMPLE_ADMIN') : contentAdmin;
     r.get(
       '/admin/' + key,
       auth,
@@ -556,40 +478,19 @@ function createSgvRouter(db = require('../lib/prisma')) {
         else {
           const { status: next } = z
             .object({
-              status:
-                key === 'shopOrders'
-                  ? z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'])
-                  : status,
+              status,
             })
             .parse(req.body);
           const result = await db.$transaction(
             async (tx) => {
               const row = await tx[model].findUnique({ where: { id: recordId } });
               if (!row) throw fail(404, 'Record not found');
-              const orderTransitions = {
-                PENDING: ['PROCESSING', 'CANCELLED'],
-                PROCESSING: ['SHIPPED', 'CANCELLED'],
-                SHIPPED: ['DELIVERED'],
-                DELIVERED: [],
-                CANCELLED: [],
-              };
-              if (
-                !(key === 'shopOrders'
-                  ? orderTransitions[row.status]?.includes(next)
-                  : canTransition(row.status, next))
-              )
-                throw fail(409, 'Invalid status transition');
+              if (!canTransition(row.status, next)) throw fail(409, 'Invalid status transition');
               const changed = await tx[model].updateMany({
                 where: { id: recordId, status: row.status },
                 data: { status: next },
               });
               if (!changed.count) throw fail(409, 'Status changed; refresh');
-              if (key === 'shopOrders' && next === 'CANCELLED')
-                for (const line of row.items)
-                  await tx.product.update({
-                    where: { id: line.productId },
-                    data: { stock: { increment: line.quantity } },
-                  });
               return tx[model].findUnique({ where: { id: recordId } });
             },
             { isolationLevel: 'Serializable' },

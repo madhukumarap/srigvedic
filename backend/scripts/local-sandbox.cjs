@@ -5,7 +5,12 @@ const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 module.exports = function sandbox(directory) {
   const run = (...args) => execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' });
-  const source = ['starter.txt', 'sgv-extension.prisma', 'booking-extension.prisma']
+  const source = [
+    'starter.txt',
+    'sgv-extension.prisma',
+    'booking-extension.prisma',
+    'commerce-extension.prisma',
+  ]
     .map((f) => fs.readFileSync(path.join(root, 'prisma', f), 'utf8'))
     .join('\n');
   const schema = path.join(directory, 'sandbox.prisma');

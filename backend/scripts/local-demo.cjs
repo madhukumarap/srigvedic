@@ -13,6 +13,7 @@ Object.assign(process.env, {
   OTP_HASH_SECRET: secret(),
   OTP_DEV_MODE: 'true',
   AUTH_REGISTRATION_FLOW: 'otp-first',
+  SHIPROCKET_ENABLED: 'false',
   RAZORPAY_KEY_ID: '',
   RAZORPAY_KEY_SECRET: '',
   RAZORPAY_WEBHOOK_SECRET: '',
