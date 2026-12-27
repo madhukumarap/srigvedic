@@ -1,0 +1,153 @@
+diff --git a/admin-dashboard/src/components/ShopOrderModal.tsx b/admin-dashboard/src/components/ShopOrderModal.tsx
+index 8dd7251..f5b8a2d 100644
+--- a/admin-dashboard/src/components/ShopOrderModal.tsx
++++ b/admin-dashboard/src/components/ShopOrderModal.tsx
+@@ -26,6 +26,8 @@ type Order = {
+   awb?: string;
+   shipmentStatus?: string;
+   pickupAt?: string;
++  canRequestPickup?: boolean;
++  preview?: boolean;
+   pickupReference?: string;
+   eta?: string;
+   dimensions?: Record<string, number>;
+@@ -51,7 +53,7 @@ const dimensions = [
+ export default function ShopOrderModal({
+   initial,
+   token,
+-  canShip,
++  canShip: hasShippingRole,
+   onAuthError,
+   onClose,
+   onChange,
+@@ -71,6 +73,7 @@ export default function ShopOrderModal({
+     ready =
+       (cod || order.paymentStatus === 'CAPTURED') && ['PENDING', 'PROCESSING'].includes(order.status);
+   const managed = !!order.shipmentId;
++  const canShip = hasShippingRole && !order.preview;
+   const rate = rates.find((r) => String(r.id) === selected);
+   const requiresBill = Number(order.total) >= 50000;
+   useEffect(() => {
+@@ -156,6 +159,9 @@ export default function ShopOrderModal({
+       onClose={onClose}
+     >
+       <div className="modal-body ship-view">
++        {order.preview && (
++          <p className="notice">Test order · Simulated tracking only. Shipping actions are disabled.</p>
++        )}
+         <div className="ship-head">
+           <div className="actions">
+             <StatusPill value={order.status} />
+@@ -318,7 +324,13 @@ export default function ShopOrderModal({
+                 </div>
+               </>
+             )}
+-            {canShip && ready && order.awb && !order.pickupAt && !order.shippingAction && (
++            {canShip && ready && order.awb && !order.pickupAt && !order.shippingAction &&
++              order.canRequestPickup !== true && (
++                <p className="notice">
++                  Check pickup status in Shiprocket before taking any further action.
++                </p>
++              )}
++            {canShip && ready && order.awb && !order.pickupAt && !order.shippingAction && order.canRequestPickup === true && (
+               <div className="actions">
+                 {requiresBill && (
+                   <label className="field">
+diff --git a/backend/src/services/pickupPolicy.js b/backend/src/services/pickupPolicy.js
+new file mode 100644
+index 0000000..0ea7be0
+--- /dev/null
++++ b/backend/src/services/pickupPolicy.js
+@@ -0,0 +1,17 @@
++'use strict';
++
++// Local eligibility only. A missing date does not tell us if pickup was requested.
++// Only the known initial AWB and label states are eligible for self-service pickup.
++// Ask the operator to review unfamiliar, failed or rescheduled states in Shiprocket.
++const prePickup = new Set(['awb assigned', 'label generated']);
++const normalize = value => String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, ' ');
++const pickupEvent = /\b(?:pick(?:ed)? ?up|out for delivery|in transit|delivered|cancelled|canceled)\b/;
++
++function canRequestPickup(c) {
++  if (!c?.awb || !c.shipmentId || c.pickupAt || c.pickupReference || c.action) return false;
++  if (c.shipmentCode != null && ![1, 2].includes(Number(c.shipmentCode))) return false;
++  if (!prePickup.has(normalize(c.shipmentStatus))) return false;
++  if (c.scans != null && !Array.isArray(c.scans)) return false;
++  return !(c.scans || []).some(scan => pickupEvent.test(normalize(scan?.activity)));
++}
++module.exports = { canRequestPickup };
+diff --git a/backend/src/services/shiprocket.js b/backend/src/services/shiprocket.js
+index d53e0a9..061e4d3 100644
+--- a/backend/src/services/shiprocket.js
++++ b/backend/src/services/shiprocket.js
+@@ -1,6 +1,7 @@
+ const { z } = require('zod');
+ const { fail, read, serial, funded, present } = require('./shop');
+ const payments = require('./shopPayments');
++const { canRequestPickup } = require('./pickupPolicy');
+ const base = 'https://apiv2.shiprocket.in/v1/external';
+ let token,
+   expiry = 0,
+@@ -182,8 +183,9 @@ async function run(db, orderId, action, body) {
+     if (action === 'create' && c.shipmentId) throw fail(409, 'Shipment already exists');
+     if (action !== 'create' && !c.shipmentId) throw fail(409, 'Create the shipment first.');
+     if (action === 'assign' && c.awb) throw fail(409, 'AWB already assigned');
+-    if (action === 'pickup' && (!c.awb || c.pickupAt))
+-      throw fail(409, 'Check the AWB and pickup status.');
++    // Check the freshly read row under the same transaction that reserves the action.
++    if (action === 'pickup' && !canRequestPickup(c))
++      throw fail(409, 'Pickup may already be arranged or unavailable. Check this AWB in Shiprocket first.');
+     const pack = action === 'create' ? c.dimensions || dimensions.parse(body) : c.dimensions;
+     if (action === 'create' && !process.env.SHIPROCKET_PICKUP_LOCATION)
+       throw fail(503, 'Configure the Shiprocket pickup location');
+diff --git a/backend/src/services/shop.js b/backend/src/services/shop.js
+index 675d01f..78732dc 100644
+--- a/backend/src/services/shop.js
++++ b/backend/src/services/shop.js
+@@ -1,5 +1,6 @@
+ const { z } = require('zod');
+ const crypto = require('node:crypto');
++const { canRequestPickup } = require('./pickupPolicy');
+ const fail = (httpStatus, message) => Object.assign(new Error(message), { httpStatus });
+ const serial = { isolationLevel: 'Serializable' };
+ const id = z.coerce.number().int().positive().max(2147483647);
+@@ -56,6 +57,7 @@ function present(row, c, admin = false) {
+           shipmentId: c?.shipmentId,
+           dimensions: c?.dimensions,
+           pickupReference: c?.pickupReference,
++          canRequestPickup: canRequestPickup(c),
+           providerOrderId: c?.providerOrderId,
+           shippingAction: c?.action,
+         }
+diff --git a/backend/tests/pickup-policy.test.cjs b/backend/tests/pickup-policy.test.cjs
+new file mode 100644
+index 0000000..401ae09
+--- /dev/null
++++ b/backend/tests/pickup-policy.test.cjs
+@@ -0,0 +1,26 @@
++'use strict';
++const {test} = require('node:test');
++const assert = require('node:assert/strict');
++const {canRequestPickup} = require('../src/services/pickupPolicy');
++const initial = {awb:'DEMO-AWB', shipmentId:'DEMO-ID', shipmentStatus:'AWB assigned', scans:[]};
++
++test('allow initial AWB or label with no pickup evidence', () => {
++  assert.equal(canRequestPickup(initial), true);
++  assert.equal(canRequestPickup({...initial, shipmentCode:1}), true);
++  assert.equal(canRequestPickup({...initial, shipmentStatus:'LABEL_GENERATED', shipmentCode:2}), true);
++});
++test('refuse generated pickup with missing dates and references', () => {
++  assert.equal(canRequestPickup({...initial, pickupAt:null, pickupReference:null,
++    shipmentStatus:'Pickup Generated', scans:[{activity:'Manifested - Pickup scheduled'}]}),false);
++  assert.equal(canRequestPickup({...initial, shipmentStatus:'PICKUP GENERATED'}),false);
++  assert.equal(canRequestPickup({...initial, scans:[{activity:'Manifested - Pickup scheduled'}]}),false);
++  assert.equal(canRequestPickup({...initial, scans:[{activity:'Picked-up by courier'}]}),false);
++});
++test('handle stale labels, pending actions and ambiguous shipment states conservatively', () => {
++  for (const code of [3,4,5,6,7,8,13,15,16,17,18,19,20,27,42,45,999])
++    assert.equal(canRequestPickup({...initial, shipmentCode:code}),false);
++  for (const extra of [{awb:null},{shipmentId:null},{pickupAt:'scheduled'},{pickupReference:'T'},
++    {action:'pickup'},{shipmentStatus:null},{shipmentStatus:'unknown'},{scans:{}}])
++    assert.equal(canRequestPickup({...initial,...extra}),false);
++  assert.equal(canRequestPickup(null),false);
++});

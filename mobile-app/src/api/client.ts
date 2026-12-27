@@ -1,33 +1,7 @@
-import { Platform } from 'react-native';
-export const API_BASE = (
-  process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === 'android' ? 'http://10.0.2.2:4000/api/v1' : 'http://localhost:4000/api/v1')
-).replace(/\/+$/, '');
-// Dev only. Keep credentials, headers, customer information and payment data out of logs.
-const debugApi = __DEV__ && process.env.EXPO_PUBLIC_API_DEBUG !== 'false';
-let sequence = 0;
-
-function displayBase(): string {
-  try {
-    const url = new URL(API_BASE);
-    // No userinfo, query string, fragment, or arbitrary proxy secrets.
-    const prefix = /^\/(?:srigvedicapi\/)?api\/v1$/i.test(url.pathname) ? url.pathname : '/…';
-    return url.origin + prefix;
-  } catch {
-    return '[check EXPO_PUBLIC_API_URL]';
-  }
-}
-
-function displayRoute(path: string): string {
-  return path
-    .split(/[?#]/, 1)[0]
-    .split('/')
-    .map((part) => (!part || /^[a-z]+(?:-[a-z]+)*$/.test(part) ? part : ':id'))
-    .join('/');
-}
-
-if (debugApi) console.log('[API] Logging enabled • ' + displayBase());
-
+// Test copy. Use only a private IPv4 address supplied by the local launcher.
+const host = process.env.EXPO_PUBLIC_SGV_TEST_IP || '';
+const local = /^(?:127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(host);
+export const API_BASE = local ? 'http://' + host + ':4022/api/v1' : '';
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -50,26 +24,15 @@ export async function api<T>(
     signal?: AbortSignal;
   } = {},
 ): Promise<T> {
-  const method = options.method || 'GET';
-  const started = Date.now();
-  const tag = debugApi ? `[API #${++sequence}] ${method} ${displayRoute(path)}` : '';
-  if (debugApi) console.log(`${tag} → sending`);
-  let timedOut = false;
-  let result = 'request failed';
-  let httpStatus: number | undefined;
+  if (!__DEV__ || !API_BASE) throw new Error('Restart the local delivery test using your laptop Wi-Fi IP.');
   const controller = new AbortController();
   const abort = () => controller.abort();
   options.signal?.addEventListener('abort', abort, { once: true });
   if (options.signal?.aborted) abort();
-  const timer = setTimeout(() => {
-    if (!controller.signal.aborted) {
-      timedOut = true;
-      abort();
-    }
-  }, 20_000);
+  const timer = setTimeout(abort, 20_000);
   try {
     const response = await fetch(API_BASE + path, {
-      method,
+      method: options.method || 'GET',
       headers: {
         Accept: 'application/json',
         ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -78,7 +41,7 @@ export async function api<T>(
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       signal: controller.signal,
     });
-    httpStatus = response.status;
+    if (response.headers.get('x-sgv-test') !== 'apps-v1') throw new Error('Wrong test server. Check the laptop address.');
     const raw = await response.text();
     let data: unknown;
     try {
@@ -87,7 +50,6 @@ export async function api<T>(
       data = null;
     }
     if (!response.ok) {
-      result = 'HTTP error';
       if (response.status === 401 && options.token) onUnauthorized?.(options.token);
       const msg =
         data && typeof data === 'object' && 'message' in data && typeof data.message === 'string'
@@ -95,29 +57,18 @@ export async function api<T>(
           : `Request failed (HTTP ${response.status})`;
       throw new ApiError(response.status, msg);
     }
-    if (raw && data === null && raw.trim() !== 'null') {
-      result = 'invalid JSON';
+    if (raw && data === null && raw.trim() !== 'null')
       throw new Error('The server returned an unexpected response.');
-    }
-    result = Array.isArray(data) ? `OK (${data.length} items)` : 'OK';
     return data as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    if (controller.signal.aborted) {
-      result = timedOut ? 'timeout' : 'cancelled';
+    if (controller.signal.aborted)
       throw new Error('Request timed out or was cancelled. Please try again.');
-    }
-    if (error instanceof TypeError) {
-      result = 'network or request error';
-      throw new Error('Cannot connect to Sri G Vedic. Check your connection and API URL.');
-    }
+    if (error instanceof TypeError)
+      throw new Error('Cannot reach the demo at ' + API_BASE + '. Check Wi-Fi, then tap Retry.');
     throw error;
   } finally {
     clearTimeout(timer);
-    if (debugApi) {
-      const status = httpStatus === undefined ? 'no HTTP response' : `HTTP ${httpStatus}`;
-      console.log(`${tag} ← ${status} • ${result} • ${Date.now() - started} ms`);
-    }
     options.signal?.removeEventListener('abort', abort);
   }
 }

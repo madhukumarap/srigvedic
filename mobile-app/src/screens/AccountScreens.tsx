@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api } from '../api/client';
-import { CheckoutForm } from './ShopCheckout';
+import { useDeliveryOrders, DeliveryTimeline } from './DeliveryTimeline';
 import { endpoints } from '../api/endpoints';
 import { useApp } from '../context/AppContext';
 import { useRootNavigation } from '../navigation/useRootNavigation';
@@ -20,6 +20,9 @@ import {
   Picture,
   Screen,
   Section,
+  Status,
+  ErrorState,
+  Loading,
   s,
 } from '../components/ui';
 import { errorMessage, money, nameOf, validAge, validEmail } from '../utils/validation';
@@ -28,13 +31,45 @@ import { colors as c } from '../theme/colors';
 export function CartScreen() {
   const { cart, setQuantity, clearCart, tr, token } = useApp();
   const nav = useRootNavigation();
-  const [busy, setBusy] = useState(false);
+  const [address, setAddress] = useState('1 Demo Lane, Bengaluru, Karnataka 560016'),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
+  const lock = useRef(false);
+  async function checkout() {
+    if (lock.current || !token || !address.trim()) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await api('/shop/orders', {
+        method: 'POST',
+        token,
+        body: {
+          shippingAddress: address,
+          items: cart.map((x) => ({ productId: x.item.id, quantity: x.quantity })),
+        },
+      });
+      clearCart();
+      setAddress('1 Demo Lane, Bengaluru, Karnataka 560016');
+      Alert.alert(
+        tr('Order placed', 'ಆರ್ಡರ್ ಮಾಡಲಾಗಿದೆ'),
+        tr('Open Shop orders (COD) on the dashboard to start the delivery test.', 'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ. ತಂಡವು ಆರ್ಡರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.'),
+      );
+      nav.navigate('Orders');
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const count = cart.reduce((sum, x) => sum + x.quantity, 0),
     priced = cart.every((x) => x.item.price != null && Number.isFinite(Number(x.item.price))),
     total = cart.reduce((sum, x) => sum + Number(x.item.price || 0) * x.quantity, 0);
   return (
     <Screen>
       <Heading
+        eyebrow="LOCAL DELIVERY TEST"
         title={tr('Your cart', 'ನಿಮ್ಮ ಕಾರ್ಟ್')}
         note={count ? count + ' ' + tr('item(s) saved', 'ವಸ್ತುಗಳು ಉಳಿಸಲಾಗಿದೆ') : undefined}
       />
@@ -52,7 +87,6 @@ export function CartScreen() {
                   </Text>
                 </View>
                 <Pressable
-                  disabled={busy}
                   accessibilityRole="button"
                   accessibilityLabel={tr('Remove item', 'ವಸ್ತು ತೆಗೆದುಹಾಕಿ')}
                   onPress={() => setQuantity(item.id, 0)}
@@ -63,7 +97,6 @@ export function CartScreen() {
               </View>
               <View style={[s.row, { justifyContent: 'flex-end', marginTop: 10 }]}>
                 <Pressable
-                  disabled={busy}
                   accessibilityRole="button"
                   accessibilityLabel={tr('Decrease quantity', 'ಪ್ರಮಾಣ ಕಡಿಮೆ ಮಾಡಿ')}
                   onPress={() => setQuantity(item.id, quantity - 1)}
@@ -73,7 +106,6 @@ export function CartScreen() {
                 </Pressable>
                 <Text style={s.cardTitle}>{quantity}</Text>
                 <Pressable
-                  disabled={busy}
                   accessibilityRole="button"
                   accessibilityLabel={tr('Increase quantity', 'ಪ್ರಮಾಣ ಹೆಚ್ಚಿಸಿ')}
                   onPress={() => setQuantity(item.id, quantity + 1)}
@@ -91,15 +123,37 @@ export function CartScreen() {
                 {priced ? money(total) : '—'}
               </Text>
             </View>
-            {token ? <CheckoutForm busy={busy} setBusy={setBusy} priced={priced} /> : <RequireAccount />}
+            {token ? (
+              <>
+                <Field
+                  label={tr('Shipping address', 'ವಿತರಣಾ ವಿಳಾಸ')}
+                  value={address}
+                  editable={false}
+                  multiline
+                />
+                <Notice
+                  text={tr(
+                    'Practice order only. No courier or payment will be booked.',
+                    'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ · ಬೆಲೆ ಮತ್ತು ಲಭ್ಯತೆಯನ್ನು ಸರ್ವರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.',
+                  )}
+                />
+                {!!error && <Notice danger text={error} />}
+                <Button
+                  title={tr('Place order', 'ಆರ್ಡರ್ ಮಾಡಿ')}
+                  loading={busy}
+                  disabled={!address.trim() || !priced}
+                  onPress={() => void checkout()}
+                />
+              </>
+            ) : (
+              <RequireAccount />
+            )}
             <Button
-              disabled={busy}
               outline
               title={tr('Continue browsing', 'ಅನ್ವೇಷಣೆ ಮುಂದುವರಿಸಿ')}
               onPress={() => nav.navigate('Catalog', { module: 'products' })}
             />
             <Button
-              disabled={busy}
               outline
               title={tr('Clear cart', 'ಕಾರ್ಟ್ ತೆರವುಗೊಳಿಸಿ')}
               onPress={() =>
@@ -112,7 +166,9 @@ export function CartScreen() {
           </View>
         </>
       ) : (
-        <Empty
+        <View>
+          {token && <Button title={tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು')} onPress={() => nav.navigate('Orders')} />}
+          <Empty
           icon="bag-handle-outline"
           title={tr('Your cart is empty', 'ನಿಮ್ಮ ಕಾರ್ಟ್ ಖಾಲಿಯಾಗಿದೆ')}
           note={tr(
@@ -122,6 +178,7 @@ export function CartScreen() {
           action={tr('Browse products', 'ಉತ್ಪನ್ನಗಳನ್ನು ನೋಡಿ')}
           onPress={() => nav.navigate('Catalog', { module: 'products' })}
         />
+        </View>
       )}
     </Screen>
   );
@@ -337,4 +394,48 @@ export function ProfileEditScreen({
     </Screen>
   );
 }
-export { OrdersScreen } from './ShopOrders';
+export function OrdersScreen() {
+  const { tr, token } = useApp();
+  const nav = useRootNavigation();
+  const r = useDeliveryOrders(token);
+  return (
+    <Screen refresh={() => void r.refresh()} refreshing={r.loading && !!r.data}>
+      <Heading eyebrow="LOCAL DELIVERY TEST" title={tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು')}
+        note={tr('Simulated courier scans · Refreshes every 2 seconds', 'ಮಾದರಿ ಮಾಹಿತಿ · ಪ್ರತಿ 2 ಸೆಕೆಂಡಿಗೆ ನವೀಕರಣ')} />
+      {!token ? (
+        <RequireAccount />
+      ) : r.error && !r.data?.length ? (
+        <ErrorState error={r.error} retry={() => void r.refresh()} />
+      ) : r.loading && !r.data ? (
+        <Loading />
+      ) : r.data?.length ? (
+        r.data.map((x) => (
+          <View key={String(x.id)} style={s.card}>
+            <Text style={s.cardTitle}>
+              {tr('Order', 'ಆರ್ಡರ್')} #{String(x.id)}
+            </Text>
+            <Status value={String(x.status)} />
+            <Text style={s.price}>{money(x.total)}</Text>
+            {!!r.error && <Notice danger text={r.error} />}
+            <DeliveryTimeline order={x} />
+            <Text style={s.body}>
+              {String(x.paymentMethod || 'COD')} · {String(x.shippingAddress || '')}
+            </Text>
+            {Array.isArray(x.items) &&
+              x.items.map((line, i) => (
+                <Text key={i} style={s.body}>
+                  {String(line.name)} × {String(line.quantity)}
+                </Text>
+              ))}
+          </View>
+        ))
+      ) : (
+        <Empty
+          title={tr('No orders yet', 'ಇನ್ನೂ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ')}
+          action={tr('Browse products', 'ಉತ್ಪನ್ನಗಳನ್ನು ನೋಡಿ')}
+          onPress={() => nav.navigate('Catalog', { module: 'products' })}
+        />
+      )}
+    </Screen>
+  );
+}

@@ -167,7 +167,8 @@ router.get('/admin/:resource', auth, allow(...admin), async (req, res, next) => 
       services: prisma.service,
       events: prisma.communityEvent,
       panchanga: prisma.panchangaDaily,
-      orders: prisma.order,
+      // orders: prisma.order,
+      orders: prisma.sgvShopOrder,
       poojaBookings: prisma.poojaBooking,
       roomBookings: prisma.roomBooking,
     };
@@ -219,7 +220,8 @@ router.patch('/admin/:resource/:id', auth, allow(...admin), async (req, res, nex
       services: prisma.service,
       events: prisma.communityEvent,
       panchanga: prisma.panchangaDaily,
-      orders: prisma.order,
+      // orders: prisma.order,
+      orders: prisma.sgvShopOrder,
       poojaBookings: prisma.poojaBooking,
       roomBookings: prisma.roomBooking,
     };

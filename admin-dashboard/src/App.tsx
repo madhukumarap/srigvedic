@@ -13,7 +13,6 @@ import {
   Trash2,
   Pencil,
 } from 'lucide-react';
-import ShopOrderModal from './components/ShopOrderModal';
 import Login from './components/Login';
 import Sidebar from './components/Sidebar';
 import Overview from './components/Overview';
@@ -507,17 +506,7 @@ export default function App() {
           onAuthError={onAuthError}
         />
       )}
-      {dialog?.kind === 'view' && page === 'shopOrders' && (
-        <ShopOrderModal
-          initial={dialog.row}
-          token={token}
-          canShip={['SUPER_ADMIN', 'STORE_ADMIN'].includes(user.role)}
-          onAuthError={onAuthError}
-          onClose={closeDialog}
-          onChange={refresh}
-        />
-      )}
-      {dialog?.kind === 'view' && page !== 'shopOrders' && config && (
+      {dialog?.kind === 'view' && config && (
         <ViewRecord
           row={dialog.row}
           config={config}

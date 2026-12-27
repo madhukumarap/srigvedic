@@ -10,14 +10,13 @@ import React, {
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError, api, setUnauthorizedHandler } from '../api/client';
-import { endpoints } from '../api/endpoints';
 import { translate } from '../i18n/translations';
 import { ApiRecord, CartItem, Id, Language, User } from '../types';
 import { errorMessage } from '../utils/validation';
 
-const TOKEN_KEY = 'sgv.session.v1',
-  LANG_KEY = 'sgv.lang.v1',
-  CART_KEY = 'sgv.cart.v1';
+const TOKEN_KEY = 'sgv.deliverytest.session',
+  LANG_KEY = 'sgv.deliverytest.lang',
+  CART_KEY = 'sgv.deliverytest.cart';
 type ContextValue = {
   lang: Language;
   setLang: (v: Language) => void;
@@ -50,7 +49,7 @@ function cleanUser(user: User): User {
   };
 }
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>('kn');
+  const [lang, setLangState] = useState<Language>('en');
   const [user, setUserState] = useState<User | null>(null);
   const [token, setToken] = useState('');
   const tokenRef = useRef('');
@@ -91,31 +90,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setReady(false);
     setBootError('');
     try {
-      const savedCart = await AsyncStorage.getItem(CART_KEY).catch(() => null);
-      if (savedCart) {
-        try {
-          const parsed = JSON.parse(savedCart);
-          if (Array.isArray(parsed))
-            setCart(
-              parsed.filter(
-                (x) =>
-                  x?.item?.id != null &&
-                  Number.isInteger(x.quantity) &&
-                  x.quantity > 0 &&
-                  x.quantity <= 99,
-              ),
-            );
-        } catch {}
-      }
-      const savedLang = await SecureStore.getItemAsync(LANG_KEY);
-      if (savedLang === 'kn' || savedLang === 'en') setLangState(savedLang);
-      const saved = await SecureStore.getItemAsync(TOKEN_KEY);
-      if (saved) {
-        const result = await api<{ user: User }>(endpoints.me, { token: saved });
-        tokenRef.current = saved;
-        setToken(saved);
-        setUser(result.user);
-      }
+      const sample = await api<{ token: string; user: User; product: ApiRecord; placed: boolean }>('/demo/customer');
+      if (sample.user.role !== 'CUSTOMER' || sample.product.id !== 18 || !sample.token)
+        throw new Error('Check the local demo API.');
+      tokenRef.current = sample.token;
+      setToken(sample.token);
+      setUser(sample.user);
+      setCart(sample.placed ? [] : [{ item: sample.product, quantity: 1 }]);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         clearSession();

@@ -51,6 +51,7 @@ function MainTabs() {
   };
   return (
     <Tabs.Navigator
+      initialRouteName="Cart"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: c.primary,
