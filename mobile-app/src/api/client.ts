@@ -1,7 +1,8 @@
-// Test copy. Use only a private IPv4 address supplied by the local launcher.
-const host = process.env.EXPO_PUBLIC_SGV_TEST_IP || '';
-const local = /^(?:127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(host);
-export const API_BASE = local ? 'http://' + host + ':4022/api/v1' : '';
+import { Platform } from 'react-native';
+export const API_BASE = (
+  process.env.EXPO_PUBLIC_API_URL ||
+  (Platform.OS === 'android' ? 'http://10.0.2.2:4000/api/v1' : 'http://localhost:4000/api/v1')
+).replace(/\/+$/, '');
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -24,7 +25,6 @@ export async function api<T>(
     signal?: AbortSignal;
   } = {},
 ): Promise<T> {
-  if (!__DEV__ || !API_BASE) throw new Error('Restart the local delivery test using your laptop Wi-Fi IP.');
   const controller = new AbortController();
   const abort = () => controller.abort();
   options.signal?.addEventListener('abort', abort, { once: true });
@@ -41,7 +41,6 @@ export async function api<T>(
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       signal: controller.signal,
     });
-    if (response.headers.get('x-sgv-test') !== 'apps-v1') throw new Error('Wrong test server. Check the laptop address.');
     const raw = await response.text();
     let data: unknown;
     try {
@@ -65,7 +64,7 @@ export async function api<T>(
     if (controller.signal.aborted)
       throw new Error('Request timed out or was cancelled. Please try again.');
     if (error instanceof TypeError)
-      throw new Error('Cannot reach the demo at ' + API_BASE + '. Check Wi-Fi, then tap Retry.');
+      throw new Error('Cannot connect to Sri G Vedic. Check your connection and API URL.');
     throw error;
   } finally {
     clearTimeout(timer);

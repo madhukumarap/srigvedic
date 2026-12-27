@@ -1,7 +1,8 @@
+import { Alert } from '../components/StyledAlert';
 import ConsultationBooking, { Reschedule } from './ConsultationBooking';
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api } from '../api/client';
 import { useResource } from '../api/useResource';
@@ -787,7 +788,7 @@ export function CommunityDetailScreen({
             })
           }
         />
-      )}{' '}
+      )}
       {!!a.error && <Notice danger text={a.error} />}
       <Section title={tr('Community posts', 'ಸಮುದಾಯ ಪೋಸ್ಟ್‌ಗಳು')} />
       <ListState r={posts}>

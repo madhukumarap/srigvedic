@@ -1,14 +1,15 @@
+import { Alert } from '../components/StyledAlert';
 import React, { useCallback, useState, useRef } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api } from '../api/client';
-import { useDeliveryOrders, DeliveryTimeline } from './DeliveryTimeline';
+import { useResource } from '../api/useResource';
 import { endpoints } from '../api/endpoints';
 import { useApp } from '../context/AppContext';
 import { useRootNavigation } from '../navigation/useRootNavigation';
-import { RootStackParamList, User } from '../types';
+import { RootStackParamList, User, ApiRecord } from '../types';
 import RequireAccount from '../components/RequireAccount';
 import {
   Button,
@@ -31,7 +32,7 @@ import { colors as c } from '../theme/colors';
 export function CartScreen() {
   const { cart, setQuantity, clearCart, tr, token } = useApp();
   const nav = useRootNavigation();
-  const [address, setAddress] = useState('1 Demo Lane, Bengaluru, Karnataka 560016'),
+  const [address, setAddress] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const lock = useRef(false);
@@ -50,10 +51,10 @@ export function CartScreen() {
         },
       });
       clearCart();
-      setAddress('1 Demo Lane, Bengaluru, Karnataka 560016');
+      setAddress('');
       Alert.alert(
         tr('Order placed', 'ಆರ್ಡರ್ ಮಾಡಲಾಗಿದೆ'),
-        tr('Open Shop orders (COD) on the dashboard to start the delivery test.', 'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ. ತಂಡವು ಆರ್ಡರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.'),
+        tr('Cash on delivery. The team will review your order.', 'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ. ತಂಡವು ಆರ್ಡರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.'),
       );
       nav.navigate('Orders');
     } catch (e) {
@@ -69,7 +70,6 @@ export function CartScreen() {
   return (
     <Screen>
       <Heading
-        eyebrow="LOCAL DELIVERY TEST"
         title={tr('Your cart', 'ನಿಮ್ಮ ಕಾರ್ಟ್')}
         note={count ? count + ' ' + tr('item(s) saved', 'ವಸ್ತುಗಳು ಉಳಿಸಲಾಗಿದೆ') : undefined}
       />
@@ -128,12 +128,12 @@ export function CartScreen() {
                 <Field
                   label={tr('Shipping address', 'ವಿತರಣಾ ವಿಳಾಸ')}
                   value={address}
-                  editable={false}
+                  onChangeText={setAddress}
                   multiline
                 />
                 <Notice
                   text={tr(
-                    'Practice order only. No courier or payment will be booked.',
+                    'Cash on delivery · final price and availability are checked by the server.',
                     'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ · ಬೆಲೆ ಮತ್ತು ಲಭ್ಯತೆಯನ್ನು ಸರ್ವರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.',
                   )}
                 />
@@ -166,9 +166,7 @@ export function CartScreen() {
           </View>
         </>
       ) : (
-        <View>
-          {token && <Button title={tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು')} onPress={() => nav.navigate('Orders')} />}
-          <Empty
+        <Empty
           icon="bag-handle-outline"
           title={tr('Your cart is empty', 'ನಿಮ್ಮ ಕಾರ್ಟ್ ಖಾಲಿಯಾಗಿದೆ')}
           note={tr(
@@ -178,7 +176,6 @@ export function CartScreen() {
           action={tr('Browse products', 'ಉತ್ಪನ್ನಗಳನ್ನು ನೋಡಿ')}
           onPress={() => nav.navigate('Catalog', { module: 'products' })}
         />
-        </View>
       )}
     </Screen>
   );
@@ -397,14 +394,18 @@ export function ProfileEditScreen({
 export function OrdersScreen() {
   const { tr, token } = useApp();
   const nav = useRootNavigation();
-  const r = useDeliveryOrders(token);
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      token ? api<ApiRecord[]>('/shop/orders/my', { token, signal }) : Promise.resolve([]),
+    [token],
+  );
+  const r = useResource(load);
   return (
     <Screen refresh={() => void r.refresh()} refreshing={r.loading && !!r.data}>
-      <Heading eyebrow="LOCAL DELIVERY TEST" title={tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು')}
-        note={tr('Simulated courier scans · Refreshes every 2 seconds', 'ಮಾದರಿ ಮಾಹಿತಿ · ಪ್ರತಿ 2 ಸೆಕೆಂಡಿಗೆ ನವೀಕರಣ')} />
+      <Heading title={tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು')} />
       {!token ? (
         <RequireAccount />
-      ) : r.error && !r.data?.length ? (
+      ) : r.error ? (
         <ErrorState error={r.error} retry={() => void r.refresh()} />
       ) : r.loading && !r.data ? (
         <Loading />
@@ -416,8 +417,6 @@ export function OrdersScreen() {
             </Text>
             <Status value={String(x.status)} />
             <Text style={s.price}>{money(x.total)}</Text>
-            {!!r.error && <Notice danger text={r.error} />}
-            <DeliveryTimeline order={x} />
             <Text style={s.body}>
               {String(x.paymentMethod || 'COD')} · {String(x.shippingAddress || '')}
             </Text>

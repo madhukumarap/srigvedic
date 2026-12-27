@@ -1,5 +1,6 @@
+import { Alert } from '../components/StyledAlert';
 import React, { useCallback, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api } from '../api/client';
 import { catalogPath } from '../api/endpoints';

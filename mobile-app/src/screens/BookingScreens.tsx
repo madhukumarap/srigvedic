@@ -1,5 +1,6 @@
+import { Alert } from '../components/StyledAlert';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api, ApiError } from '../api/client';
@@ -33,6 +34,8 @@ import {
   s,
 } from '../components/ui';
 import RequireAccount from '../components/RequireAccount';
+import ActionDialog from '../components/ActionDialog';
+import { CalendarField, TimeField } from '../components/DateTimeFields';
 import {
   bookingTime,
   dayIso,
@@ -234,18 +237,17 @@ export function PoojaBookingScreen({
           )}
           <Section title={tr('Pooja details', 'ಪೂಜೆ ವಿವರಗಳು')} />
           <View style={s.card}>
-            <Field
+            <CalendarField
+              minimumDate={todayIndia()}
               label={tr('Date (YYYY-MM-DD)', 'ದಿನಾಂಕ (YYYY-MM-DD)')}
               value={date}
               onChangeText={setDate}
-              placeholder="2027-01-01"
               editable={!busy}
             />
-            <Field
+            <TimeField
               label={tr('Time (24h, IST)', 'ಸಮಯ (24 ಗಂಟೆ, IST)')}
               value={time}
               onChangeText={setTime}
-              placeholder="09:00"
               editable={!busy}
             />
             <Field
@@ -394,7 +396,8 @@ export function RoomSearchScreen({
       />
       <Section title={tr('Your stay', 'ನಿಮ್ಮ ವಸತಿ')} />
       <View style={s.card}>
-        <Field
+        <CalendarField
+          minimumDate={todayIndia()}
           label={tr('Check-in (YYYY-MM-DD)', 'ಆಗಮನ (YYYY-MM-DD)')}
           value={checkIn}
           onChangeText={(v) => {
@@ -403,9 +406,9 @@ export function RoomSearchScreen({
           }}
           editable={!busy}
         />
-        <Field
+        <CalendarField
+          minimumDate={checkIn}
           label={tr('Check-out (YYYY-MM-DD)', 'ನಿರ್ಗಮನ (YYYY-MM-DD)')}
-          placeholder="2027-01-02"
           value={checkOut}
           onChangeText={(v) => {
             setCheckOut(v);
@@ -553,6 +556,8 @@ export function BookingsScreen() {
     [payError, setPayError] = useState(''),
     [pending, setPending] = useState<PendingVerificationError | null>(null);
   const payLock = useRef(false);
+  const [cancelTarget, setCancelTarget] = useState<{ kind: 'pooja' | 'room'; id: Id } | null>(null);
+  const [successMessage, setSuccessMessage] = useState('');
   const load = useCallback(
     (signal: AbortSignal) =>
       token
@@ -572,28 +577,25 @@ export function BookingsScreen() {
     setPayError('');
   }, [token]);
   function cancel(kind: 'pooja' | 'room', id: Id) {
-    Alert.alert(tr('Cancel this booking?', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದು ಮಾಡಬೇಕೇ?'), '#' + id, [
-      { text: tr('Keep', 'ಉಳಿಸಿ') },
-      {
-        text: tr('Cancel booking', 'ರದ್ದು ಮಾಡಿ'),
-        style: 'destructive',
-        onPress: async () => {
-          if (payLock.current || !token) return;
-          payLock.current = true;
-          setPaymentBusy(true);
-          setPayError('');
-          try {
-            await api('/bookings/' + kind + '/' + id + '/cancel', { method: 'PATCH', token });
-          } catch (e) {
-            setPayError(errorMessage(e));
-          } finally {
-            await refresh();
-            payLock.current = false;
-            setPaymentBusy(false);
-          }
-        },
-      },
-    ]);
+    setCancelTarget({ kind, id });
+  }
+  async function confirmCancel() {
+    if (!cancelTarget || payLock.current || !token) return;
+    payLock.current = true;
+    setPaymentBusy(true);
+    setPayError('');
+    try {
+      await api('/bookings/' + cancelTarget.kind + '/' + cancelTarget.id + '/cancel', { method: 'PATCH', token });
+      setCancelTarget(null);
+      setSuccessMessage(tr('Booking cancelled successfully.', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದಾಗಿದೆ.'));
+      await refresh();
+    } catch (e) {
+      setCancelTarget(null);
+      setPayError(errorMessage(e));
+    } finally {
+      payLock.current = false;
+      setPaymentBusy(false);
+    }
   }
   async function pay(payment: BookingPayment) {
     if (payLock.current || !token || !user) return;
@@ -609,6 +611,7 @@ export function BookingsScreen() {
           ),
         );
       await makeBookingPayment(payment, token, user);
+      setSuccessMessage(tr('Payment verified and booking confirmed.', 'ಪಾವತಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಮತ್ತು ಬುಕ್ಕಿಂಗ್ ದೃಢಪಟ್ಟಿದೆ.'));
       await refresh();
     } catch (e) {
       if (e instanceof PendingVerificationError) setPending(e);
@@ -627,6 +630,7 @@ export function BookingsScreen() {
     try {
       await retryVerification(pending, token);
       setPending(null);
+      setSuccessMessage(tr('Payment verified successfully.', 'ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.'));
       await refresh();
     } catch (e) {
       setPayError(errorMessage(e));
@@ -644,6 +648,26 @@ export function BookingsScreen() {
       refresh={token ? () => void refresh() : undefined}
       refreshing={r.loading && !!r.data && !!token}
     >
+      <ActionDialog
+        visible={!!cancelTarget}
+        title={tr('Cancel this booking?', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದು ಮಾಡಬೇಕೇ?')}
+        message={cancelTarget ? `#${cancelTarget.id} — ${tr('This action cannot be undone.', 'ಈ ಕ್ರಿಯೆಯನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದಿಲ್ಲ.')}` : ''}
+        confirmText={tr('Cancel booking', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದು ಮಾಡಿ')}
+        cancelText={tr('Keep booking', 'ಬುಕ್ಕಿಂಗ್ ಉಳಿಸಿ')}
+        destructive
+        busy={paymentBusy}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={() => void confirmCancel()}
+      />
+      <ActionDialog
+        visible={!!successMessage}
+        title={tr('Success', 'ಯಶಸ್ವಿಯಾಗಿದೆ')}
+        message={successMessage}
+        confirmText={tr('Done', 'ಮುಗಿದಿದೆ')}
+        cancelText={tr('Close', 'ಮುಚ್ಚಿ')}
+        onClose={() => setSuccessMessage('')}
+        onConfirm={() => setSuccessMessage('')}
+      />
       <Heading
         title={tr('My bookings', 'ನನ್ನ ಬುಕ್ಕಿಂಗ್‌ಗಳು')}
         note={tr('Track your appointments, bookings and orders.', 'ನಿಮ್ಮ ಪೂಜೆ ಮತ್ತು ವಸತಿ ವಿನಂತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.')}
@@ -692,7 +716,7 @@ export function BookingsScreen() {
               )}
             />
           )}
-          {!!payError && <Notice danger text={payError} />}{' '}
+          {!!payError && <Notice danger text={payError} />}
           {pending && (
             <Button
               title={tr(

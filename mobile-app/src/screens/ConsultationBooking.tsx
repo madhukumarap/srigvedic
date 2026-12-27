@@ -18,6 +18,7 @@ import {
   s,
 } from '../components/ui';
 import RequireAccount from '../components/RequireAccount';
+import { CalendarField, TimeField } from '../components/DateTimeFields';
 import { dayIso, todayIndia, errorMessage, nameOf, formatDate } from '../utils/validation';
 
 type Slot = { id: number; startsAt: string };
@@ -357,17 +358,14 @@ export default function ConsultationBooking({
                   onChangeText={setQuestion}
                 />
                 <Text style={s.cardTitle}>{tr('Birth details (optional)', 'ಜನ್ಮ ವಿವರ (ಐಚ್ಛಿಕ)')}</Text>
-                <Field
+                <CalendarField
+                  maximumDate={todayIndia()}
                   label={tr('Birth date', 'ಜನ್ಮ ದಿನಾಂಕ')}
-                  placeholder="YYYY-MM-DD"
-                  maxLength={10}
                   value={birthDate}
                   onChangeText={setDate}
                 />
-                <Field
+                <TimeField
                   label={tr('Birth time (24h)', 'ಜನ್ಮ ಸಮಯ')}
-                  placeholder="HH:MM"
-                  maxLength={5}
                   value={birthTime}
                   onChangeText={setTime}
                 />

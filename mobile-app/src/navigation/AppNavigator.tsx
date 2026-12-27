@@ -1,3 +1,4 @@
+import { StyledAlertHost } from '../components/StyledAlert';
 import React from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -51,7 +52,6 @@ function MainTabs() {
   };
   return (
     <Tabs.Navigator
-      initialRouteName="Cart"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: c.primary,
@@ -229,6 +229,7 @@ export default function AppNavigator() {
           options={{ title: tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು') }}
         />
       </Stack.Navigator>
+      <StyledAlertHost />
     </NavigationContainer>
   );
 }

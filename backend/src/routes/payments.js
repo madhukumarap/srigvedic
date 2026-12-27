@@ -4,7 +4,6 @@ const Razorpay = require('razorpay');
 const prisma = require('../lib/prisma');
 const { auth, allow } = require('../middleware/auth');
 const { z } = require('zod');
-const shop = require('../services/shopPayments');
 const customer = allow('CUSTOMER');
 const fail = (httpStatus, message) => Object.assign(new Error(message), { httpStatus });
 const run = (fn) => async (req, res, next) => {
@@ -35,7 +34,6 @@ function sameSignature(a, b) {
   return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 const ids = z.object({
-  shopOrderId: z.number().int().positive().optional(),
   orderId: z.coerce.number().int().positive().optional(),
   poojaBookingId: z.coerce.number().int().positive().optional(),
   roomBookingId: z.coerce.number().int().positive().optional(),
@@ -51,9 +49,8 @@ router.post(
   customer,
   run(async (req, res) => {
     const parsed = ids.parse(req.body);
-    const fields = ['shopOrderId', ...Object.keys(targets)].filter((k) => parsed[k] !== undefined);
+    const fields = Object.keys(targets).filter((k) => parsed[k] !== undefined);
     if (fields.length !== 1) throw fail(400, 'Exactly one booking or order ID is required');
-    if (parsed.shopOrderId) return res.json(await shop.create(prisma, parsed.shopOrderId, req.user.id));
     const field = fields[0],
       target = targets[field];
     const row = await prisma[target.model].findFirst({
@@ -145,6 +142,21 @@ async function recordPayment(payment, entity) {
     { isolationLevel: 'Serializable' },
   );
 }
+// Authenticated recovery endpoint for interrupted checkout; never trusts client payment status.
+router.get('/status/:paymentId', auth, customer, run(async (req, res) => {
+  const paymentId = z.coerce.number().int().positive().parse(req.params.paymentId);
+  const payment = await prisma.payment.findFirst({
+    where: { id: paymentId, userId: req.user.id },
+  });
+  if (!payment) throw fail(404, 'Payment not found');
+  res.json({
+    paymentId: payment.id,
+    status: payment.status,
+    amount: Number(payment.amount),
+    currency: 'INR',
+    bookingConfirmed: payment.status === 'CAPTURED',
+  });
+}));
 router.post(
   '/verify',
   auth,
@@ -157,13 +169,6 @@ router.post(
         razorpay_signature: z.string().length(64),
       })
       .parse(req.body);
-    const cart = await prisma.sgvCommerce.findUnique({
-      where: { providerOrderId: data.razorpay_order_id },
-    });
-    if (cart) {
-      await require('../services/shop').read(prisma, cart.orderId, req.user.id);
-      return res.json(await shop.verify(prisma, cart, data));
-    }
     const payment = await prisma.payment.findFirst({
       where: { providerOrderId: data.razorpay_order_id, userId: req.user.id },
     });
@@ -171,7 +176,7 @@ router.post(
     razorpay();
     const expected = crypto
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-      .update(payment.providerOrderId + '|' + data.razorpay_payment_id)
+      .update(data.razorpay_order_id + '|' + data.razorpay_payment_id)
       .digest('hex');
     if (!sameSignature(expected, data.razorpay_signature)) throw fail(400, 'Invalid payment signature');
     const entity = await razorpay().payments.fetch(data.razorpay_payment_id);
@@ -190,16 +195,13 @@ router.post(
     const expected = crypto.createHmac('sha256', key).update(req.rawBody).digest('hex');
     if (!sameSignature(expected, req.headers['x-razorpay-signature']))
       throw fail(400, 'Invalid webhook signature');
-    if (await shop.webhook(prisma, req.body?.event, req.body?.payload))
-      return res.json({ received: true });
     if (req.body?.event === 'payment.captured') {
       const entity = req.body.payload?.payment?.entity;
-      if (!entity?.order_id || entity.status !== 'captured') throw fail(400, 'Missing captured payment');
+      if (!entity || entity.status !== 'captured') throw fail(400, 'Missing captured payment');
       const payment = await prisma.payment.findUnique({ where: { providerOrderId: entity.order_id } });
       if (payment) await recordPayment(payment, entity);
     }
     res.json({ received: true });
   }),
 );
-require('./hostedCheckout')(router, prisma, run);
 module.exports = router;
