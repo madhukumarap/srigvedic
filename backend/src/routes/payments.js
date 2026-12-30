@@ -83,11 +83,35 @@ router.post(
           receipt: 'sgv_' + crypto.randomUUID().slice(0, 28),
         });
     if (rp.amount !== amount) throw fail(409, 'Payment order amount changed; contact support');
-    const payment =
-      existing ||
-      (await prisma.payment.create({
-        data: { userId: req.user.id, amount: amount / 100, providerOrderId: rp.id, [field]: row.id },
-      }));
+    // A cancellation can commit while the provider is preparing checkout.
+    // Recheck the target in the same transaction that stores the payment.
+    const payment = await prisma.$transaction(
+      async (tx) => {
+        const payable = await tx[target.model].findFirst({
+          where: { id: row.id, userId: req.user.id, status: 'PENDING' },
+        });
+        if (!payable || Math.round(Number(payable[target.amount]) * 100) !== amount)
+          throw fail(409, 'This record changed. Refresh before paying.');
+        const open = await tx.payment.findFirst({
+          where: {
+            [field]: row.id,
+            userId: req.user.id,
+            status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED'] },
+          },
+          orderBy: { id: 'desc' },
+        });
+        if (open) {
+          if (open.status !== 'CREATED' || open.providerOrderId !== rp.id)
+            throw fail(409, 'Payment changed. Refresh before paying.');
+          return open;
+        }
+        if (existing) throw fail(409, 'Checkout changed. Refresh before paying.');
+        return tx.payment.create({
+          data: { userId: req.user.id, amount: amount / 100, providerOrderId: rp.id, [field]: row.id },
+        });
+      },
+      { isolationLevel: 'Serializable' },
+    );
     res.json({
       paymentId: payment.id,
       razorpayOrderId: rp.id,
@@ -143,20 +167,25 @@ async function recordPayment(payment, entity) {
   );
 }
 // Authenticated recovery endpoint for interrupted checkout; never trusts client payment status.
-router.get('/status/:paymentId', auth, customer, run(async (req, res) => {
-  const paymentId = z.coerce.number().int().positive().parse(req.params.paymentId);
-  const payment = await prisma.payment.findFirst({
-    where: { id: paymentId, userId: req.user.id },
-  });
-  if (!payment) throw fail(404, 'Payment not found');
-  res.json({
-    paymentId: payment.id,
-    status: payment.status,
-    amount: Number(payment.amount),
-    currency: 'INR',
-    bookingConfirmed: payment.status === 'CAPTURED',
-  });
-}));
+router.get(
+  '/status/:paymentId',
+  auth,
+  customer,
+  run(async (req, res) => {
+    const paymentId = z.coerce.number().int().positive().parse(req.params.paymentId);
+    const payment = await prisma.payment.findFirst({
+      where: { id: paymentId, userId: req.user.id },
+    });
+    if (!payment) throw fail(404, 'Payment not found');
+    res.json({
+      paymentId: payment.id,
+      status: payment.status,
+      amount: Number(payment.amount),
+      currency: 'INR',
+      bookingConfirmed: payment.status === 'CAPTURED',
+    });
+  }),
+);
 router.post(
   '/verify',
   auth,

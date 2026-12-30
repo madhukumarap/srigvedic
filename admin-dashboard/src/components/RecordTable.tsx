@@ -3,15 +3,17 @@ import {
   Eye,
   Pencil,
   Trash2,
+  Archive,
+  Ban,
   ChevronLeft,
   ChevronRight,
   Search,
   X,
   Filter,
   FolderOpen,
-  ImageOff,
 } from 'lucide-react';
-import type { Config } from '../config/resources';
+import type { Config, ResourceKey, AdminUser } from '../config/resources';
+import { actionsFor } from '../config/recordActions';
 import { recordTitle, humanize, displayValue, statusOf, type DataRow } from '../lib/format';
 import { assetUrl } from '../lib/api';
 export function StatusPill({ value }: { value: string }) {
@@ -67,6 +69,8 @@ export function Thumbnail({
   );
 }
 type Props = {
+  resource: ResourceKey;
+  actor: AdminUser;
   config: Config;
   rows: DataRow[];
   loading: boolean;
@@ -75,10 +79,13 @@ type Props = {
   permissions: { edit: boolean; create: boolean; delete: boolean };
   onView: (row: DataRow) => void;
   onEdit: (row: DataRow) => void;
+  onRemove: (row: DataRow) => void;
   onDelete: (row: DataRow) => void;
   onAdd: () => void;
 };
 export default function RecordTable({
+  resource,
+  actor,
   config,
   rows,
   loading,
@@ -87,6 +94,7 @@ export default function RecordTable({
   permissions,
   onView,
   onEdit,
+  onRemove,
   onDelete,
   onAdd,
 }: Props) {
@@ -95,6 +103,7 @@ export default function RecordTable({
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10);
   const statuses = [...new Set(rows.map((r) => statusOf(r, config.statusKey)).filter(Boolean))].sort();
+  const activeStatus = statuses.includes(status) ? status : '';
   const query = search.trim().toLowerCase(),
     filtered = rows.filter(
       (r) =>
@@ -104,7 +113,7 @@ export default function RecordTable({
               .toLowerCase()
               .includes(query),
           )) &&
-        (!status || statusOf(r, config.statusKey) === status),
+        (!activeStatus || statusOf(r, config.statusKey) === activeStatus),
     );
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize)),
     current = Math.min(page, pages),
@@ -156,7 +165,7 @@ export default function RecordTable({
               <Filter size={15} />
               <select
                 aria-label="Filter by status"
-                value={status}
+                value={activeStatus}
                 onChange={(e) => {
                   setStatus(e.target.value);
                   setPage(1);
@@ -232,6 +241,13 @@ export default function RecordTable({
             <tbody>
               {filtered.slice(start, end).map((row, i) => {
                 const id = row.id;
+                const { editable, removal, canDeletePermanently } = actionsFor(
+                  resource,
+                  row,
+                  actor,
+                  permissions,
+                );
+                const ActionIcon = removal === 'Deactivate' || removal === 'Cancel' ? Ban : Archive;
                 const sub = row.nameKn || row.titleKn;
                 return (
                   <tr key={id == null ? `unknown-${i}` : String(id)}>
@@ -262,7 +278,7 @@ export default function RecordTable({
                         )}
                       </td>
                     ))}
-                    <td>
+                    <td className="actions-col">
                       <div className="row-actions">
                         <button
                           className="icon-button"
@@ -272,7 +288,7 @@ export default function RecordTable({
                         >
                           <Eye size={17} />
                         </button>
-                        {permissions.edit && id != null && (
+                        {editable && (
                           <button
                             className="icon-button"
                             title="Edit"
@@ -282,14 +298,25 @@ export default function RecordTable({
                             <Pencil size={16} />
                           </button>
                         )}
-                        {permissions.delete && id != null && (
+                        {removal && (
                           <button
-                            className="icon-button danger"
-                            title="Delete"
+                            className={canDeletePermanently ? 'icon-button' : 'icon-button danger'}
+                            title={removal}
+                            aria-label={removal + ' ' + recordTitle(row, config)}
+                            onClick={() => onRemove(row)}
+                          >
+                            <ActionIcon size={16} />
+                          </button>
+                        )}
+                        {canDeletePermanently && (
+                          <button
+                            type="button"
+                            className="record-delete danger"
+                            title="Delete permanently"
                             aria-label={'Delete ' + recordTitle(row, config)}
                             onClick={() => onDelete(row)}
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={15} /> Delete
                           </button>
                         )}
                       </div>

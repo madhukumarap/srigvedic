@@ -1,8 +1,8 @@
 import { sanitizeRecord, type DataRow } from './format';
 export const API = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
 export const flags = {
-  userEdit: import.meta.env.VITE_ADMIN_ENABLE_USER_EDIT === 'true',
-  delete: import.meta.env.VITE_ADMIN_ENABLE_DELETE === 'true',
+  userEdit: import.meta.env.VITE_ADMIN_ENABLE_USER_EDIT !== 'false',
+  delete: import.meta.env.VITE_ADMIN_ENABLE_DELETE !== 'false',
 };
 export const updateMethod = import.meta.env.VITE_ADMIN_UPDATE_METHOD === 'PUT' ? 'PUT' : 'PATCH';
 export class ApiError extends Error {

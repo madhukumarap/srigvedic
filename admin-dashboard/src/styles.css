@@ -23,3 +23,42 @@ h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.9px;line-height:1.25}h2{f
 .application-review dd {margin:0;overflow-wrap:anywhere}
 .application-review label {display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid #eadfcd;cursor:pointer}
 .application-review input[type=checkbox] {width:18px;height:18px;accent-color:#873c29}
+
+/* Keep record actions within reach on tables wider than the viewport. */
+.data-panel .actions-col { position: sticky; right: 0; box-shadow: -1px 0 0 var(--border); }
+.data-panel td.actions-col { background: white; }
+.data-panel tr:hover td.actions-col { background: #fdfbf8; }
+.row-actions button.icon-button { flex: none; }
+.removal-body { display: grid; gap: 16px; }
+.removal-record { display: flex; align-items: center; gap: 13px; overflow-wrap: anywhere; }
+.removal-record .section-icon { background: #fbe9e5; color: var(--red); }
+.removal-record strong { font-size: 16px; }
+.removal-record p { font-size: 12px; margin-top: 2px; }
+.removal-body input { font-weight: 400; }
+.modal.small .modal-footer { flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .data-panel th.actions-col, .data-panel td.actions-col { padding-inline: 6px; }
+  .modal.small .modal-footer button { flex: 1 0 auto; }
+}
+
+button.record-delete {
+  gap: 6px;
+  background: #fff7f5;
+  border-color: #efcfc9;
+  color: #a33026;
+  font-size: 13px;
+}
+button.record-delete:hover:not(:disabled) { color: #8c291e; border-color: #d69086; background: #ffeae5; }
+.row-actions { align-items: center; }
+.row-actions button.record-delete { min-height: 32px; padding: 6px 9px; margin-left: 5px; flex: none; }
+.detail-actions { flex-wrap: wrap; }
+.detail-actions button.record-delete { margin-right: auto; }
+.permanent-removal .field { gap: 9px; }
+.permanent-removal input { font-variant-numeric: tabular-nums; }
+@media(max-width: 540px) {
+  .row-actions button.record-delete { padding: 6px; margin-left: 0; font-size: 12px; }
+  .row-actions button.record-delete svg { display: none; }
+  .data-panel td.actions-col,.data-panel th.actions-col { padding-inline: 4px; }
+  .detail-actions { gap: 6px; }
+  .detail-actions button { padding-inline: 10px; }
+}

@@ -1,4 +1,6 @@
 const express = require('express');
+const adminRecords = require('./adminRecords');
+const shop = require('../services/shop');
 const { z } = require('zod');
 
 const { createAuthMiddleware, allow } = require('../middleware/auth');
@@ -67,7 +69,17 @@ const wrap = (fn) => async (req, res, next) => {
     if (e instanceof z.ZodError)
       return res.status(400).json({ message: e.issues.map((i) => i.message).join('; ') });
     if (e.httpStatus) return res.status(e.httpStatus).json({ message: e.message });
+    if (e.code === 'P2021' && req.originalUrl.includes('/admin/shopOrders'))
+      return res
+        .status(503)
+        .json({
+          message: 'Shop order storage is incomplete. Check the commerce tables before managing orders.',
+        });
     if (e.code === 'P2025') return res.status(404).json({ message: 'Record not found' });
+    if (['P2003', 'P2014'].includes(e.code))
+      return res
+        .status(409)
+        .json({ message: 'Check linked records. This change would break a reference.' });
     if (e.code === 'P2002' || e.code === 'P2034')
       return res.status(409).json({ message: 'Conflicting update. Refresh and try again.' });
     next(e);
@@ -277,13 +289,11 @@ function createSgvRouter(db = require('../lib/prisma')) {
         ? await db.pandit.findFirst({ where: { id: data.panditId, active: true } })
         : null;
       if (data.panditId && !p) throw fail(404, 'Purohit not available');
-      res
-        .status(201)
-        .json(
-          await db.sgvServiceRequest.create({
-            data: { ...data, panditName: p?.name ?? null, userId: req.user.id, contact: req.user.phone },
-          }),
-        );
+      res.status(201).json(
+        await db.sgvServiceRequest.create({
+          data: { ...data, panditName: p?.name ?? null, userId: req.user.id, contact: req.user.phone },
+        }),
+      );
     }),
   );
   r.get(
@@ -407,18 +417,16 @@ function createSgvRouter(db = require('../lib/prisma')) {
       });
       if (!member) throw fail(403, 'Join the community first');
       const { body } = z.object({ body: str(1500) }).parse(req.body);
-      res
-        .status(201)
-        .json(
-          await db.sgvCommunityPost.create({
-            data: {
-              communityId: g.id,
-              authorId: req.user.id,
-              authorName: req.user.name || 'Member',
-              body,
-            },
-          }),
-        );
+      res.status(201).json(
+        await db.sgvCommunityPost.create({
+          data: {
+            communityId: g.id,
+            authorId: req.user.id,
+            authorName: req.user.name || 'Member',
+            body,
+          },
+        }),
+      );
     }),
   );
   // Checkout uses server-side catalog price and atomic stock reservation. COD only.
@@ -513,23 +521,13 @@ function createSgvRouter(db = require('../lib/prisma')) {
       roles,
       wrap(async (req, res) =>
         res.json(
-          await db[model].findMany({
-            orderBy: { id: 'desc' },
-            take: 200,
-            ...(key === 'consultations'
-              ? {
-                  select: {
-                    id: true,
-                    customerId: true,
-                    astrologerId: true,
-                    topic: true,
-                    status: true,
-                    scheduledAt: true,
-                    createdAt: true,
-                  },
-                }
-              : {}),
-          }),
+          key === 'shopOrders' && db.sgvCommerce
+            ? await shop.list(db)
+            : await db[model].findMany({
+                orderBy: { id: 'desc' },
+                take: 200,
+                ...(key === 'consultations' ? { select: adminRecords.consultationFields } : {}),
+              }),
         ),
       ),
     );
@@ -542,64 +540,8 @@ function createSgvRouter(db = require('../lib/prisma')) {
           res.status(201).json(await db[model].create({ data: linkSchema.parse(req.body) })),
         ),
       );
-    if (key === 'consultations') continue;
-    r.patch(
-      '/admin/' + key + '/:id',
-      auth,
-      roles,
-      wrap(async (req, res) => {
-        const recordId = id.parse(req.params.id);
-        let data;
-        if (key === 'directoryLinks') data = linkSchema.partial().parse(req.body);
-        else if (key === 'communities' || key === 'communityPosts')
-          data = z.object({ active: z.boolean() }).strict().parse(req.body);
-        else {
-          const { status: next } = z
-            .object({
-              status:
-                key === 'shopOrders'
-                  ? z.enum(['PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'])
-                  : status,
-            })
-            .parse(req.body);
-          const result = await db.$transaction(
-            async (tx) => {
-              const row = await tx[model].findUnique({ where: { id: recordId } });
-              if (!row) throw fail(404, 'Record not found');
-              const orderTransitions = {
-                PENDING: ['PROCESSING', 'CANCELLED'],
-                PROCESSING: ['SHIPPED', 'CANCELLED'],
-                SHIPPED: ['DELIVERED'],
-                DELIVERED: [],
-                CANCELLED: [],
-              };
-              if (
-                !(key === 'shopOrders'
-                  ? orderTransitions[row.status]?.includes(next)
-                  : canTransition(row.status, next))
-              )
-                throw fail(409, 'Invalid status transition');
-              const changed = await tx[model].updateMany({
-                where: { id: recordId, status: row.status },
-                data: { status: next },
-              });
-              if (!changed.count) throw fail(409, 'Status changed; refresh');
-              if (key === 'shopOrders' && next === 'CANCELLED')
-                for (const line of row.items)
-                  await tx.product.update({
-                    where: { id: line.productId },
-                    data: { stock: { increment: line.quantity } },
-                  });
-              return tx[model].findUnique({ where: { id: recordId } });
-            },
-            { isolationLevel: 'Serializable' },
-          );
-          return res.json(result);
-        }
-        res.json(await db[model].update({ where: { id: recordId }, data }));
-      }),
-    );
   }
+  adminRecords.register(r, db, { auth, wrap, linkSchema, canTransition });
   return r;
 }
 module.exports = { createSgvRouter, canTransition };

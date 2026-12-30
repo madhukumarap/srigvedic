@@ -96,6 +96,7 @@ module.exports = function partners(
           return {
             ...x,
             ...review,
+            id: x.id,
             revision: review?.revision ?? 0,
             phone: users.find((u) => u.id === x.userId)?.phone,
             reviewStatus: !x.active
@@ -110,54 +111,6 @@ module.exports = function partners(
           };
         }),
       );
-    }),
-  );
-  r.patch(
-    '/admin/astrologers/:id',
-    auth,
-    contentAdmin,
-    wrap(async (req, res) => {
-      const astrologerId = id.parse(req.params.id);
-      const input = z
-        .object({
-          approved: z.boolean(),
-          active: z.boolean(),
-          identityChecked: z.boolean().default(false),
-          revision: z.number().int().min(0),
-          reviewNote: z.string().trim().max(500).nullish(),
-        })
-        .strict()
-        .parse(req.body);
-      const row = await db.$transaction(
-        async (tx) => {
-          const a = await tx.sgvAstrologer.findUnique({ where: { id: astrologerId } });
-          if (!a) throw fail(404, 'Profile not found');
-          const review = await tx.sgvPartnerReview.findUnique({ where: { astrologerId } });
-          if ((review?.revision ?? 0) !== input.revision)
-            throw fail(409, 'The application changed. Refresh and review it again.');
-          const approved = input.approved && input.active;
-          if (approved && !a.approved && (!review || !input.identityChecked))
-            throw fail(400, 'Review the identity proof in person before approval.');
-          if (review) {
-            const change = await tx.sgvPartnerReview.updateMany({
-              where: { astrologerId, revision: input.revision },
-              data: {
-                reviewedAt: new Date(),
-                reviewedBy: req.user.id,
-                reviewNote: approved ? null : input.reviewNote || null,
-                revision: { increment: 1 },
-              },
-            });
-            if (!change.count) throw fail(409, 'This application was updated. Refresh.');
-          }
-          return tx.sgvAstrologer.update({
-            where: { id: astrologerId },
-            data: { approved, active: input.active, ...(!approved ? { available: false } : {}) },
-          });
-        },
-        { isolationLevel: 'Serializable' },
-      );
-      res.json(row);
     }),
   );
   r.get(

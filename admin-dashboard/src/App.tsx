@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  ArrowRight,
   ChevronRight,
   CircleCheck,
   LoaderCircle,
@@ -10,8 +9,8 @@ import {
   RefreshCw,
   X,
   LogOut,
-  Trash2,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 import Login from './components/Login';
 import Sidebar from './components/Sidebar';
@@ -19,20 +18,21 @@ import Overview from './components/Overview';
 import RecordTable, { StatusPill, Thumbnail } from './components/RecordTable';
 import RecordModal from './components/RecordModal';
 import Modal from './components/Modal';
+import RemovalDialog from './components/RemovalDialog';
+import { actionsFor } from './config/recordActions';
 import {
   resources,
   permissions,
   isAdmin,
   type AdminUser,
   type PageKey,
-  type ResourceKey,
   type Config,
 } from './config/resources';
 import { request, unwrapList, AuthError, errorText, isAbort, flags, updateMethod } from './lib/api';
 import { clearToken, getToken, saveToken } from './lib/session';
 import { displayValue, humanize, recordTitle, statusOf, type DataRow } from './lib/format';
 
-type Dialog = { kind: 'add' } | { kind: 'edit' | 'view' | 'delete'; row: DataRow };
+type Dialog = { kind: 'add' } | { kind: 'edit' | 'view' | 'remove' | 'delete'; row: DataRow };
 function readUser(response: unknown): unknown {
   if (response && typeof response === 'object') {
     if ('user' in response) return response.user;
@@ -69,11 +69,13 @@ function ViewRecord({
   config,
   onClose,
   onEdit,
+  onDelete,
 }: {
   row: DataRow;
   config: Config;
   onClose: () => void;
   onEdit?: () => void;
+  onDelete?: () => void;
 }) {
   const keys = [
     ...new Set([
@@ -108,7 +110,12 @@ function ViewRecord({
           ))}
         </dl>
       </div>
-      <footer className="modal-footer">
+      <footer className="modal-footer detail-actions">
+        {onDelete && (
+          <button type="button" className="record-delete danger" onClick={onDelete}>
+            <Trash2 size={16} /> Delete
+          </button>
+        )}
         <button onClick={onClose}>Close</button>
         {onEdit && (
           <button className="primary" onClick={onEdit}>
@@ -311,10 +318,22 @@ export default function App() {
     page === 'overview' || !user
       ? { create: false, edit: false, delete: false }
       : permissions(page, user.role, flags);
+  const resourceKey = page === 'overview' ? null : page;
+  const selected =
+    resourceKey && user && dialog && dialog.kind !== 'add'
+      ? actionsFor(resourceKey, dialog.row, user, perms)
+      : null;
+  const removalAction =
+    dialog?.kind === 'delete' && selected?.canDeletePermanently
+      ? 'Delete permanently'
+      : dialog?.kind === 'remove'
+        ? selected?.removal
+        : undefined;
+  const removing = useRef(false);
   async function save(body: DataRow) {
     if (!config || page === 'overview' || !dialog || !user) throw new Error('No record selected.');
     const row = dialog.kind === 'edit' ? dialog.row : null;
-    if (row ? !perms.edit : !perms.create)
+    if (row ? !selected?.editable : !perms.create)
       throw new Error('This action is not supported for your role or configured backend.');
     if (row && row.id == null) throw new Error('This record does not have an ID.');
     if (row && !Object.keys(body).length) {
@@ -341,31 +360,43 @@ export default function App() {
       throw e;
     }
   }
-  async function remove() {
+  async function remove(confirmation: string) {
     if (
       !config ||
       page === 'overview' ||
-      dialog?.kind !== 'delete' ||
-      !perms.delete ||
+      (dialog?.kind !== 'delete' && dialog?.kind !== 'remove') ||
+      !removalAction ||
+      (dialog.kind === 'delete' && confirmation !== String(dialog.row.id)) ||
+      removing.current ||
       dialog.row.id == null ||
       deleting
     )
       return;
+    removing.current = true;
     setDeleting(true);
     setActionError('');
     try {
-      await request(`/admin/${page}/${encodeURIComponent(String(dialog.row.id))}`, {
-        token,
-        method: 'DELETE',
-      });
+      const suffix =
+        dialog.kind === 'delete' ? '?permanent=true&confirmId=' + encodeURIComponent(confirmation) : '';
+      const result = await request<{ action: string }>(
+        `/admin/${page}/${encodeURIComponent(String(dialog.row.id))}${suffix}`,
+        {
+          token,
+          method: 'DELETE',
+        },
+      );
       if (tokenRef.current !== token) return;
+      if (dialog.kind === 'delete' && result?.action !== 'deleted') {
+        throw new Error('The server did not confirm deletion. Refresh and check the record.');
+      }
       setDialog(null);
-      setNotice(config.singular + ' deleted.');
+      setNotice(config.singular + ' #' + dialog.row.id + ' ' + result.action + '.');
       refresh();
     } catch (e) {
       if (e instanceof AuthError) onAuthError(e);
       else setActionError(errorText(e));
     } finally {
+      removing.current = false;
       setDeleting(false);
     }
   }
@@ -462,14 +493,23 @@ export default function App() {
               </button>
             </div>
           )}
-          {config ? (
+          {config && resourceKey ? (
             <>
               {page === 'users' && !perms.edit && (
                 <div className="notice">
-                  <AlertCircle size={18} /> User accounts are read-only with the supplied admin API.
+                  <AlertCircle size={18} /> Your current dashboard settings allow viewing user accounts
+                  only.
+                </div>
+              )}
+              {page === 'shopOrders' && rows.some((row) => !row.paymentStatus) && (
+                <div className="notice">
+                  <AlertCircle size={18} /> Payment information is unavailable. Check the commerce
+                  database setup before managing these orders.
                 </div>
               )}
               <RecordTable
+                resource={resourceKey}
+                actor={user}
                 key={page}
                 config={config}
                 rows={rows}
@@ -479,6 +519,7 @@ export default function App() {
                 permissions={perms}
                 onView={(row) => setDialog({ kind: 'view', row })}
                 onEdit={(row) => setDialog({ kind: 'edit', row })}
+                onRemove={(row) => setDialog({ kind: 'remove', row })}
                 onDelete={(row) => setDialog({ kind: 'delete', row })}
                 onAdd={() => setDialog({ kind: 'add' })}
               />
@@ -495,8 +536,9 @@ export default function App() {
           )}
         </main>
       </div>
-      {dialog && config && (dialog.kind === 'add' || dialog.kind === 'edit') && (
+      {dialog && config && resourceKey && (dialog.kind === 'add' || dialog.kind === 'edit') && (
         <RecordModal
+          resource={resourceKey}
           key={dialog.kind === 'edit' ? String(dialog.row.id) : 'add'}
           config={config}
           row={dialog.kind === 'edit' ? dialog.row : null}
@@ -511,41 +553,30 @@ export default function App() {
           row={dialog.row}
           config={config}
           onClose={closeDialog}
-          onEdit={
-            perms.edit && dialog.row.id != null
-              ? () => setDialog({ kind: 'edit', row: dialog.row })
+          onEdit={selected?.editable ? () => setDialog({ kind: 'edit', row: dialog.row }) : undefined}
+          onDelete={
+            selected?.canDeletePermanently
+              ? () => setDialog({ kind: 'delete', row: dialog.row })
               : undefined
           }
         />
       )}
-      {dialog?.kind === 'delete' && config && (
-        <Modal
-          title={'Delete ' + config.singular.toLowerCase() + '?'}
-          onClose={closeDialog}
-          small
-          busy={deleting}
-        >
-          <div className="modal-body">
-            <p>
-              <strong>{recordTitle(dialog.row, config)}</strong> will be permanently removed if the
-              backend accepts this request. This action cannot be undone.
-            </p>
-            {actionError && (
-              <div className="alert error" role="alert">
-                {actionError}
-              </div>
-            )}
-          </div>
-          <footer className="modal-footer">
-            <button disabled={deleting} onClick={closeDialog}>
-              Cancel
-            </button>
-            <button className="danger-button" disabled={deleting} onClick={remove}>
-              {deleting ? <LoaderCircle className="spin" size={17} /> : <Trash2 size={17} />} Delete
-            </button>
-          </footer>
-        </Modal>
-      )}
+      {(dialog?.kind === 'delete' || dialog?.kind === 'remove') &&
+        config &&
+        resourceKey &&
+        removalAction && (
+          <RemovalDialog
+            key={String(dialog.row.id)}
+            resource={resourceKey}
+            config={config}
+            row={dialog.row}
+            action={removalAction}
+            busy={deleting}
+            error={actionError}
+            onClose={closeDialog}
+            onConfirm={remove}
+          />
+        )}
     </div>
   );
 }

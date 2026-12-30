@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle, Save } from 'lucide-react';
-import { resources, type Config, type Field } from '../config/resources';
+import { resources, type Config, type Field, type ResourceKey } from '../config/resources';
 import {
   initialValues,
   buildBody,
@@ -11,8 +11,10 @@ import {
 } from '../lib/format';
 import { request, unwrapList, errorText, isAbort, AuthError } from '../lib/api';
 import Modal from './Modal';
+import { nextStatuses, consequence } from '../config/recordActions';
 
 type Props = {
+  resource: ResourceKey;
   config: Config;
   row: DataRow | null;
   token: string;
@@ -20,13 +22,22 @@ type Props = {
   onClose: () => void;
   onAuthError: (error: AuthError) => void;
 };
-export default function RecordModal({ config, row, token, onSave, onClose, onAuthError }: Props) {
+export default function RecordModal({
+  resource,
+  config,
+  row,
+  token,
+  onSave,
+  onClose,
+  onAuthError,
+}: Props) {
   const [values, setValues] = useState<Values>(() => initialValues(config.fields, row));
   const [saving, setSaving] = useState(false),
     [error, setError] = useState('');
   const [lookups, setLookups] = useState<Record<string, DataRow[]>>({}),
     [lookupError, setLookupError] = useState<Record<string, string>>({});
-  const review = config === resources.astrologers && row !== null;
+  const review = resource === 'astrologers' && row !== null;
+  const allowed = row ? nextStatuses(resource, row) : undefined;
   const [checked, setChecked] = useState(false),
     [note, setNote] = useState(String(row?.reviewNote ?? ''));
   const lock = useRef(false);
@@ -125,14 +136,15 @@ export default function RecordModal({ config, row, token, onSave, onClose, onAut
     if (f.type === 'textarea' || f.type === 'json')
       return <textarea rows={f.type === 'json' ? 5 : 3} spellCheck={f.type !== 'json'} {...props} />;
     if (f.type === 'select') {
-      const options = Array.from(new Set([...(f.options ?? []), ...(value ? [value] : [])]));
+      const choices = f.name === 'status' && allowed ? allowed : (f.options ?? []);
+      const options = Array.from(new Set([...choices, ...(value ? [value] : [])]));
       return (
         <select {...props}>
           <option value="">Select</option>
           {options.map((o) => (
-            <option key={o} value={o} disabled={!f.options?.includes(o)}>
+            <option key={o} value={o} disabled={!choices.includes(o)}>
               {o === 'kn' ? 'Kannada' : o === 'en' ? 'English' : humanize(o)}
-              {!f.options?.includes(o) ? ' (current)' : ''}
+              {!choices.includes(o) ? ' (current)' : ''}
             </option>
           ))}
         </select>
@@ -212,6 +224,9 @@ export default function RecordModal({ config, row, token, onSave, onClose, onAut
               )}
             </div>
           ))}
+          {values.status === 'CANCELLED' && (
+            <div className="notice wide">{consequence(resource, 'Cancel')}</div>
+          )}
           {review && values.approved !== 'true' && (
             <div className="field wide">
               <label htmlFor="review-note">Changes requested</label>
@@ -238,7 +253,11 @@ export default function RecordModal({ config, row, token, onSave, onClose, onAut
           </button>
           <button className="primary" type="submit" disabled={saving}>
             {saving ? <LoaderCircle size={16} className="spin" /> : <Save size={16} />}{' '}
-            {saving ? 'Saving…' : 'Save ' + config.singular.toLowerCase()}
+            {saving
+              ? 'Saving…'
+              : values.status === 'CANCELLED'
+                ? 'Confirm cancellation'
+                : 'Save ' + config.singular.toLowerCase()}
           </button>
         </footer>
       </form>

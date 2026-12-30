@@ -186,7 +186,7 @@ const funded = (row, c) =>
 async function change(db, orderId, status) {
   return db.$transaction(async (tx) => {
     const { row, c } = await read(tx, orderId);
-    if (c?.action || c?.shipmentId || c?.dimensions)
+    if (c?.action || c?.shipmentId || c?.dimensions || c?.awb || c?.shippingOrderId)
       throw fail(409, 'Shiprocket controls this shipment. Reconcile it there first.');
     if (!funded(row, c)) throw fail(409, 'Payment is pending or needs review.');
     if (

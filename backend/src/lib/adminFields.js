@@ -162,13 +162,25 @@ function normalize(resource, body) {
       });
     if (value === null && f.isRequired)
       throw Object.assign(new Error(key + ' cannot be empty'), { httpStatus: 400 });
+    if (value !== null && f.type !== 'Json' && typeof value === 'object')
+      throw Object.assign(new Error('Invalid ' + key), { httpStatus: 400 });
+    if (
+      value !== null &&
+      (f.type === 'String' || f.kind === 'enum') &&
+      (typeof value !== 'string' || (f.isRequired && !value.trim()))
+    )
+      throw Object.assign(new Error('Invalid ' + key), { httpStatus: 400 });
     if (value !== null && f.type === 'DateTime') {
+      if (typeof value !== 'string')
+        throw Object.assign(new Error('Invalid ' + key), { httpStatus: 400 });
       const d = new Date(value);
       if (!Number.isFinite(d.getTime()))
         throw Object.assign(new Error('Invalid ' + key), { httpStatus: 400 });
       input[key] = d;
     }
     if (value !== null && (f.type === 'Int' || f.type === 'Decimal' || f.type === 'Float')) {
+      if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim()))
+        throw Object.assign(new Error('Invalid ' + key), { httpStatus: 400 });
       const n = Number(value);
       if (!Number.isFinite(n) || (f.type === 'Int' && !Number.isSafeInteger(n)) || n < 0)
         throw Object.assign(new Error('Invalid ' + key), { httpStatus: 400 });

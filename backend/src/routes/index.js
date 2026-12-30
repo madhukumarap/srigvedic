@@ -71,7 +71,7 @@ router.get('/panchanga/today', async (req, res, next) => {
 router.get('/temples/:id/pandits', async (req, res, next) => {
   try {
     const rows = await prisma.templePandit.findMany({
-      where: { templeId: Number(req.params.id), pandit: { active: true } },
+      where: { templeId: Number(req.params.id), temple: { active: true }, pandit: { active: true } },
       include: { pandit: true },
     });
     res.json(rows.map(({ pandit: { phone, email, ...visible } }) => visible));
@@ -171,7 +171,7 @@ router.get('/admin/:resource', auth, allow(...admin), async (req, res, next) => 
       poojaBookings: prisma.poojaBooking,
       roomBookings: prisma.roomBooking,
     };
-    const model = map[req.params.resource];
+    const model = Object.hasOwn(map, req.params.resource) ? map[req.params.resource] : null;
     if (!model) return res.status(404).json({ message: 'Unknown resource' });
     const rows = await model.findMany({ take: 200, orderBy: { id: 'desc' } });
     res.json(req.params.resource === 'users' ? rows.map(publicUser) : rows);
@@ -197,7 +197,7 @@ router.post(
         events: prisma.communityEvent,
         panchanga: prisma.panchangaDaily,
       };
-      const model = map[req.params.resource];
+      const model = Object.hasOwn(map, req.params.resource) ? map[req.params.resource] : null;
       if (!model) return res.status(404).json({ message: 'Resource not editable' });
       const created = await model.create({ data: adminFields.normalize(req.params.resource, req.body) });
       res.status(201).json(created);
@@ -206,54 +206,4 @@ router.post(
     }
   },
 );
-router.patch('/admin/:resource/:id', auth, allow(...admin), async (req, res, next) => {
-  try {
-    const map = {
-      products: prisma.product,
-      temples: prisma.temple,
-      pandits: prisma.pandit,
-      poojas: prisma.pooja,
-      rooms: prisma.templeRoom,
-      courses: prisma.course,
-      publications: prisma.publication,
-      services: prisma.service,
-      events: prisma.communityEvent,
-      panchanga: prisma.panchangaDaily,
-      orders: prisma.order,
-      poojaBookings: prisma.poojaBooking,
-      roomBookings: prisma.roomBooking,
-    };
-    const model = map[req.params.resource];
-    if (!model) return res.status(404).json({ message: 'Resource not editable' });
-    if (['poojaBookings', 'roomBookings'].includes(req.params.resource)) {
-      const { status } = adminFields.normalize(req.params.resource, req.body);
-      const id = Number(req.params.id);
-      const current = await model.findUnique({ where: { id } });
-      if (!current) return res.status(404).json({ message: 'Booking not found' });
-      if (!require('./sgv').canTransition(current.status, status))
-        return res.status(409).json({ message: 'This booking cannot move to the selected status.' });
-      if (
-        status === 'CANCELLED' &&
-        (await prisma.payment.findFirst({
-          where: {
-            [req.params.resource === 'poojaBookings' ? 'poojaBookingId' : 'roomBookingId']: id,
-            status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED'] },
-          },
-        }))
-      )
-        return res.status(409).json({ message: 'Review payment and refunds before cancelling.' });
-      const result = await model.updateMany({ where: { id, status: current.status }, data: { status } });
-      if (!result.count)
-        return res.status(409).json({ message: 'Booking changed. Refresh and try again.' });
-      return res.json(await model.findUnique({ where: { id } }));
-    }
-    const updated = await model.update({
-      where: { id: Number(req.params.id) },
-      data: adminFields.normalize(req.params.resource, req.body),
-    });
-    res.json(updated);
-  } catch (e) {
-    next(e);
-  }
-});
 module.exports = router;

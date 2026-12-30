@@ -1,7 +1,7 @@
-import { NativeModules } from 'react-native';
 import { api } from './client';
 import { endpoints } from './endpoints';
 import { BookingPayment, User } from '../types';
+import { NativeModules, Platform } from 'react-native';
 type NativeResult = {
   razorpay_order_id: string;
   razorpay_payment_id: string;
@@ -16,8 +16,28 @@ type PaymentOrder = {
 };
 type Checkout = { open: (options: Record<string, unknown>) => Promise<NativeResult> };
 export const bookingPaymentsEnabled = () => process.env.EXPO_PUBLIC_ENABLE_BOOKING_PAYMENTS === 'true';
-export const canUseRazorpay = () =>
-  bookingPaymentsEnabled() && !!NativeModules.RNRazorpayCheckout && !!NativeModules.RazorpayEventEmitter;
+export const canUseRazorpay = () => {
+  const enabled = bookingPaymentsEnabled();
+
+  const checkout =
+    typeof NativeModules.RNRazorpayCheckout?.open === 'function';
+
+  const supported =
+    Platform.OS === 'android' ||
+    (Platform.OS === 'ios' &&
+      !!NativeModules.RazorpayEventEmitter);
+
+  if (__DEV__) {
+    console.log('[SGV Razorpay]', {
+      platform: Platform.OS,
+      enabled,
+      checkout,
+      supported,
+    });
+  }
+
+  return enabled && checkout && supported;
+};
 export class PendingVerificationError extends Error {
   constructor(readonly details: NativeResult) {
     super(

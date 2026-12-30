@@ -137,11 +137,11 @@ export const resources = {
   users: common(
     'Users',
     'User',
-    'Review registered members and account information.',
+    'Manage contact details and account access. Super Admin accounts are protected.',
     Users,
     ['name', 'phone'],
     [
-      text('name', 'Full name', { required: true }),
+      text('name', 'Full name', { required: true, hint: 'Use at least two characters.' }),
       text('email', 'Email', { type: 'email' }),
       text('place', 'Place'),
       integer('age', 'Age', { min: 1, max: 120 }),
@@ -506,10 +506,10 @@ export const resources = {
   consultations: common(
     'Astrology consultations',
     'Consultation',
-    'Review request metadata. The consultation messages and birth details remain private.',
+    'Manage appointment status. Messages, questions and birth details stay private.',
     CalendarCheck,
     ['topic'],
-    [],
+    [select('status', 'Consultation status', bookingStatus)],
     [
       col('customerId', 'Customer ID'),
       col('astrologerId', 'Astrologer ID'),
@@ -517,7 +517,7 @@ export const resources = {
       col('status', 'Status', 'status'),
       col('scheduledAt', 'Appointment', 'datetime'),
     ],
-    { canCreate: false, canEdit: false, statusKey: 'status' },
+    { canCreate: false, statusKey: 'status' },
   ),
   serviceRequests: common(
     'Service requests',
@@ -595,9 +595,9 @@ export const resources = {
     { canCreate: false },
   ),
   shopOrders: common(
-    'Shop orders (COD)',
+    'Shop orders',
     'Shop order',
-    'Review customer orders and manage fulfilment. Cancelling before shipping restores stock.',
+    'Manage fulfilment. Paid orders and Shiprocket shipments have additional restrictions.',
     ShoppingBag,
     ['id'],
     [select('status', 'Order status', ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'])],
@@ -606,10 +606,15 @@ export const resources = {
       col('total', 'Total', 'money'),
       col('contact', 'Contact'),
       col('paymentMethod', 'Payment'),
+      col('paymentStatus', 'Payment status', 'status'),
       col('status', 'Status', 'status'),
       col('createdAt', 'Created', 'datetime'),
     ],
-    { canCreate: false, statusKey: 'status', detailKeys: ['items', 'shippingAddress'] },
+    {
+      canCreate: false,
+      statusKey: 'status',
+      detailKeys: ['items', 'shippingAddress', 'shipmentId', 'awb', 'shipmentStatus', 'courier'],
+    },
   ),
   roomBookings: common(
     'Room bookings',
@@ -677,32 +682,19 @@ export function canView(resource: ResourceKey, role: AdminRole) {
 export function permissions(
   resource: ResourceKey,
   role: AdminRole,
-  flags = { userEdit: false, delete: false },
+  flags = { userEdit: true, delete: true },
 ) {
-  const config = resources[resource],
-    validAdmin = roles.includes(role);
-  const newContent = [
-    'astrologers',
-    'consultations',
-    'directoryLinks',
-    'communities',
-    'communityPosts',
-  ].includes(resource);
-  const scope = newContent
-    ? ['SUPER_ADMIN', 'CONTENT_ADMIN'].includes(role)
-    : resource === 'shopOrders'
-      ? ['SUPER_ADMIN', 'STORE_ADMIN', 'FINANCE_ADMIN'].includes(role)
-      : resource === 'serviceRequests'
-        ? ['SUPER_ADMIN', 'CONTENT_ADMIN', 'TEMPLE_ADMIN'].includes(role)
-        : validAdmin;
-  const isNew = newContent || resource === 'shopOrders' || resource === 'serviceRequests';
+  const config = resources[resource];
+  const scope = canView(resource, role);
+  const superAdmin = role === 'SUPER_ADMIN';
   return {
-    create: scope && validAdmin && config.canCreate && createRoles.includes(role),
+    create: scope && config.canCreate && createRoles.includes(role),
     edit:
       scope &&
-      validAdmin &&
-      (config.canEdit || (resource === 'users' && flags.userEdit && role === 'SUPER_ADMIN')),
-    delete: !isNew && validAdmin && flags.delete && role === 'SUPER_ADMIN' && config.canCreate,
+      (resource === 'users'
+        ? superAdmin && flags.userEdit
+        : config.canEdit && !(resource === 'shopOrders' && role === 'FINANCE_ADMIN')),
+    delete: scope && flags.delete && superAdmin,
   };
 }
 export const navGroups: { title: string; items: ResourceKey[] }[] = [
@@ -728,5 +720,5 @@ export const overviewMetrics: { key: string; resource: ResourceKey; label: strin
   { key: 'astrologers', resource: 'astrologers', label: 'Astrologers' },
   { key: 'consultations', resource: 'consultations', label: 'Consultations' },
   { key: 'serviceRequests', resource: 'serviceRequests', label: 'Service requests' },
-  { key: 'shopOrders', resource: 'shopOrders', label: 'Shop orders (COD)' },
+  { key: 'shopOrders', resource: 'shopOrders', label: 'Shop orders' },
 ];

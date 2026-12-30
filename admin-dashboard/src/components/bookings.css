@@ -1,0 +1,355 @@
+.bk-panel {
+  container: bookings / inline-size;
+}
+.bk-panel .data-header {
+  gap: 14px;
+}
+.bk-head,
+.bk-head h2,
+.bk-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bk-head h2 span {
+  font-size: 12px;
+  background: #f6f0e8;
+  color: #775c45;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.bk-head button {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 34px;
+  color: var(--primary);
+}
+.bk-panel .data-controls > select {
+  width: auto;
+  min-height: 39px;
+  padding: 8px;
+  font-size: 13px;
+}
+.bk-panel .search-field {
+  flex: 1 1 235px;
+  min-width: 185px;
+}
+.bk-panel .search-field input {
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+}
+.bk-panel .search-field svg {
+  flex-shrink: 0;
+}
+.bk-explain,
+.bk-panel .notice {
+  margin: 0 18px 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bk-panel table {
+  table-layout: fixed;
+}
+.bk-panel table :is(th, td) {
+  padding: 14px 10px;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.bk-panel table :is(th, td):first-child {
+  padding-left: 18px;
+  width: 20%;
+  min-width: 0;
+}
+.bk-panel table :is(th, td):nth-child(2) {
+  width: 26%;
+}
+.bk-panel table :is(th, td):nth-child(3) {
+  width: 15%;
+}
+.bk-panel table :is(th, td):nth-child(4) {
+  width: 13%;
+}
+.bk-panel table :is(th, td):nth-child(5) {
+  width: 122px;
+}
+.bk-panel table :is(th, td):last-child {
+  width: 146px;
+  padding-right: 18px;
+  text-align: right;
+}
+.bk-panel td strong,
+.bk-panel td small {
+  display: block;
+}
+.bk-panel td small,
+.bk-pay {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.bk-panel td strong {
+  font-weight: 600;
+}
+.bk-panel td:nth-child(4) strong {
+  font-variant-numeric: tabular-nums;
+}
+.bk-panel .bk-customer {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--primary);
+  white-space: normal;
+  text-align: left;
+  font-weight: 650;
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bk-panel .bk-customer:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+.bk-actions {
+  gap: 5px;
+  justify-content: flex-end;
+}
+.bk-actions .icon-button {
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+}
+.bk-actions .record-delete,
+.bk-restore {
+  min-height: 32px;
+  font-size: 12px;
+  padding: 6px 9px;
+  gap: 5px;
+}
+.bk-restore {
+  color: var(--green);
+}
+.bk-pay {
+  font-weight: 600;
+  display: block;
+}
+.bk-pay.received {
+  color: #26714b;
+}
+.bk-pay.waiting {
+  color: #885e18;
+}
+.bk-pay.problem {
+  color: #a33026;
+}
+.bk-detail {
+  display: grid;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.bk-summary,
+.bk-confirm {
+  background: #faf5ed;
+  border: 1px solid #eee0d0;
+  border-radius: 12px;
+  padding: 15px;
+}
+.bk-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+.bk-summary h3 {
+  color: var(--primary);
+  font-size: 18px;
+}
+.bk-summary p,
+.bk-detail p,
+.bk-confirm p {
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.bk-summary > div:last-child {
+  text-align: right;
+}
+.bk-summary strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+.bk-detail section:not(.bk-summary) h3 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 15px;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+.bk-detail .bk-pay {
+  margin: 0 0 0 auto;
+}
+.bk-detail section + section:not(:nth-child(2)) {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.bk-detail dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 20px;
+  margin: 0;
+}
+.bk-detail dt {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.bk-detail dd {
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 600;
+  margin: 0;
+}
+.bk-detail dd.bk-notes {
+  white-space: pre-wrap;
+  font-weight: 400;
+}
+.bk-detail .bk-reference {
+  font-family: ui-monospace, monospace;
+  user-select: all;
+}
+.bk-detail .bk-attempt + .bk-attempt {
+  margin-top: 14px;
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
+}
+.bk-footer,
+.bk-footer .bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-footer > button {
+  margin-right: auto;
+}
+.bk-footer .bk-actions button {
+  min-height: 39px;
+  font-size: 13px;
+}
+.bk-confirm {
+  overflow-wrap: anywhere;
+}
+@container bookings (max-width: 925px) {
+  .bk-panel .data-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bk-head {
+    justify-content: space-between;
+  }
+  .bk-panel table,
+  .bk-panel tbody {
+    display: block;
+  }
+  .bk-panel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bk-panel tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(145px, 0.8fr);
+    gap: 15px;
+    border-top: 1px solid var(--border);
+    padding: 16px;
+    align-items: center;
+  }
+  .bk-panel table tbody tr td:nth-child(n) {
+    padding: 0;
+    width: auto;
+    max-width: none;
+    border: 0;
+  }
+  .bk-panel td:nth-child(1) {
+    grid-area: 1/1;
+  }
+  .bk-panel td:nth-child(2) {
+    grid-area: 2/1;
+  }
+  .bk-panel td:nth-child(3) {
+    grid-area: 2/2;
+  }
+  .bk-panel td:nth-child(4) {
+    grid-area: 1/2;
+  }
+  .bk-panel td:nth-child(5) {
+    grid-area: 1/3;
+    text-align: right;
+  }
+  .bk-panel td:nth-child(6) {
+    grid-area: 2/3;
+  }
+}
+@container bookings (max-width: 570px) {
+  .bk-panel .search-field {
+    flex-basis: 100%;
+  }
+  .bk-panel .data-controls select {
+    flex: 1 1 100px;
+    min-width: 0;
+  }
+  .bk-panel tr {
+    grid-template-columns: minmax(0, 1fr) minmax(113px, 0.78fr);
+    gap: 13px 8px;
+    align-items: start;
+  }
+  .bk-panel td:nth-child(5) {
+    grid-area: 1/2;
+  }
+  .bk-panel td:nth-child(3) {
+    text-align: right;
+  }
+  .bk-panel td:nth-child(4) {
+    grid-area: 3/1;
+  }
+  .bk-panel td:nth-child(6) {
+    grid-area: 3/2;
+    align-self: center;
+  }
+  .bk-panel td .bk-actions {
+    gap: 1px;
+  }
+  .bk-panel .bk-actions button.record-delete,
+  .bk-panel .bk-restore {
+    padding-inline: 6px;
+  }
+  .bk-panel .table-footer {
+    justify-content: center;
+  }
+}
+@media (max-width: 550px) {
+  .bk-detail dl {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .bk-summary {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .bk-summary > div:last-child {
+    text-align: left;
+  }
+  .bk-footer {
+    padding: 12px;
+  }
+  .bk-footer button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .bk-footer .bk-actions {
+    gap: 4px;
+  }
+}
