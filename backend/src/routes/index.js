@@ -8,6 +8,7 @@ const paymentRoutes = require('./payments');
 const adminFields = require('../lib/adminFields');
 router.use('/auth', authRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/partners/astro', require('./astroPartner')(prisma));
 router.use(require('./sgv').createSgvRouter(prisma));
 
 const indiaDay = () => {

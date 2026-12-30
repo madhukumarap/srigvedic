@@ -157,3 +157,7 @@ module.exports = function reservations(router, db) {
     }),
   );
 };
+
+// Share the existing stay and occupancy rules with the partner read API.
+module.exports.stay = stay;
+module.exports.overlap = overlap;
