@@ -1,6 +1,7 @@
 const { z } = require('zod');
 const { allow } = require('../middleware/auth');
 const shop = require('../services/shop');
+const { adminList } = require('../services/adminTrash');
 const payments = require('../services/shopPayments');
 const shipping = require('../services/shiprocket');
 const tracking = require('../services/tracking');
@@ -24,7 +25,9 @@ module.exports = (r, db, auth, wrap) => {
         .string()
         .regex(/^[A-Za-z0-9_-]{16,80}$/)
         .parse(req.body?.checkoutId);
-      const c = await db.sgvCommerce.findUnique({ where: { checkoutKey: req.user.id + '_' + key } });
+      const c = await db.sgvCommerce.findUnique({
+        where: { checkoutKey: req.user.id + '_' + key },
+      });
       if (!c) return res.json(null);
       const { row } = await shop.read(db, c.orderId, req.user.id);
       res.json(shop.present(row, c));
@@ -40,7 +43,9 @@ module.exports = (r, db, auth, wrap) => {
     '/admin/shopOrders',
     auth,
     finance,
-    wrap(async (req, res) => res.json(await shop.list(db))),
+    wrap(async (req, res) =>
+      adminList(db, req, res, 'shopOrders', (query) => shop.list(db, undefined, query)),
+    ),
   );
   r.patch(
     '/admin/shopOrders/:id',

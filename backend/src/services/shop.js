@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { assertVisible } = require('./adminTrash');
 const crypto = require('node:crypto');
 const fail = (httpStatus, message) => Object.assign(new Error(message), { httpStatus });
 const serial = { isolationLevel: 'Serializable' };
@@ -70,14 +71,16 @@ async function read(db, orderId, userId) {
   const c = await db.sgvCommerce.findUnique({ where: { orderId } });
   return { row, c };
 }
-async function list(db, userId) {
+async function list(db, userId, adminQuery) {
   const rows = await db.sgvShopOrder.findMany({
-    where: userId == null ? {} : { userId },
     orderBy: { id: 'desc' },
     take: 200,
+    ...(userId == null ? adminQuery : { where: { userId } }),
   });
   if (!rows.length) return [];
-  const state = await db.sgvCommerce.findMany({ where: { orderId: { in: rows.map((row) => row.id) } } });
+  const state = await db.sgvCommerce.findMany({
+    where: { orderId: { in: rows.map((row) => row.id) } },
+  });
   const byId = new Map(state.map((c) => [c.orderId, c]));
   return rows.map((row) => present(row, byId.get(row.id), userId == null));
 }
@@ -182,9 +185,11 @@ async function cancel(tx, row) {
     });
 }
 const funded = (row, c) =>
-  row.paymentMethod === 'COD' || (row.paymentMethod === 'RAZORPAY' && c?.paymentStatus === 'CAPTURED');
+  row.paymentMethod === 'COD' ||
+  (row.paymentMethod === 'RAZORPAY' && c?.paymentStatus === 'CAPTURED');
 async function change(db, orderId, status) {
   return db.$transaction(async (tx) => {
+    await assertVisible(tx, 'shopOrders', orderId);
     const { row, c } = await read(tx, orderId);
     if (c?.action || c?.shipmentId || c?.dimensions || c?.awb || c?.shippingOrderId)
       throw fail(409, 'Shiprocket controls this shipment. Reconcile it there first.');

@@ -2,7 +2,15 @@ import type { AdminUser, ResourceKey } from './resources';
 import type { DataRow } from '../lib/format';
 
 type Permissions = { edit: boolean; delete: boolean };
-export type Removal = 'Archive' | 'Unpublish' | 'Deactivate' | 'Cancel' | 'Delete permanently';
+export type Removal =
+  | 'Archive'
+  | 'Unpublish'
+  | 'Deactivate'
+  | 'Cancel'
+  | 'Move to Trash'
+  | 'Restore'
+  | 'Delete permanently';
+export type DeleteCommand = 'delete' | 'restore' | 'purge';
 const catalog = new Set<ResourceKey>([
   'products',
   'temples',
@@ -43,26 +51,39 @@ export function nextStatuses(key: ResourceKey, row: DataRow): string[] | undefin
     if (key !== 'consultations' || !row.scheduledAt) return choices;
     const scheduled = Date.parse(String(row.scheduledAt));
     return choices.filter(
-      (s) => s === 'CANCELLED' || (s === 'COMPLETED' ? scheduled <= Date.now() : scheduled > Date.now()),
+      (s) =>
+        s === 'CANCELLED' || (s === 'COMPLETED' ? scheduled <= Date.now() : scheduled > Date.now()),
     );
   }
 }
 
-export function actionsFor(key: ResourceKey, row: DataRow, actor: AdminUser, permissions: Permissions) {
+export function actionsFor(
+  key: ResourceKey,
+  row: DataRow,
+  actor: AdminUser,
+  permissions: Permissions,
+) {
   const protectedAccount =
     key === 'users' && (String(row.id) === String(actor.id) || row.role === 'SUPER_ADMIN');
-  const choices = nextStatuses(key, row);
-  const editable =
-    row.id != null && !protectedAccount && permissions.edit && (!choices || choices.length > 0);
-  const visible = row[key === 'panchanga' ? 'published' : 'active'];
-  const canDeletePermanently =
+  const inTrash = row.adminTrash != null;
+  const canManage =
     actor.role === 'SUPER_ADMIN' &&
     permissions.delete &&
+    !protectedAccount &&
+    /^[1-9]\d*$/.test(String(row.id)) &&
+    Number(row.id) <= 2147483647;
+  const choices = nextStatuses(key, row);
+  const editable =
+    !inTrash &&
     row.id != null &&
-    catalog.has(key) &&
-    typeof visible === 'boolean';
+    !protectedAccount &&
+    permissions.edit &&
+    (!choices || choices.length > 0);
+  const visible = row[key === 'panchanga' ? 'published' : 'active'];
+  const canDeletePermanently =
+    inTrash && canManage && catalog.has(key) && typeof visible === 'boolean';
   let removal: Removal | undefined;
-  if (row.id != null && !protectedAccount && permissions.delete) {
+  if (!inTrash && canManage) {
     if (choices) {
       if (choices.includes('CANCELLED')) removal = 'Cancel';
     } else if (key === 'users' || key === 'astrologers') {
@@ -71,10 +92,40 @@ export function actionsFor(key: ResourceKey, row: DataRow, actor: AdminUser, per
       removal = key === 'panchanga' ? 'Unpublish' : 'Archive';
     }
   }
-  return { editable, removal, canDeletePermanently };
+  return {
+    editable,
+    removal,
+    canTrash: canManage && !inTrash && row.canTrash !== false,
+    canRestore: canManage && inTrash,
+    canDeletePermanently,
+  };
 }
 
 export function consequence(key: ResourceKey, action: Removal) {
+  if (action === 'Move to Trash') {
+    if (key === 'users')
+      return 'This blocks sign-in and keeps the account history. After restoring the user, you can enable sign-in from Edit.';
+    if (key === 'astrologers')
+      return 'This hides the profile and clears approval and availability. Restoring it will require a new approval before it can appear in the directory.';
+    if (key === 'orders' || key === 'shopOrders')
+      return 'This removes the order from the main list for all admins. Order status, delivery, stock and payments stay unchanged.';
+    if (key === 'roomBookings' || key === 'poojaBookings')
+      return 'This removes the booking from the main list for all admins. The reservation, payments and customer history stay unchanged.';
+    if (key === 'consultations')
+      return 'This hides the consultation from all admin lists. The appointment, reserved slot and messages stay unchanged for the customer and astrologer.';
+    if (key === 'serviceRequests')
+      return 'This hides the request from all admin lists. Its status stays unchanged and it remains in the customer’s service history.';
+    return 'This hides the record from the app and moves it out of the main list for all admins.';
+  }
+  if (action === 'Restore') {
+    if (key === 'users')
+      return 'The user will return to the list with sign-in disabled. Use Edit to enable access.';
+    if (key === 'astrologers')
+      return 'The profile will return to the list. Review and approve it again before publishing.';
+    if (catalog.has(key) || key === 'communities' || key === 'communityPosts')
+      return 'This returns the record to the dashboard with its previous visibility in the app.';
+    return 'This returns the record to admin lists with its current status and history.';
+  }
   if (action === 'Delete permanently')
     return 'This permanently removes the record from the app and dashboard. You cannot undo this. If other records depend on it, nothing will change.';
   if (action === 'Deactivate')

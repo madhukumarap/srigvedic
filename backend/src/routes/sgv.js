@@ -1,5 +1,6 @@
 const express = require('express');
 const adminRecords = require('./adminRecords');
+const { adminList } = require('../services/adminTrash');
 const shop = require('../services/shop');
 const { z } = require('zod');
 
@@ -18,7 +19,10 @@ const birthDay = z
   }, 'Invalid birth date');
 const date = z.coerce
   .date()
-  .refine((d) => Number.isFinite(d.getTime()) && d.getTime() > Date.now(), 'Choose a future date/time');
+  .refine(
+    (d) => Number.isFinite(d.getTime()) && d.getTime() > Date.now(),
+    'Choose a future date/time',
+  );
 const url = z
   .string()
   .url()
@@ -70,11 +74,10 @@ const wrap = (fn) => async (req, res, next) => {
       return res.status(400).json({ message: e.issues.map((i) => i.message).join('; ') });
     if (e.httpStatus) return res.status(e.httpStatus).json({ message: e.message });
     if (e.code === 'P2021' && req.originalUrl.includes('/admin/shopOrders'))
-      return res
-        .status(503)
-        .json({
-          message: 'Shop order storage is incomplete. Check the commerce tables before managing orders.',
-        });
+      return res.status(503).json({
+        message:
+          'Shop order storage is incomplete. Check the commerce tables before managing orders.',
+      });
     if (e.code === 'P2025') return res.status(404).json({ message: 'Record not found' });
     if (['P2003', 'P2014'].includes(e.code))
       return res
@@ -125,7 +128,9 @@ function createSgvRouter(db = require('../lib/prisma')) {
         select: { id: true },
       });
       const allowed = new Set(active.map((x) => x.id));
-      res.json(rows.filter((x) => allowed.has(x.userId)).map(({ userId, ...publicData }) => publicData));
+      res.json(
+        rows.filter((x) => allowed.has(x.userId)).map(({ userId, ...publicData }) => publicData),
+      );
     }),
   );
   require('./partners')(r, db, {
@@ -291,7 +296,12 @@ function createSgvRouter(db = require('../lib/prisma')) {
       if (data.panditId && !p) throw fail(404, 'Purohit not available');
       res.status(201).json(
         await db.sgvServiceRequest.create({
-          data: { ...data, panditName: p?.name ?? null, userId: req.user.id, contact: req.user.phone },
+          data: {
+            ...data,
+            panditName: p?.name ?? null,
+            userId: req.user.id,
+            contact: req.user.phone,
+          },
         }),
       );
     }),
@@ -328,7 +338,10 @@ function createSgvRouter(db = require('../lib/prisma')) {
     wrap(async (req, res) =>
       res.json(
         await db.sgvDirectoryLink.findMany({
-          where: { active: true, ...(req.query.kind ? { kind: linkKinds.parse(req.query.kind) } : {}) },
+          where: {
+            active: true,
+            ...(req.query.kind ? { kind: linkKinds.parse(req.query.kind) } : {}),
+          },
           orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
           take: 200,
         }),
@@ -339,7 +352,11 @@ function createSgvRouter(db = require('../lib/prisma')) {
     '/communities',
     wrap(async (req, res) =>
       res.json(
-        await db.sgvCommunity.findMany({ where: { active: true }, orderBy: { id: 'desc' }, take: 200 }),
+        await db.sgvCommunity.findMany({
+          where: { active: true },
+          orderBy: { id: 'desc' },
+          take: 200,
+        }),
       ),
     ),
   );
@@ -520,12 +537,11 @@ function createSgvRouter(db = require('../lib/prisma')) {
       auth,
       roles,
       wrap(async (req, res) =>
-        res.json(
+        adminList(db, req, res, key, (query) =>
           key === 'shopOrders' && db.sgvCommerce
-            ? await shop.list(db)
-            : await db[model].findMany({
-                orderBy: { id: 'desc' },
-                take: 200,
+            ? shop.list(db, undefined, query)
+            : db[model].findMany({
+                ...query,
                 ...(key === 'consultations' ? { select: adminRecords.consultationFields } : {}),
               }),
         ),

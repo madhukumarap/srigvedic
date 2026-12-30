@@ -25,7 +25,7 @@ h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.9px;line-height:1.25}h2{f
 .application-review input[type=checkbox] {width:18px;height:18px;accent-color:#873c29}
 
 /* Keep record actions within reach on tables wider than the viewport. */
-.data-panel .actions-col { position: sticky; right: 0; box-shadow: -1px 0 0 var(--border); }
+.data-panel .actions-col { position: sticky; right: 0; }
 .data-panel td.actions-col { background: white; }
 .data-panel tr:hover td.actions-col { background: #fdfbf8; }
 .row-actions button.icon-button { flex: none; }
@@ -50,14 +50,33 @@ button.record-delete {
 }
 button.record-delete:hover:not(:disabled) { color: #8c291e; border-color: #d69086; background: #ffeae5; }
 .row-actions { align-items: center; }
-.row-actions button.record-delete { min-height: 32px; padding: 6px 9px; margin-left: 5px; flex: none; }
+.row-actions button.record-delete, .row-actions button.record-restore {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  margin-left: 4px;
+  flex: none;
+}
+button.record-restore, .removal-record .restore-icon { color: #286243; background: #edf7ef; border-color: #c7dfcf; }
+.removal-body .trash-hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.removal-body p { line-height: 1.55; }
+.removal-record .section-icon { flex-shrink: 0; }
+.data-panel .actions-col { box-shadow: -1px 0 var(--border), -6px 0 8px -6px rgb(65 52 35 / 14%); }
+.modal.small .modal-header { gap: 12px; }
+.modal.small .modal-header .icon-button { flex: none; }
+@media (min-width: 721px) and (max-width: 1080px) {
+  .page-header .actions { flex: 0 1 auto; justify-content: flex-end; }
+}
+.removal-record > div { min-width: 0; }
+.detail-actions button.record-restore { margin-right: auto; }
 .detail-actions { flex-wrap: wrap; }
 .detail-actions button.record-delete { margin-right: auto; }
 .permanent-removal .field { gap: 9px; }
 .permanent-removal input { font-variant-numeric: tabular-nums; }
 @media(max-width: 540px) {
-  .row-actions button.record-delete { padding: 6px; margin-left: 0; font-size: 12px; }
-  .row-actions button.record-delete svg { display: none; }
+  .row-actions button.record-delete, .row-actions button.record-restore {
+    margin-left: 1px; min-height: 38px; width: 38px;
+  }
   .data-panel td.actions-col,.data-panel th.actions-col { padding-inline: 4px; }
   .detail-actions { gap: 6px; }
   .detail-actions button { padding-inline: 10px; }

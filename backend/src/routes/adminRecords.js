@@ -4,6 +4,7 @@ const { allow } = require('../middleware/auth');
 const { publicUser } = require('../lib/authTokens');
 const adminFields = require('../lib/adminFields');
 const shop = require('../services/shop');
+const trash = require('../services/adminTrash');
 const { checkPermanentDelete } = require('../services/adminDeletion');
 
 const all = ['SUPER_ADMIN', 'CONTENT_ADMIN', 'TEMPLE_ADMIN', 'STORE_ADMIN', 'FINANCE_ADMIN'];
@@ -78,7 +79,9 @@ function validId(value) {
   return Number(value);
 }
 async function checkAppointments(tx, where) {
-  if (await tx.sgvConsultation.findFirst({ where: { ...where, status: open }, select: { id: true } }))
+  if (
+    await tx.sgvConsultation.findFirst({ where: { ...where, status: open }, select: { id: true } })
+  )
     throw fail(409, 'Complete or cancel the open consultations before deactivating this account.');
 }
 async function changeUser(tx, id, actor, data) {
@@ -88,7 +91,10 @@ async function changeUser(tx, id, actor, data) {
     throw fail(403, 'Your own account and other Super Admin accounts are protected.');
   if (data.isActive === false) {
     await checkAppointments(tx, { customerId: id });
-    const provider = await tx.sgvAstrologer.findUnique({ where: { userId: id }, select: { id: true } });
+    const provider = await tx.sgvAstrologer.findUnique({
+      where: { userId: id },
+      select: { id: true },
+    });
     if (provider) {
       await checkAppointments(tx, { astrologerId: provider.id });
       await tx.sgvAstrologer.update({ where: { id: provider.id }, data: { available: false } });
@@ -151,7 +157,10 @@ async function changeStatus(tx, key, id, status, canTransition) {
     if (status === 'COMPLETED' && current.scheduledAt > new Date())
       throw fail(409, 'The appointment has not started yet.');
   }
-  const result = await tx[model].updateMany({ where: { id, status: current.status }, data: { status } });
+  const result = await tx[model].updateMany({
+    where: { id, status: current.status },
+    data: { status },
+  });
   if (!result.count) throw fail(409, 'The record changed. Refresh and try again.');
   if (key === 'consultations' && status === 'CANCELLED') {
     await tx.sgvAppointmentSlot.updateMany({
@@ -168,6 +177,33 @@ async function changeStatus(tx, key, id, status, canTransition) {
 }
 
 function register(r, db, { auth, wrap, linkSchema, canTransition }) {
+  async function changeTrash(req, res) {
+    const { resource: key } = req.params;
+    if (!Object.hasOwn(resources, key)) throw fail(404, 'Unknown admin resource.');
+    const config = resources[key];
+    const id = validId(req.params.id);
+    const removing = req.method === 'DELETE';
+    if (
+      Object.keys(req.query).some((name) => name !== 'confirmId') ||
+      ((removing || req.query.confirmId !== undefined) && req.query.confirmId !== String(id))
+    )
+      throw fail(400, 'Confirm the selected record ID.');
+    const result = await db.$transaction(async (tx) => {
+      if (!removing) return trash.restore(tx, key, config, id, req.user);
+      return trash.moveToTrash(tx, key, config, id, req.user, async () => {
+        if (key === 'users') return changeUser(tx, id, req.user, { isActive: false });
+        if (key === 'astrologers') return changeAstrologer(tx, id, req.user, null);
+        return tx[config.model].update({
+          where: { id },
+          data: { [config.flag]: false },
+        });
+      });
+    }, shop.serial);
+    return res.json(result);
+  }
+  r.delete('/admin/:resource/:id/dashboard', auth, allow(...superOnly), wrap(changeTrash));
+  r.post('/admin/:resource/:id/restore', auth, allow(...superOnly), wrap(changeTrash));
+
   async function write(req, res) {
     const { resource: key } = req.params;
     if (!Object.hasOwn(resources, key)) throw fail(404, 'Unknown admin resource.');
@@ -183,6 +219,8 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
         (!remove || !['true', 'false'].includes(req.query.permanent)))
     )
       throw fail(400, 'Invalid action parameter.');
+    if (purge && req.query.confirmId !== String(id))
+      throw fail(400, 'Confirm the selected record ID.');
     if (purge && !permanent) throw fail(409, 'This type of record must be retained.');
     const body = req.body;
     if (
@@ -201,25 +239,33 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
         ? await shop.change(db, id, status)
         : await db.$transaction(async (tx) => {
             if (purge) {
-              // The dashboard can archive and delete in one transaction after the
-              // administrator types the ID. A failed link check rolls back visibility.
-              // Legacy requests without confirmation still require prior archiving.
-              if (req.query.confirmId === String(id)) {
-                await tx[model].updateMany({ where: { id, [flag]: true }, data: { [flag]: false } });
-              }
+              // A stale Trash tab must never delete a record that someone has restored.
+              const marker = await tx.sgvAdminTrash.deleteMany({
+                where: { resource: key, recordId: id },
+              });
+              if (!marker.count)
+                throw fail(409, 'Move this record to Trash before permanent deletion.');
+              // Any failed dependency check rolls the marker deletion back too.
               await checkPermanentDelete(tx, model, id, flag);
               await tx[model].delete({ where: { id } });
               return { id, action: 'deleted' };
             }
+            await trash.assertVisible(tx, key, id);
             if (!flag) return changeStatus(tx, key, id, status, canTransition);
             if (key === 'users')
-              return changeUser(tx, id, req.user, remove ? { isActive: false } : userEdit.parse(body));
+              return changeUser(
+                tx,
+                id,
+                req.user,
+                remove ? { isActive: false } : userEdit.parse(body),
+              );
             if (key === 'astrologers')
               return changeAstrologer(tx, id, req.user, remove ? null : reviewEdit.parse(body));
             let data;
             if (remove) data = { [flag]: false };
             else if (key === 'directoryLinks') data = linkSchema.partial().strict().parse(body);
-            else if (key === 'communities' || key === 'communityPosts') data = visibility.parse(body);
+            else if (key === 'communities' || key === 'communityPosts')
+              data = visibility.parse(body);
             else data = adminFields.normalize(key, body);
             if (key === 'events' && (data.startsAt || data.endsAt)) {
               const row = await tx.communityEvent.findUnique({ where: { id } });

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Archive, Ban, LoaderCircle, Trash2 } from 'lucide-react';
+import { Archive, Ban, LoaderCircle, RotateCcw, Trash2 } from 'lucide-react';
 import { consequence, type Removal } from '../config/recordActions';
 import type { Config, ResourceKey } from '../config/resources';
-import { recordTitle, type DataRow } from '../lib/format';
+import { displayValue, humanize, recordTitle, type DataRow } from '../lib/format';
 import Modal from './Modal';
 
 type Props = {
@@ -27,22 +27,47 @@ export default function RemovalDialog({
 }: Props) {
   const [confirmation, setConfirmation] = useState('');
   const permanent = action === 'Delete permanently';
-  const Icon = permanent ? Trash2 : action === 'Cancel' || action === 'Deactivate' ? Ban : Archive;
-  const title = permanent ? 'Permanently delete' : action;
+  const moving = action === 'Move to Trash';
+  const restoring = action === 'Restore';
+  const Icon = restoring
+    ? RotateCcw
+    : permanent || moving
+      ? Trash2
+      : action === 'Cancel' || action === 'Deactivate'
+        ? Ban
+        : Archive;
+  const title = permanent ? 'Permanently delete' : moving ? 'Delete' : action;
   const id = String(row.id);
+  const name = recordTitle(row, config);
+  const amount = row.total ?? row.amount;
+  const details = [
+    name === config.singular + ' #' + id ? '' : 'Record #' + id,
+    row.status ? humanize(String(row.status)) : '',
+    amount != null ? displayValue(amount, 'money') : '',
+    resource === 'communityPosts' && row.authorName ? String(row.authorName) : '',
+    row.scheduledAt ? displayValue(row.scheduledAt, 'datetime') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <Modal title={title + ' ' + config.singular.toLowerCase() + '?'} onClose={onClose} small busy={busy}>
+    <Modal
+      title={title + ' ' + config.singular.toLowerCase() + '?'}
+      onClose={onClose}
+      small
+      busy={busy}
+    >
       <div className={'modal-body removal-body' + (permanent ? ' permanent-removal' : '')}>
         <div className="removal-record">
-          <span className="section-icon">
+          <span className={restoring ? 'section-icon restore-icon' : 'section-icon'}>
             <Icon size={22} />
           </span>
           <div>
-            <strong>{recordTitle(row, config)}</strong>
-            <p className="muted">Record #{id}</p>
+            <strong>{name}</strong>
+            {details && <p className="muted">{details}</p>}
           </div>
         </div>
         <p>{consequence(resource, action)}</p>
+        {moving && <p className="trash-hint">A Super Admin can restore this record from Trash.</p>}
         {permanent && (
           <label className="field">
             Type {id} to confirm permanent deletion
@@ -63,11 +88,12 @@ export default function RemovalDialog({
         )}
       </div>
       <footer className="modal-footer">
-        <button disabled={busy} onClick={onClose}>
-          Go back
+        <button type="button" disabled={busy} onClick={onClose}>
+          {action === 'Cancel' ? 'Go back' : 'Cancel'}
         </button>
         <button
-          className="danger-button"
+          type="button"
+          className={restoring ? 'primary' : 'danger-button'}
           disabled={busy || (permanent && confirmation.trim() !== id)}
           onClick={() => onConfirm(confirmation.trim())}
         >

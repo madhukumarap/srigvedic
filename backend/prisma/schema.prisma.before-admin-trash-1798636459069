@@ -1,0 +1,401 @@
+// For an empty development database only. Keep the deployed schema on upgrades.
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "mysql"
+ url = env("DATABASE_URL")
+}
+model User {
+ id Int @id @default(autoincrement())
+ name String
+ phone String @unique
+ email String? @unique
+ passwordHash String?
+ place String?
+ age Int?
+ role String @default("CUSTOMER")
+ isActive Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model OtpVerification {
+ id Int @id @default(autoincrement())
+ phone String
+ hash String
+ expiresAt DateTime
+ verified Boolean @default(false)
+ attempts Int @default(0)
+ createdAt DateTime @default(now())
+ @@index([phone,createdAt])
+}
+model ProductCategory {
+ id Int @id @default(autoincrement())
+ name String
+ slug String? @unique
+ description String? @db.Text
+ active Boolean @default(true)
+ products Product[]
+}
+model Product {
+ id Int @id @default(autoincrement())
+ name String
+ nameKn String?
+ description String? @db.Text
+ price Decimal @db.Decimal(12,2)
+ stock Int @default(0)
+ sku String? @unique
+ slug String? @unique
+ categoryId Int?
+ category ProductCategory? @relation(fields:[categoryId],references:[id])
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+}
+model Temple {
+ id Int @id @default(autoincrement())
+ name String
+ nameKn String?
+ description String? @db.Text
+ address String? @db.Text
+ place String?
+ city String?
+ district String?
+ contactPhone String?
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+ bookings PoojaBooking[]
+ pandits TemplePandit[]
+ rooms TempleRoom[]
+}
+model Pandit {
+ id Int @id @default(autoincrement())
+ name String
+ nameKn String?
+ phone String?
+ email String?
+ specialization String?
+ experience Int?
+ bio String? @db.Text
+ languages String?
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+ temples TemplePandit[]
+ bookings PoojaBooking[]
+}
+model TemplePandit {
+ templeId Int
+ panditId Int
+ temple Temple @relation(fields:[templeId],references:[id])
+ pandit Pandit @relation(fields:[panditId],references:[id])
+ @@id([templeId,panditId])
+}
+model Pooja {
+ id Int @id @default(autoincrement())
+ name String
+ nameKn String?
+ description String? @db.Text
+ price Decimal @db.Decimal(12,2)
+ durationMinutes Int?
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+ bookings PoojaBooking[]
+}
+model TempleRoom {
+ id Int @id @default(autoincrement())
+ name String
+ templeId Int
+ temple Temple @relation(fields:[templeId],references:[id])
+ type String?
+ description String? @db.Text
+ capacity Int
+ pricePerNight Decimal @db.Decimal(12,2)
+ active Boolean @default(true)
+ bookings RoomBooking[]
+}
+model PoojaBooking {
+ id Int @id @default(autoincrement())
+ userId Int
+ templeId Int
+ temple Temple @relation(fields:[templeId],references:[id])
+ panditId Int?
+ pandit Pandit? @relation(fields:[panditId],references:[id])
+ poojaId Int
+ pooja Pooja @relation(fields:[poojaId],references:[id])
+ scheduledAt DateTime
+ devoteeDetails String @db.Text
+ amount Decimal @db.Decimal(12,2)
+ status String @default("PENDING")
+ createdAt DateTime @default(now())
+ @@index([panditId,scheduledAt])
+}
+model RoomBooking {
+ id Int @id @default(autoincrement())
+ userId Int
+ roomId Int
+ room TempleRoom @relation(fields:[roomId],references:[id])
+ checkIn DateTime
+ checkOut DateTime
+ guests Int
+ amount Decimal @db.Decimal(12,2)
+ status String @default("PENDING")
+ createdAt DateTime @default(now())
+ @@index([roomId,checkIn,checkOut])
+}
+model Course {
+ id Int @id @default(autoincrement())
+ title String
+ titleKn String?
+ description String? @db.Text
+ category String?
+ duration String?
+ fee Decimal? @db.Decimal(12,2)
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+}
+model Publication {
+ id Int @id @default(autoincrement())
+ title String
+ titleKn String?
+ author String?
+ description String? @db.Text
+ price Decimal? @db.Decimal(12,2)
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+ coverImageUrl String? @db.Text
+ fileUrl String? @db.Text
+}
+model Service {
+ id Int @id @default(autoincrement())
+ name String
+ nameKn String?
+ description String? @db.Text
+ category String?
+ price Decimal? @db.Decimal(12,2)
+ contactPhone String?
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+}
+model CommunityEvent {
+ id Int @id @default(autoincrement())
+ title String
+ titleKn String?
+ description String? @db.Text
+ venue String?
+ place String?
+ address String? @db.Text
+ startsAt DateTime
+ endsAt DateTime?
+ active Boolean @default(true)
+ imageUrl String? @db.Text
+}
+model PanchangaDaily {
+ id Int @id @default(autoincrement())
+ date DateTime @unique
+ title String?
+ tithi String?
+ nakshatra String?
+ yoga String?
+ karana String?
+ sunrise String?
+ sunset String?
+ rahukala String?
+ language String?
+ details Json?
+ published Boolean @default(false)
+ paksha String?
+}
+model Order {
+ id Int @id @default(autoincrement())
+ userId Int
+ total Decimal @db.Decimal(12,2)
+ status String @default("PENDING")
+ createdAt DateTime @default(now())
+}
+model Payment {
+ id Int @id @default(autoincrement())
+ userId Int
+ orderId Int?
+ poojaBookingId Int?
+ roomBookingId Int?
+ amount Decimal @db.Decimal(12,2)
+ providerOrderId String @unique
+ providerPaymentId String? @unique
+ status String @default("CREATED")
+ createdAt DateTime @default(now())
+}
+
+// Append these models to the EXISTING schema via scripts/install-sgv-schema.js.
+// No changes to your existing models or UserRole enum are required.
+// User IDs reference existing users logically; account and ownership checks are enforced by API.
+model SgvAstrologer {
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  name String
+  nameKn String?
+  specialization String
+  languages String
+  experience Int @default(0)
+  bio String? @db.Text
+  imageUrl String? @db.Text
+  approved Boolean @default(false)
+  available Boolean @default(false)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([approved, active, available])
+}
+model SgvConsultation {
+  id Int @id @default(autoincrement())
+  customerId Int
+  astrologerId Int
+  customerName String
+  astrologerName String
+  topic String
+  question String @db.Text
+  birthDate String?
+  birthTime String?
+  birthPlace String?
+  scheduledAt DateTime?
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([customerId, createdAt])
+  @@index([astrologerId, status])
+}
+model SgvConsultationMessage {
+  id Int @id @default(autoincrement())
+  consultationId Int
+  senderId Int
+  senderRole String
+  body String @db.Text
+  createdAt DateTime @default(now())
+  @@index([consultationId, id])
+}
+model SgvServiceRequest {
+  id Int @id @default(autoincrement())
+  userId Int
+  kind String
+  title String
+  panditId Int?
+  panditName String?
+  contact String
+  place String
+  scheduledAt DateTime?
+  details String @db.Text
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+  @@index([kind, status])
+}
+model SgvDirectoryLink {
+  id Int @id @default(autoincrement())
+  kind String
+  title String
+  titleKn String?
+  description String? @db.Text
+  url String @db.Text
+  active Boolean @default(true)
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([kind, active, sortOrder])
+}
+model SgvCommunity {
+  id Int @id @default(autoincrement())
+  ownerId Int
+  name String
+  description String @db.Text
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model SgvCommunityMember {
+  id Int @id @default(autoincrement())
+  communityId Int
+  userId Int
+  createdAt DateTime @default(now())
+  @@unique([communityId, userId])
+  @@index([userId])
+}
+model SgvCommunityPost {
+  id Int @id @default(autoincrement())
+  communityId Int
+  authorId Int
+  authorName String
+  body String @db.Text
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  @@index([communityId, active, id])
+}
+model SgvShopOrder {
+  id Int @id @default(autoincrement())
+  userId Int
+  items Json
+  total Decimal @db.Decimal(12,2)
+  shippingAddress String @db.Text
+  contact String
+  paymentMethod String @default("COD")
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+}
+
+// Private application record. Intentionally separate from the public directory.
+model SgvPartnerReview {
+  astrologerId Int @id
+  legalName String
+  city String
+  proofType String
+  consentAt DateTime
+  reviewedAt DateTime?
+  reviewedBy Int?
+  reviewNote String? @db.Text
+  revision Int @default(1)
+}
+
+model SgvAppointmentSlot {
+  id Int @id @default(autoincrement())
+  astrologerId Int
+  startsAt DateTime
+  state String @default("OPEN")
+  consultationId Int? @unique
+  @@unique([astrologerId, startsAt])
+  @@index([astrologerId, state, startsAt])
+}
+
+// Sidecar for the app's SgvShopOrder. Legacy COD orders need no backfill.
+// All writes that change stock/order state use a transaction with SgvShopOrder.
+model SgvCommerce {
+  orderId           Int      @id
+  checkoutKey       String   @unique
+  requestHash       String
+  recipient         Json
+  paymentStatus     String
+  providerOrderId   String?  @unique
+  providerPaymentId String?  @unique
+  expiresAt         DateTime?
+  paidAt            DateTime?
+  nextCheckAt       DateTime?
+  paymentLease      DateTime?
+  channelOrderId    String   @unique
+  shippingOrderId   String?  @unique
+  shipmentId        String?  @unique
+  dimensions        Json?
+  awb               String?  @unique
+  courier           String?
+  pickupAt          String?
+  pickupReference   String?
+  shipmentStatus    String?
+  shipmentCode      Int?
+  eta               String?
+  scans             Json?
+  eventAt           DateTime?
+  checkedAt         DateTime?
+  action            String?
+  actionUntil       DateTime?
+  updatedAt         DateTime @updatedAt
+  @@index([paymentStatus, nextCheckAt])
+}
+

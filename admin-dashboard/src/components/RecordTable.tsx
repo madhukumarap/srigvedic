@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Eye,
   Pencil,
-  Trash2,
   Archive,
   Ban,
   ChevronLeft,
@@ -13,7 +12,8 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import type { Config, ResourceKey, AdminUser } from '../config/resources';
-import { actionsFor } from '../config/recordActions';
+import DeletionActions from './DeletionActions';
+import { actionsFor, type DeleteCommand } from '../config/recordActions';
 import { recordTitle, humanize, displayValue, statusOf, type DataRow } from '../lib/format';
 import { assetUrl } from '../lib/api';
 export function StatusPill({ value }: { value: string }) {
@@ -80,7 +80,10 @@ type Props = {
   onView: (row: DataRow) => void;
   onEdit: (row: DataRow) => void;
   onRemove: (row: DataRow) => void;
-  onDelete: (row: DataRow) => void;
+  trash: boolean;
+  hasMore: boolean;
+  onLoadMore: () => void;
+  onDelete: (kind: DeleteCommand, row: DataRow) => void;
   onAdd: () => void;
 };
 export default function RecordTable({
@@ -95,6 +98,9 @@ export default function RecordTable({
   onView,
   onEdit,
   onRemove,
+  trash,
+  hasMore,
+  onLoadMore,
   onDelete,
   onAdd,
 }: Props) {
@@ -102,7 +108,9 @@ export default function RecordTable({
     [status, setStatus] = useState(''),
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10);
-  const statuses = [...new Set(rows.map((r) => statusOf(r, config.statusKey)).filter(Boolean))].sort();
+  const statuses = [
+    ...new Set(rows.map((r) => statusOf(r, config.statusKey)).filter(Boolean)),
+  ].sort();
   const activeStatus = statuses.includes(status) ? status : '';
   const query = search.trim().toLowerCase(),
     filtered = rows.filter(
@@ -128,11 +136,13 @@ export default function RecordTable({
     <section className="data-panel" aria-label={config.label + ' records'}>
       <div className="data-header">
         <div>
-          <h2>{config.label}</h2>
+          <h2>{trash ? config.label + ' · Trash' : config.label}</h2>
           <p>
             {loading
               ? 'Loading records…'
-              : rows.length.toLocaleString('en-IN') + ' loaded record' + (rows.length === 1 ? '' : 's')}
+              : rows.length.toLocaleString('en-IN') +
+                ' loaded record' +
+                (rows.length === 1 ? '' : 's')}
           </p>
         </div>
         <div className="data-controls">
@@ -208,15 +218,19 @@ export default function RecordTable({
           <span className="section-icon">
             <FolderOpen size={26} />
           </span>
-          <h3>{query || status ? 'No matching records' : 'No records yet'}</h3>
+          <h3>
+            {query || status ? 'No matching records' : trash ? 'Trash is empty' : 'No records yet'}
+          </h3>
           <p>
             {query || status
               ? 'Try changing the search or status filter.'
-              : 'Records will appear here once they are available from the server.'}
+              : trash
+                ? 'Deleted records will appear here.'
+                : 'Records will appear here once they are available from the server.'}
           </p>
           {query || status ? (
             <button onClick={clear}>Clear filters</button>
-          ) : permissions.create ? (
+          ) : !trash && permissions.create ? (
             <button className="primary" onClick={onAdd}>
               Add {config.singular.toLowerCase()}
             </button>
@@ -241,14 +255,13 @@ export default function RecordTable({
             <tbody>
               {filtered.slice(start, end).map((row, i) => {
                 const id = row.id;
-                const { editable, removal, canDeletePermanently } = actionsFor(
-                  resource,
-                  row,
-                  actor,
-                  permissions,
-                );
+                const actions = actionsFor(resource, row, actor, permissions);
+                const { editable, removal } = actions;
                 const ActionIcon = removal === 'Deactivate' || removal === 'Cancel' ? Ban : Archive;
-                const sub = row.nameKn || row.titleKn;
+                const mark = row.adminTrash as { removedAt: string; removedBy: number } | undefined;
+                const sub = mark
+                  ? 'Deleted ' + displayValue(mark.removedAt, 'date')
+                  : row.nameKn || row.titleKn;
                 return (
                   <tr key={id == null ? `unknown-${i}` : String(id)}>
                     <td>
@@ -300,7 +313,7 @@ export default function RecordTable({
                         )}
                         {removal && (
                           <button
-                            className={canDeletePermanently ? 'icon-button' : 'icon-button danger'}
+                            className="icon-button"
                             title={removal}
                             aria-label={removal + ' ' + recordTitle(row, config)}
                             onClick={() => onRemove(row)}
@@ -308,17 +321,12 @@ export default function RecordTable({
                             <ActionIcon size={16} />
                           </button>
                         )}
-                        {canDeletePermanently && (
-                          <button
-                            type="button"
-                            className="record-delete danger"
-                            title="Delete permanently"
-                            aria-label={'Delete ' + recordTitle(row, config)}
-                            onClick={() => onDelete(row)}
-                          >
-                            <Trash2 size={15} /> Delete
-                          </button>
-                        )}
+                        <DeletionActions
+                          compact
+                          actions={actions}
+                          label={recordTitle(row, config) + ' (ID ' + id + ')'}
+                          onAction={(kind) => onDelete(kind, row)}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -331,8 +339,12 @@ export default function RecordTable({
       <footer className="table-footer">
         <span>
           {filtered.length ? `Showing ${start + 1}–${end} of ${filtered.length}` : '0 records'}
-          {rows.length >= 200 ? ' · API list may be limited' : ''}
         </span>
+        {hasMore && !error && (
+          <button type="button" disabled={loading} onClick={onLoadMore}>
+            Load more records
+          </button>
+        )}
         <div className="pagination">
           <label>
             Rows{' '}

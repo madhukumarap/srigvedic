@@ -11,6 +11,7 @@ import {
   LogOut,
   Pencil,
   Trash2,
+  ArrowLeft,
 } from 'lucide-react';
 import Login from './components/Login';
 import Sidebar from './components/Sidebar';
@@ -19,7 +20,8 @@ import RecordTable, { StatusPill, Thumbnail } from './components/RecordTable';
 import RecordModal from './components/RecordModal';
 import Modal from './components/Modal';
 import RemovalDialog from './components/RemovalDialog';
-import { actionsFor } from './config/recordActions';
+import DeletionActions from './components/DeletionActions';
+import { actionsFor, type DeleteCommand } from './config/recordActions';
 import {
   resources,
   permissions,
@@ -32,7 +34,7 @@ import { request, unwrapList, AuthError, errorText, isAbort, flags, updateMethod
 import { clearToken, getToken, saveToken } from './lib/session';
 import { displayValue, humanize, recordTitle, statusOf, type DataRow } from './lib/format';
 
-type Dialog = { kind: 'add' } | { kind: 'edit' | 'view' | 'remove' | 'delete'; row: DataRow };
+type Dialog = { kind: 'add' } | { kind: 'edit' | 'view' | 'remove' | DeleteCommand; row: DataRow };
 function readUser(response: unknown): unknown {
   if (response && typeof response === 'object') {
     if ('user' in response) return response.user;
@@ -69,14 +71,17 @@ function ViewRecord({
   config,
   onClose,
   onEdit,
+  actions,
   onDelete,
 }: {
   row: DataRow;
   config: Config;
   onClose: () => void;
   onEdit?: () => void;
-  onDelete?: () => void;
+  actions: ReturnType<typeof actionsFor>;
+  onDelete: (kind: DeleteCommand) => void;
 }) {
+  const mark = row.adminTrash as { removedAt: string; removedBy: number } | undefined;
   const keys = [
     ...new Set([
       'id',
@@ -95,6 +100,12 @@ function ViewRecord({
           <div>
             <h3>{recordTitle(row, config)}</h3>
             <p className="muted">#{String(row.id ?? '—')}</p>
+            {mark && (
+              <p className="muted">
+                Moved to Trash by admin #{mark.removedBy} on{' '}
+                {displayValue(mark.removedAt, 'datetime')}
+              </p>
+            )}
           </div>
         </div>
         <dl className="detail-grid">
@@ -111,11 +122,11 @@ function ViewRecord({
         </dl>
       </div>
       <footer className="modal-footer detail-actions">
-        {onDelete && (
-          <button type="button" className="record-delete danger" onClick={onDelete}>
-            <Trash2 size={16} /> Delete
-          </button>
-        )}
+        <DeletionActions
+          actions={actions}
+          label={recordTitle(row, config) + ' (ID ' + row.id + ')'}
+          onAction={onDelete}
+        />
         <button onClick={onClose}>Close</button>
         {onEdit && (
           <button className="primary" onClick={onEdit}>
@@ -138,6 +149,9 @@ export default function App() {
     [drawer, setDrawer] = useState(false),
     [refreshSerial, setRefreshSerial] = useState(0),
     [sessionSerial, setSessionSerial] = useState(0);
+  const [trash, setTrash] = useState(false);
+  const [before, setBefore] = useState<number | null>(null);
+  const [hasMore, setHasMore] = useState(false);
   const [rows, setRows] = useState<DataRow[]>([]),
     [rowLoading, setRowLoading] = useState(true),
     [rowError, setRowError] = useState('');
@@ -158,6 +172,9 @@ export default function App() {
     setSessionError('');
     setLoginMessage(message);
     setPage('overview');
+    setTrash(false);
+    setBefore(null);
+    setHasMore(false);
     setRows([]);
     setOverview(null);
     setDialog(null);
@@ -233,9 +250,20 @@ export default function App() {
     const controller = new AbortController();
     setRowLoading(true);
     setRowError('');
-    request(`/admin/${page}`, { token, signal: controller.signal })
+    const query = '?dashboard=1&trash=' + Number(trash) + (before ? '&before=' + before : '');
+    request(`/admin/${page}${query}`, { token, signal: controller.signal })
       .then((value) => {
-        if (!controller.signal.aborted) setRows(unwrapList(value));
+        if (controller.signal.aborted) return;
+        const paged = value && typeof value === 'object' && 'trash' in value && 'hasMore' in value;
+        if (paged ? value.trash !== trash : trash || before)
+          throw new Error('Update the dashboard API before using Trash.');
+        const list = unwrapList(value);
+        if (list.some((row) => (row.adminTrash != null) !== trash))
+          throw new Error(
+            'The server returned records from the wrong list. Refresh and try again.',
+          );
+        setRows((previous) => (before ? [...previous, ...list] : list));
+        setHasMore(!!paged && value.hasMore === true);
       })
       .catch((e) => {
         if (isAbort(e)) return;
@@ -243,6 +271,7 @@ export default function App() {
           onAuthError(e);
           return;
         }
+        setHasMore(false);
         setRowError(errorText(e));
         setRows([]);
       })
@@ -250,7 +279,7 @@ export default function App() {
         if (!controller.signal.aborted) setRowLoading(false);
       });
     return () => controller.abort();
-  }, [token, user, page, onAuthError, refreshSerial]);
+  }, [token, user, page, trash, before, onAuthError, refreshSerial]);
   useEffect(() => {
     if (!token || !user) return;
     const controller = new AbortController();
@@ -264,11 +293,17 @@ export default function App() {
       });
     return () => controller.abort();
   }, [token, user, onAuthError]);
-  const refresh = () => setRefreshSerial((i) => i + 1);
-  function select(next: PageKey) {
+  const refresh = () => {
+    setBefore(null);
+    setRefreshSerial((i) => i + 1);
+  };
+  function select(next: PageKey, showTrash = false) {
     setDrawer(false);
-    if (next === page) return;
+    if (deleting || (next === page && showTrash === trash)) return;
     setPage(next);
+    setTrash(showTrash);
+    setBefore(null);
+    setHasMore(false);
     setRows([]);
     setRowLoading(true);
     setRowError('');
@@ -324,11 +359,15 @@ export default function App() {
       ? actionsFor(resourceKey, dialog.row, user, perms)
       : null;
   const removalAction =
-    dialog?.kind === 'delete' && selected?.canDeletePermanently
-      ? 'Delete permanently'
-      : dialog?.kind === 'remove'
-        ? selected?.removal
-        : undefined;
+    dialog?.kind === 'delete' && selected?.canTrash
+      ? 'Move to Trash'
+      : dialog?.kind === 'restore' && selected?.canRestore
+        ? 'Restore'
+        : dialog?.kind === 'purge' && selected?.canDeletePermanently
+          ? 'Delete permanently'
+          : dialog?.kind === 'remove'
+            ? selected?.removal
+            : undefined;
   const removing = useRef(false);
   async function save(body: DataRow) {
     if (!config || page === 'overview' || !dialog || !user) throw new Error('No record selected.');
@@ -364,9 +403,10 @@ export default function App() {
     if (
       !config ||
       page === 'overview' ||
-      (dialog?.kind !== 'delete' && dialog?.kind !== 'remove') ||
+      !dialog ||
+      dialog.kind === 'add' ||
       !removalAction ||
-      (dialog.kind === 'delete' && confirmation !== String(dialog.row.id)) ||
+      (dialog.kind === 'purge' && confirmation !== String(dialog.row.id)) ||
       removing.current ||
       dialog.row.id == null ||
       deleting
@@ -376,21 +416,39 @@ export default function App() {
     setDeleting(true);
     setActionError('');
     try {
+      const id = encodeURIComponent(String(dialog.row.id));
       const suffix =
-        dialog.kind === 'delete' ? '?permanent=true&confirmId=' + encodeURIComponent(confirmation) : '';
-      const result = await request<{ action: string }>(
-        `/admin/${page}/${encodeURIComponent(String(dialog.row.id))}${suffix}`,
-        {
-          token,
-          method: 'DELETE',
-        },
+        dialog.kind === 'delete'
+          ? '/dashboard?confirmId=' + id
+          : dialog.kind === 'restore'
+            ? '/restore?confirmId=' + id
+            : dialog.kind === 'purge'
+              ? '?permanent=true&confirmId=' + id
+              : '';
+      const result = await request<{ id: number; action: string }>(
+        `/admin/${page}/${id}${suffix}`,
+        { token, method: dialog.kind === 'restore' ? 'POST' : 'DELETE' },
       );
       if (tokenRef.current !== token) return;
-      if (dialog.kind === 'delete' && result?.action !== 'deleted') {
-        throw new Error('The server did not confirm deletion. Refresh and check the record.');
-      }
+      const expected = {
+        'Move to Trash': 'trashed',
+        Restore: 'restored',
+        'Delete permanently': 'deleted',
+        Archive: 'archived',
+        Unpublish: 'unpublished',
+        Deactivate: 'deactivated',
+        Cancel: 'cancelled',
+      }[removalAction];
+      if (String(result?.id) !== String(dialog.row.id) || result.action !== expected)
+        throw new Error('The server did not confirm this action. Refresh and check the record.');
       setDialog(null);
-      setNotice(config.singular + ' #' + dialog.row.id + ' ' + result.action + '.');
+      const message =
+        expected === 'trashed'
+          ? 'moved to Trash'
+          : expected === 'deleted'
+            ? 'permanently deleted'
+            : expected;
+      setNotice(config.singular + ' #' + dialog.row.id + ' ' + message + '.');
       refresh();
     } catch (e) {
       if (e instanceof AuthError) onAuthError(e);
@@ -473,7 +531,13 @@ export default function App() {
               <button onClick={refresh} disabled={busy} title="Refresh data">
                 <RefreshCw size={17} className={busy ? 'spin' : ''} /> Refresh
               </button>
-              {config && perms.create && (
+              {config && perms.delete && (
+                <button type="button" onClick={() => select(page, !trash)} disabled={deleting}>
+                  {trash ? <ArrowLeft size={17} /> : <Trash2 size={17} />}
+                  {trash ? 'Back to records' : 'Trash'}
+                </button>
+              )}
+              {config && !trash && perms.create && (
                 <button className="primary" onClick={() => setDialog({ kind: 'add' })}>
                   <Plus size={19} /> Add {config.singular.toLowerCase()}
                 </button>
@@ -495,10 +559,10 @@ export default function App() {
           )}
           {config && resourceKey ? (
             <>
-              {page === 'users' && !perms.edit && (
+              {page === 'users' && !perms.edit && !perms.delete && (
                 <div className="notice">
-                  <AlertCircle size={18} /> Your current dashboard settings allow viewing user accounts
-                  only.
+                  <AlertCircle size={18} /> Your current dashboard settings allow viewing user
+                  accounts only.
                 </div>
               )}
               {page === 'shopOrders' && rows.some((row) => !row.paymentStatus) && (
@@ -510,7 +574,10 @@ export default function App() {
               <RecordTable
                 resource={resourceKey}
                 actor={user}
-                key={page}
+                key={page + (trash ? '-trash' : '')}
+                trash={trash}
+                hasMore={hasMore}
+                onLoadMore={() => setBefore(Number(rows[rows.length - 1]?.id))}
                 config={config}
                 rows={rows}
                 loading={rowLoading}
@@ -520,7 +587,7 @@ export default function App() {
                 onView={(row) => setDialog({ kind: 'view', row })}
                 onEdit={(row) => setDialog({ kind: 'edit', row })}
                 onRemove={(row) => setDialog({ kind: 'remove', row })}
-                onDelete={(row) => setDialog({ kind: 'delete', row })}
+                onDelete={(kind, row) => setDialog({ kind, row })}
                 onAdd={() => setDialog({ kind: 'add' })}
               />
             </>
@@ -548,35 +615,31 @@ export default function App() {
           onAuthError={onAuthError}
         />
       )}
-      {dialog?.kind === 'view' && config && (
+      {dialog?.kind === 'view' && config && selected && (
         <ViewRecord
           row={dialog.row}
           config={config}
           onClose={closeDialog}
-          onEdit={selected?.editable ? () => setDialog({ kind: 'edit', row: dialog.row }) : undefined}
-          onDelete={
-            selected?.canDeletePermanently
-              ? () => setDialog({ kind: 'delete', row: dialog.row })
-              : undefined
+          onEdit={
+            selected?.editable ? () => setDialog({ kind: 'edit', row: dialog.row }) : undefined
           }
+          actions={selected}
+          onDelete={(kind) => setDialog({ kind, row: dialog.row })}
         />
       )}
-      {(dialog?.kind === 'delete' || dialog?.kind === 'remove') &&
-        config &&
-        resourceKey &&
-        removalAction && (
-          <RemovalDialog
-            key={String(dialog.row.id)}
-            resource={resourceKey}
-            config={config}
-            row={dialog.row}
-            action={removalAction}
-            busy={deleting}
-            error={actionError}
-            onClose={closeDialog}
-            onConfirm={remove}
-          />
-        )}
+      {dialog && dialog.kind !== 'add' && config && resourceKey && removalAction && (
+        <RemovalDialog
+          key={String(dialog.row.id)}
+          resource={resourceKey}
+          config={config}
+          row={dialog.row}
+          action={removalAction}
+          busy={deleting}
+          error={actionError}
+          onClose={closeDialog}
+          onConfirm={remove}
+        />
+      )}
     </div>
   );
 }

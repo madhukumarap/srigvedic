@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { adminList, visibleCounts } = require('../services/adminTrash');
 const prisma = require('../lib/prisma');
 const { publicUser } = require('../lib/authTokens');
 const { auth, allow } = require('../middleware/auth');
@@ -71,7 +72,11 @@ router.get('/panchanga/today', async (req, res, next) => {
 router.get('/temples/:id/pandits', async (req, res, next) => {
   try {
     const rows = await prisma.templePandit.findMany({
-      where: { templeId: Number(req.params.id), temple: { active: true }, pandit: { active: true } },
+      where: {
+        templeId: Number(req.params.id),
+        temple: { active: true },
+        pandit: { active: true },
+      },
       include: { pandit: true },
     });
     res.json(rows.map(({ pandit: { phone, email, ...visible } }) => visible));
@@ -104,7 +109,12 @@ router.patch('/users/profile', auth, async (req, res, next) => {
   try {
     const updated = await prisma.user.update({
       where: { id: req.user.id },
-      data: { name: req.body.name, place: req.body.place, age: req.body.age, email: req.body.email },
+      data: {
+        name: req.body.name,
+        place: req.body.place,
+        age: req.body.age,
+        email: req.body.email,
+      },
     });
     res.json(publicUser(updated));
   } catch (e) {
@@ -137,17 +147,19 @@ router.get('/admin/overview', auth, allow(...admin), async (req, res, next) => {
       prisma.sgvServiceRequest.count(),
       prisma.sgvShopOrder.count(),
     ]);
-    res.json({
-      users,
-      products,
-      orders,
-      poojaBookings: poojas,
-      roomBookings: rooms,
-      astrologers,
-      consultations,
-      serviceRequests,
-      shopOrders,
-    });
+    res.json(
+      await visibleCounts(prisma, {
+        users,
+        products,
+        orders,
+        poojaBookings: poojas,
+        roomBookings: rooms,
+        astrologers,
+        consultations,
+        serviceRequests,
+        shopOrders,
+      }),
+    );
   } catch (e) {
     next(e);
   }
@@ -173,8 +185,11 @@ router.get('/admin/:resource', auth, allow(...admin), async (req, res, next) => 
     };
     const model = Object.hasOwn(map, req.params.resource) ? map[req.params.resource] : null;
     if (!model) return res.status(404).json({ message: 'Unknown resource' });
-    const rows = await model.findMany({ take: 200, orderBy: { id: 'desc' } });
-    res.json(req.params.resource === 'users' ? rows.map(publicUser) : rows);
+    const key = req.params.resource;
+    await adminList(prisma, req, res, key, async (query) => {
+      const rows = await model.findMany(query);
+      return key === 'users' ? rows.map(publicUser) : rows;
+    });
   } catch (e) {
     next(e);
   }
@@ -199,7 +214,9 @@ router.post(
       };
       const model = Object.hasOwn(map, req.params.resource) ? map[req.params.resource] : null;
       if (!model) return res.status(404).json({ message: 'Resource not editable' });
-      const created = await model.create({ data: adminFields.normalize(req.params.resource, req.body) });
+      const created = await model.create({
+        data: adminFields.normalize(req.params.resource, req.body),
+      });
       res.status(201).json(created);
     } catch (e) {
       next(e);

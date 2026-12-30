@@ -1,0 +1,10 @@
+// One marker per hidden record. IDs are local to each dashboard module.
+model SgvAdminTrash {
+  resource   String   @db.VarChar(40)
+  recordId   Int
+  removedBy  Int
+  removedAt  DateTime @default(now())
+  wasVisible Boolean?
+
+  @@id([resource, recordId])
+}

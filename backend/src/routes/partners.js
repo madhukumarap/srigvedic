@@ -1,3 +1,4 @@
+const { adminList } = require('../services/adminTrash');
 const { z } = require('zod');
 
 module.exports = function partners(
@@ -53,7 +54,10 @@ module.exports = function partners(
                 where: { astrologerId: old.id, status: { in: ['PENDING', 'CONFIRMED'] } },
               }))
             )
-              throw fail(409, 'Finish or decline open requests before editing a published profile.');
+              throw fail(
+                409,
+                'Finish or decline open requests before editing a published profile.',
+              );
             const fields = { ...data, approved: false, available: false };
             const a = old
               ? await tx.sgvAstrologer.update({ where: { id: old.id }, data: fields })
@@ -81,17 +85,17 @@ module.exports = function partners(
     '/admin/astrologers',
     auth,
     contentAdmin,
-    wrap(async (req, res) => {
-      const rows = await db.sgvAstrologer.findMany({ orderBy: { id: 'desc' }, take: 200 });
-      const reviews = await db.sgvPartnerReview.findMany({
-        where: { astrologerId: { in: rows.map((x) => x.id) } },
-      });
-      const users = await db.user.findMany({
-        where: { id: { in: rows.map((x) => x.userId) } },
-        select: { id: true, phone: true },
-      });
-      res.set('Cache-Control', 'no-store').json(
-        rows.map((x) => {
+    wrap(async (req, res) =>
+      adminList(db, req, res, 'astrologers', async (query) => {
+        const rows = await db.sgvAstrologer.findMany(query);
+        const reviews = await db.sgvPartnerReview.findMany({
+          where: { astrologerId: { in: rows.map((x) => x.id) } },
+        });
+        const users = await db.user.findMany({
+          where: { id: { in: rows.map((x) => x.userId) } },
+          select: { id: true, phone: true },
+        });
+        return rows.map((x) => {
           const review = reviews.find((a) => a.astrologerId === x.id);
           return {
             ...x,
@@ -109,9 +113,9 @@ module.exports = function partners(
                     ? 'PENDING'
                     : 'NEEDS APPLICATION',
           };
-        }),
-      );
-    }),
+        });
+      }),
+    ),
   );
   r.get(
     '/astrologer/slots',
