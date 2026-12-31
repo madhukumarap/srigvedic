@@ -1,3 +1,4 @@
+const enrollment = require('../services/astroEnrollment');
 // The dashboard sends changed fields only, including when configured to use PUT.
 const { z } = require('zod');
 const { allow } = require('../middleware/auth');
@@ -50,6 +51,9 @@ const reviewEdit = z
     approved: z.boolean(),
     active: z.boolean(),
     identityChecked: z.boolean().default(false),
+    panditId: z.number().int().positive().max(2147483647).optional(),
+    createPandit: z.boolean().optional(),
+    panditChecked: z.boolean().optional(),
     revision: z.number().int().min(0),
     reviewNote: z.string().trim().max(500).nullish(),
   })
@@ -126,6 +130,18 @@ async function changeAstrologer(tx, id, actor, input) {
     });
     if (!change.count) throw fail(409, 'Application changed. Refresh and try again.');
   }
+  if (
+    input &&
+    active &&
+    !approved &&
+    !input.reviewNote &&
+    (await tx.sgvAstroEnrollment.findUnique({
+      where: { astrologerId: id },
+      select: { astroId: true },
+    }))
+  )
+    throw fail(400, 'Provide a correction note for the applicant.');
+  await enrollment.decision(tx, a, input, approved, enrollment.mapping);
   return tx.sgvAstrologer.update({
     where: { id },
     data: { approved, active, ...(!approved ? { available: false } : {}) },

@@ -1,3 +1,4 @@
+import ApplicationDocuments from './ApplicationDocuments';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle, Save } from 'lucide-react';
 import { resources, type Config, type Field, type ResourceKey } from '../config/resources';
@@ -40,6 +41,10 @@ export default function RecordModal({
   const allowed = row ? nextStatuses(resource, row) : undefined;
   const [checked, setChecked] = useState(false),
     [note, setNote] = useState(String(row?.reviewNote ?? ''));
+  const [mode, setMode] = useState('');
+  const [panditId, setPanditId] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const newPandit = row?.wantsPandit === true && !row.panditId;
   const lock = useRef(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -74,6 +79,13 @@ export default function RecordModal({
           throw Error('A submitted application and a manual identity check are required.');
         if (!approved && active && !note.trim())
           throw Error('Explain which details the applicant needs to update.');
+        if (approved && active && newPandit) {
+          if (mode === 'create') body.createPandit = true;
+          else if (mode === 'link' && confirmed && /^[1-9][0-9]*$/.test(panditId)) {
+            body.panditId = Number(panditId);
+            body.panditChecked = true;
+          } else throw Error('Create a pandit profile or verify an existing pandit ID.');
+        }
         Object.assign(body, {
           approved: approved && active,
           active,
@@ -134,7 +146,9 @@ export default function RecordModal({
       );
     }
     if (f.type === 'textarea' || f.type === 'json')
-      return <textarea rows={f.type === 'json' ? 5 : 3} spellCheck={f.type !== 'json'} {...props} />;
+      return (
+        <textarea rows={f.type === 'json' ? 5 : 3} spellCheck={f.type !== 'json'} {...props} />
+      );
     if (f.type === 'select') {
       const choices = f.name === 'status' && allowed ? allowed : (f.options ?? []);
       const options = Array.from(new Set([...choices, ...(value ? [value] : [])]));
@@ -175,6 +189,20 @@ export default function RecordModal({
               <strong>Application · {String(row.reviewStatus)}</strong>
               <dl>
                 {[
+                  ['Applied via', row.applicationSource || 'Sri G Vedic'],
+                  ...(row.astroId
+                    ? [
+                        ['Astro ID', row.astroId],
+                        [
+                          'Pooja services',
+                          row.panditId
+                            ? 'Linked to #' + String(row.panditId)
+                            : newPandit
+                              ? 'Requested'
+                              : 'Not requested',
+                        ],
+                      ]
+                    : []),
                   ['Full name', row.legalName],
                   ['Verified phone', row.phone],
                   ['City', row.city],
@@ -190,6 +218,51 @@ export default function RecordModal({
                   </div>
                 ))}
               </dl>
+              <ApplicationDocuments row={row} token={token} onAuthError={onAuthError} />
+              {newPandit && values.approved === 'true' && values.active === 'true' && (
+                <div className="field wide" style={{ marginBlock: 14 }}>
+                  <strong>Poojas and services</strong>
+                  <select
+                    aria-label="Pandit profile"
+                    value={mode}
+                    disabled={saving}
+                    onChange={(e) => {
+                      setMode(e.target.value);
+                      setConfirmed(false);
+                    }}
+                  >
+                    <option value="">Choose a pandit profile</option>
+                    <option value="link">Link an existing Pandit ID</option>
+                    <option value="create">Create a pandit profile on approval</option>
+                  </select>
+                  {mode === 'link' && (
+                    <>
+                      <input
+                        aria-label="Pandit ID"
+                        placeholder="Existing Pandit ID"
+                        type="number"
+                        min={1}
+                        value={panditId}
+                        disabled={saving}
+                        onChange={(e) => {
+                          setPanditId(e.target.value);
+                          setConfirmed(false);
+                        }}
+                      />
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={confirmed}
+                          disabled={saving}
+                          onChange={(e) => setConfirmed(e.target.checked)}
+                        />
+                        I verified that this applicant owns the selected pandit profile and its
+                        bookings.
+                      </label>
+                    </>
+                  )}
+                </div>
+              )}
               {row.consentAt ? (
                 <label>
                   <input
@@ -238,7 +311,9 @@ export default function RecordModal({
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Explain what to correct. Leave out ID numbers."
               />
-              <small>This message is visible to the applicant. Keep Active on for resubmission.</small>
+              <small>
+                This message is visible to the applicant. Keep Active on for resubmission.
+              </small>
             </div>
           )}
           {!!error && (

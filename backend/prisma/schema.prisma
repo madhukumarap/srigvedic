@@ -410,3 +410,15 @@ model SgvAdminTrash {
 
   @@id([resource, recordId])
 }
+
+model SgvAstroEnrollment {
+  astroId       String   @id @db.VarChar(36)
+  astrologerId  Int      @unique
+  wantsPandit   Boolean  @default(false)
+  panditId      Int?     @unique
+  qualification Bytes?   @db.MediumBlob
+  experienceDoc Bytes?   @db.MediumBlob
+  hasQualification Boolean @default(false)
+  hasExperience Boolean @default(false)
+  linkedAt      DateTime @default(now())
+}

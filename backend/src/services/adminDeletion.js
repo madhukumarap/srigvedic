@@ -40,6 +40,8 @@ async function checkPermanentDelete(tx, model, id, flag) {
     (await tx.sgvServiceRequest.findFirst({ where: { panditId: id }, select: { id: true } }))
   )
     throw linked();
+  if (model === 'pandit' && tx.sgvAstroEnrollment &&
+    await tx.sgvAstroEnrollment.findUnique({where:{panditId:id},select:{astroId:true}})) throw linked();
   if (model === 'product') {
     // Shop line items are JSON snapshots. A later cancellation still needs the product for restocking.
     let after = 0;

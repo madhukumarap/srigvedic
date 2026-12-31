@@ -1,4 +1,4 @@
-// Read-only partner API. Do not mount the customer JWT or admin middleware here.
+// Scoped partner API. Do not mount the customer JWT or admin middleware here.
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { z } = require('zod');
@@ -33,25 +33,7 @@ function publicUrl(value, env) {
     return null;
   }
 }
-function mapping(raw) {
-  let links;
-  try {
-    links = JSON.parse(raw || '{}');
-  } catch {
-    links = null;
-  }
-  if (
-    !links ||
-    typeof links !== 'object' ||
-    Array.isArray(links) ||
-    Object.entries(links).some(
-      ([k, v]) => !uuid.test(k) || !Number.isSafeInteger(v) || v < 1 || v > 2147483647,
-    ) ||
-    new Set(Object.values(links)).size !== Object.keys(links).length
-  )
-    throw fail(503, 'Invalid provider mapping.');
-  return links;
-}
+const { mapping, linkedId } = require('../services/astroEnrollment');
 function verify(req, env, required) {
   const key = env.SGV_BRIDGE_SECRET;
   if (!/^[0-9a-f]{64}$/i.test(key || '') || key === env.JWT_SECRET)
@@ -59,7 +41,12 @@ function verify(req, env, required) {
   const match = /^Bearer ([^\s]+)$/i.exec(req.get('authorization') || '');
   let claims;
   try {
-    claims = jwt.verify(match?.[1], key, { algorithms: ['HS256'], issuer, audience, maxAge: '60s' });
+    claims = jwt.verify(match?.[1], key, {
+      algorithms: ['HS256'],
+      issuer,
+      audience,
+      maxAge: '60s',
+    });
   } catch {
     throw fail(401, 'Invalid partner token.');
   }
@@ -76,15 +63,15 @@ function verify(req, env, required) {
   )
     throw fail(401, 'Invalid partner token.');
   if (claims.scope !== required) throw fail(403, 'Partner scope denied.');
-  return claims.sub;
+  return required.startsWith('registration:') ? claims : claims.sub;
 }
 async function linkedPandit(db, env, subject) {
-  const id = mapping(env.SGV_ASTRO_PANDIT_LINKS)[subject];
+  const id = await linkedId(db, mapping(env.SGV_ASTRO_PANDIT_LINKS), subject, 'panditId');
   if (!id) return null;
   return db.pandit.findFirst({ where: { id, active: true }, select: { id: true, name: true } });
 }
 async function linkedAstrologer(db, env, subject) {
-  const id = mapping(env.SGV_ASTRO_PROFILE_LINKS)[subject];
+  const id = await linkedId(db, mapping(env.SGV_ASTRO_PROFILE_LINKS), subject, 'astrologerId');
   if (!id) return null;
   const profile = await db.sgvAstrologer.findFirst({
     where: { id, approved: true, active: true },
@@ -402,13 +389,20 @@ async function query(db, section, args, env, subject) {
     }
     spec.orderBy = [{ createdAt: 'desc' }, { id: 'desc' }];
     const rows = await db[catalog[section]].findMany(spec);
-    return { items: await bookingCards(db, section, rows.slice(0, PAGE)), hasMore: rows.length > PAGE };
+    return {
+      items: await bookingCards(db, section, rows.slice(0, PAGE)),
+      hasMore: rows.length > PAGE,
+    };
   }
   const rows = await db[catalog[section]].findMany(spec);
-  return { items: rows.slice(0, PAGE).map((r) => card(section, r, env)), hasMore: rows.length > PAGE };
+  return {
+    items: rows.slice(0, PAGE).map((r) => card(section, r, env)),
+    hasMore: rows.length > PAGE,
+  };
 }
 module.exports = function astroPartner(db, env = process.env) {
   const router = express.Router();
+  require('./astroRegistration')(router, db, env, verify);
   const serve = (fn) => async (req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     try {

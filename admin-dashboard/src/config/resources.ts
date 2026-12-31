@@ -476,6 +476,7 @@ export const resources = {
     ],
     [
       col('reviewStatus', 'Review', 'status'),
+      col('applicationSource', 'Applied via'),
       col('city', 'City'),
       col('specialization', 'Specialization'),
       col('languages', 'Languages'),

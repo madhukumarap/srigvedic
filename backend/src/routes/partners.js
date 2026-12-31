@@ -1,3 +1,4 @@
+const storage = require('../services/astroEnrollment');
 const { adminList } = require('../services/adminTrash');
 const { z } = require('zod');
 
@@ -6,6 +7,29 @@ module.exports = function partners(
   db,
   { auth, customer, contentAdmin, wrap, fail, id, profileSchema, str, meProfile, requireProvider },
 ) {
+  r.get(
+    '/admin/astrologers/:id/documents/:kind',
+    auth,
+    contentAdmin,
+    wrap(async (req, res) => {
+      const kind = z.enum(['qualification', 'experienceDoc']).parse(req.params.kind);
+      const astrologerId = id.parse(req.params.id);
+      const record = await db.sgvAstroEnrollment.findUnique({
+        where: { astrologerId },
+        select: { [kind]: true },
+      });
+      if (!record?.[kind]) throw fail(404, 'This document is unavailable.');
+      const photo = storage.open(record[kind], astrologerId, kind);
+      res
+        .set({
+          'Cache-Control': 'private, no-store',
+          'Content-Type': 'image/jpeg',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; sandbox",
+        })
+        .send(photo);
+    }),
+  );
   const privateData = z
     .object({
       legalName: z
@@ -46,6 +70,15 @@ module.exports = function partners(
           async (tx) => {
             const userId = req.user.id;
             const old = await tx.sgvAstrologer.findUnique({ where: { userId } });
+            if (
+              old &&
+              !old.approved &&
+              (await tx.sgvAstroEnrollment.findUnique({
+                where: { astrologerId: old.id },
+                select: { astroId: true },
+              }))
+            )
+              throw fail(409, 'Continue your pending application in Astro Pandit.');
             if (method === 'post' && old) throw fail(409, 'You already have an application.');
             if (method === 'patch' && !old?.active) throw fail(404, 'Active profile not found');
             if (
@@ -95,11 +128,27 @@ module.exports = function partners(
           where: { id: { in: rows.map((x) => x.userId) } },
           select: { id: true, phone: true },
         });
+        const entries = await db.sgvAstroEnrollment.findMany({
+          where: { astrologerId: { in: rows.map((x) => x.id) } },
+          select: storage.select,
+        });
+        const index = new Map(entries.map((x) => [x.astrologerId, x]));
         return rows.map((x) => {
+          const entry = index.get(x.id);
           const review = reviews.find((a) => a.astrologerId === x.id);
           return {
             ...x,
             ...review,
+            applicationSource: entry ? 'Astro Pandit' : 'Sri G Vedic',
+            ...(entry
+              ? {
+                  astroId: entry.astroId,
+                  wantsPandit: entry.wantsPandit,
+                  panditId: entry.panditId,
+                  hasQualification: entry.hasQualification,
+                  hasExperience: entry.hasExperience,
+                }
+              : {}),
             id: x.id,
             revision: review?.revision ?? 0,
             phone: users.find((u) => u.id === x.userId)?.phone,
