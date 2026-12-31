@@ -116,6 +116,66 @@ function daily(row, day) {
 }
 
 // Only explicitly listed display fields leave this service, irrespective of Prisma schema extensions.
+// Booking cards use the existing FastAPI Item + Fact contract. Only these fields
+// leave Node. Customer contact, questions, devotee notes and payments stay here.
+const bookingResource = {
+  'my-poojas': 'poojaBookings',
+  'my-requests': 'serviceRequests',
+  'my-consultations': 'consultations',
+};
+function publicLabel(value, fallback) {
+  const text = field(value, 150).replace(/\s+/gu, ' ').trim();
+  if (!text || /@|https?:|www\.|(?:\d[\s()+.-]*){6}/iu.test(text)) return fallback;
+  return text;
+}
+function firstName(name) {
+  const first = field(name, 90).split(/\s+/u)[0];
+  return /^[\p{L}\p{M}][\p{L}\p{M}'’.-]{0,38}$/u.test(first) ? first : '';
+}
+async function bookingCards(db, section, rows) {
+  const ownerField = section === 'my-consultations' ? 'customerId' : 'userId';
+  const ids = [...new Set(rows.map((row) => row[ownerField]))];
+  const accounts = ids.length
+    ? await db.user.findMany({
+        where: { id: { in: ids }, role: 'CUSTOMER', isActive: true },
+        select: { id: true, name: true },
+      })
+    : [];
+  const names = new Map(accounts.map((a) => [a.id, firstName(a.name)]));
+  return rows.map((row) => {
+    const person = names.get(row[ownerField]);
+    const when = row.scheduledAt;
+    const record = {
+      id: row.id,
+      status: field(row.status),
+      when,
+      facts: facts(
+        fact('Booking ID', '#' + row.id),
+        fact('Booked by', person),
+        fact('Received', row.createdAt.toISOString()),
+        !when && fact('Schedule', 'Time not set'),
+      ),
+    };
+    if (section === 'my-poojas') {
+      return {
+        ...record,
+        title: field(row.pooja?.name) || 'Pooja',
+        subtitle: field(row.temple?.name),
+        facts: [...record.facts, ...facts(fact('Duration', row.pooja?.durationMinutes, ' min'))],
+      };
+    }
+    if (section === 'my-requests') {
+      const kind = pretty(row.kind) || 'Service request';
+      return { ...record, title: publicLabel(row.title, kind), subtitle: kind };
+    }
+    return {
+      ...record,
+      title: publicLabel(row.topic, 'Astrology consultation'),
+      subtitle: when ? 'Scheduled consultation' : 'Chat request',
+    };
+  });
+}
+
 function card(section, r, env) {
   const item = {
     id: r.id,
@@ -178,39 +238,12 @@ function card(section, r, env) {
         when: r.createdAt,
         facts: [],
       };
-    case 'my-consultations':
-      return {
-        id: r.id,
-        title: 'Consultation #' + r.id,
-        status: field(r.status),
-        when: r.scheduledAt,
-        subtitle: r.scheduledAt ? '' : 'Time not set',
-        facts: [],
-      };
     case 'my-slots':
       return {
         id: r.id,
         title: 'Appointment slot',
         status: field(r.state),
         when: r.startsAt,
-        facts: [],
-      };
-    case 'my-poojas':
-      return {
-        id: r.id,
-        title: field(r.pooja?.name || 'Pooja'),
-        subtitle: field(r.temple?.name),
-        when: r.scheduledAt,
-        status: field(r.status),
-        facts: facts(fact('Booking', '#' + r.id)),
-      };
-    case 'my-requests':
-      return {
-        id: r.id,
-        title: pretty(r.kind) || 'Service request',
-        subtitle: 'Service request #' + r.id,
-        when: r.scheduledAt,
-        status: field(r.status),
         facts: [],
       };
   }
@@ -279,7 +312,14 @@ async function query(db, section, args, env, subject) {
       spec.orderBy = [{ startsAt: 'asc' }, { id: 'asc' }];
       spec.select = { id: true, state: true, startsAt: true };
     } else {
-      spec.select = { id: true, status: true, scheduledAt: true };
+      spec.select = {
+        id: true,
+        customerId: true,
+        topic: true,
+        createdAt: true,
+        status: true,
+        scheduledAt: true,
+      };
     }
   } else if (section.startsWith('my-')) {
     const person = await linkedPandit(db, env, subject);
@@ -291,10 +331,20 @@ async function query(db, section, args, env, subject) {
             id: true,
             status: true,
             scheduledAt: true,
+            userId: true,
+            createdAt: true,
             temple: { select: { name: true } },
-            pooja: { select: { name: true } },
+            pooja: { select: { name: true, durationMinutes: true } },
           }
-        : { id: true, status: true, scheduledAt: true, kind: true };
+        : {
+            id: true,
+            userId: true,
+            title: true,
+            status: true,
+            scheduledAt: true,
+            kind: true,
+            createdAt: true,
+          };
   } else if (section === 'posts') {
     const parent = await db.sgvCommunity.findFirst({
       where: { id: args.communityId, active: true },
@@ -340,6 +390,20 @@ async function query(db, section, args, env, subject) {
       languages: true,
       bio: true,
     };
+  if (Object.hasOwn(bookingResource, section)) {
+    // Use the verified provider filter from above for every page. Unassigned records
+    // never match. Hide trashed records before pagination in installations with Trash.
+    if (db.sgvAdminTrash) {
+      const hidden = await db.sgvAdminTrash.findMany({
+        where: { resource: bookingResource[section] },
+        select: { recordId: true },
+      });
+      if (hidden.length) spec.where.id = { notIn: hidden.map((h) => h.recordId) };
+    }
+    spec.orderBy = [{ createdAt: 'desc' }, { id: 'desc' }];
+    const rows = await db[catalog[section]].findMany(spec);
+    return { items: await bookingCards(db, section, rows.slice(0, PAGE)), hasMore: rows.length > PAGE };
+  }
   const rows = await db[catalog[section]].findMany(spec);
   return { items: rows.slice(0, PAGE).map((r) => card(section, r, env)), hasMore: rows.length > PAGE };
 }
