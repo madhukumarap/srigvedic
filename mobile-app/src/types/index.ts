@@ -75,6 +75,9 @@ export type RootStackParamList = {
   Consultations: undefined;
   PoojaPrograms: undefined;
   ServiceRequest: {
+    courseId?: Id;
+    templeId?: Id;
+    batches?: { name: string; schedule: string; capacity: number }[];
     kind: 'POOJA' | 'EVENT' | 'VASTU' | 'PUBLICATION' | 'SERVICE' | 'COMMUNITY_EVENT' | 'COURSE';
     title?: string;
     pandit?: ApiRecord;
@@ -92,7 +95,8 @@ export type RootStackParamList = {
   PoojaBooking: { pooja: ApiRecord; temple?: ApiRecord };
   RoomSearch: { temple?: ApiRecord } | undefined;
   ProfileEdit: undefined;
-  Orders: undefined;
+  Orders: { openId?: number } | undefined;
+  Activity: undefined;
 };
 export type TabParamList = {
   Home: undefined;

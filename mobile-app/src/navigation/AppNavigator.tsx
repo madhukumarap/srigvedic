@@ -1,3 +1,4 @@
+import { OrdersScreen } from '../screens/ShopOrders';
 import { StyledAlertHost } from '../components/StyledAlert';
 import React from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
@@ -13,7 +14,7 @@ import { Brand, OtpScreen, WelcomeScreen, CompleteProfileScreen } from '../scree
 import { ExploreScreen, HomeScreen, PanchangaScreen } from '../screens/DiscoveryScreens';
 import { CatalogScreen, DetailsScreen } from '../screens/CatalogScreens';
 import { BookingsScreen, PoojaBookingScreen, RoomSearchScreen } from '../screens/BookingScreens';
-import { CartScreen, OrdersScreen, ProfileEditScreen, ProfileScreen } from '../screens/AccountScreens';
+import { CartScreen, ActivityScreen, ProfileEditScreen, ProfileScreen } from '../screens/AccountScreens';
 import { getModule } from './modules';
 import {
   AstrologyScreen,
@@ -227,6 +228,11 @@ export default function AppNavigator() {
           name="Orders"
           component={OrdersScreen}
           options={{ title: tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು') }}
+        />
+        <Stack.Screen
+          name="Activity"
+          component={ActivityScreen}
+          options={{ title: tr('Updates and payments', 'ನವೀಕರಣಗಳು ಮತ್ತು ಪಾವತಿಗಳು') }}
         />
       </Stack.Navigator>
       <StyledAlertHost />

@@ -19,13 +19,10 @@ export const bookingPaymentsEnabled = () => process.env.EXPO_PUBLIC_ENABLE_BOOKI
 export const canUseRazorpay = () => {
   const enabled = bookingPaymentsEnabled();
 
-  const checkout =
-    typeof NativeModules.RNRazorpayCheckout?.open === 'function';
+  const checkout = typeof NativeModules.RNRazorpayCheckout?.open === 'function';
 
   const supported =
-    Platform.OS === 'android' ||
-    (Platform.OS === 'ios' &&
-      !!NativeModules.RazorpayEventEmitter);
+    Platform.OS === 'android' || (Platform.OS === 'ios' && !!NativeModules.RazorpayEventEmitter);
 
   if (__DEV__) {
     console.log('[SGV Razorpay]', {
@@ -103,5 +100,61 @@ export async function makeBookingPayment(payment: BookingPayment, token: string,
     await retryVerification(new PendingVerificationError(verified), token);
   } catch {
     throw new PendingVerificationError(verified);
+  }
+}
+
+export const shopEnabled = process.env.EXPO_PUBLIC_ENABLE_SHOP_PAYMENTS === 'true';
+export const useShopBrowser = () => false;
+export async function payForOrder(row: import('./shop').ShopOrder, token: string, user: User) {
+  if (
+    !shopEnabled ||
+    typeof NativeModules.RNRazorpayCheckout?.open !== 'function' ||
+    !(Platform.OS === 'android' || (Platform.OS === 'ios' && NativeModules.RazorpayEventEmitter))
+  )
+    throw Error('Shop payments need a native Sri G Vedic app with checkout enabled.');
+  const path = '/payments/shop/' + row.id;
+  const order = await api<PaymentOrder>(path + '/create', { method: 'POST', token, body: {} });
+  if (
+    !order.keyId ||
+    !order.razorpayOrderId ||
+    order.currency !== 'INR' ||
+    order.amount <= 0 ||
+    order.amount !== Math.round(Number(row.total) * 100)
+  )
+    throw Error('Invalid order amount. Review My orders.');
+  const sdk = (require('react-native-razorpay') as { default: Checkout }).default;
+  let result: NativeResult;
+  try {
+    result = await sdk.open({
+      key: order.keyId,
+      order_id: order.razorpayOrderId,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'Sri G Vedic',
+      description: 'Shop order #' + row.id,
+      prefill: { email: user.email || '', name: user.name || '', contact: user.phone || '' },
+      theme: { color: '#873C29' },
+    });
+  } catch {
+    throw Error('Checkout interrupted. Check My orders and your payment app before retrying.');
+  }
+  try {
+    if (
+      !result.razorpay_payment_id ||
+      !result.razorpay_signature ||
+      result.razorpay_order_id !== order.razorpayOrderId
+    )
+      throw Error();
+    const verified = await api<{ status: string }>(path + '/verify', {
+      method: 'POST',
+      token,
+      body: result,
+    });
+    if (verified.status !== 'CAPTURED') throw Error();
+    return verified.status;
+  } catch {
+    throw Error(
+      'Payment verification is pending. Do not pay again. Refresh payment status in My orders.',
+    );
   }
 }

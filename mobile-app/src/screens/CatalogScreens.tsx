@@ -38,13 +38,17 @@ export function CatalogScreen({
   );
   const r = useResource(load);
   const items = Array.isArray(r.data) ? r.data : [];
-  const filtered = items.filter((x) =>
-    [nameOf(x), x.description, x.category, x.address, x.location]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
+  const filtered = items
+    .filter(
+      (x) => !temple || module !== 'poojas' || !x.templeId || Number(x.templeId) === Number(temple.id),
+    )
+    .filter((x) =>
+      [nameOf(x), x.description, x.category, x.address, x.location]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    );
   return (
     <Screen refresh={() => void r.refresh()} refreshing={r.loading && !!r.data}>
       <Heading title={tr(config.en, config.kn)} note={temple ? nameOf(temple) : undefined} />
@@ -90,6 +94,25 @@ export function DetailsScreen({
   const { tr, addToCart } = useApp();
   const config = getModule(module);
   const fields: [string, unknown][] = [
+    [tr('Temple', 'ದೇವಸ್ಥಾನ'), item.templeName],
+    [tr('Purohith', 'ಪುರೋಹಿತರು'), item.panditName],
+    [tr('Materials', 'ಸಾಮಗ್ರಿಗಳು'), item.materials],
+    [tr('Instructions', 'ಸೂಚನೆಗಳು'), item.instructions],
+    [tr('Timings', 'ಸಮಯ'), item.timings],
+    [tr('Seva', 'ಸೇವೆ'), item.seva],
+    [tr('Teacher', 'ಶಿಕ್ಷಕರು'), item.teacher],
+    [tr('Language', 'ಭಾಷೆ'), item.language],
+    [tr('Class mode', 'ತರಗತಿಯ ವಿಧಾನ'), item.mode],
+    [tr('Syllabus', 'ಪಠ್ಯಕ್ರಮ'), item.syllabus],
+    [
+      tr('Batches', 'ಬ್ಯಾಚ್‌ಗಳು'),
+      Array.isArray(item.batches)
+        ? item.batches
+            .map((b) => b.name + ' · ' + b.schedule + ' · ' + b.capacity + ' ' + tr('seats', 'ಸ್ಥಾನಗಳು'))
+            .join('\n')
+        : null,
+    ],
+    [tr('Minutes', 'ನಿಮಿಷಗಳು'), item.durationMinutes ? String(item.durationMinutes) : null],
     [tr('Category', 'ವರ್ಗ'), item.category],
     [tr('Location', 'ಸ್ಥಳ'), item.location || item.address],
     [tr('Starts', 'ಪ್ರಾರಂಭ'), item.startsAt ? formatDate(item.startsAt) : null],
@@ -172,6 +195,9 @@ export function DetailsScreen({
                         ? 'COMMUNITY_EVENT'
                         : 'SERVICE',
                 title: nameOf(item),
+                ...(module === 'courses'
+                  ? { courseId: item.id, batches: Array.isArray(item.batches) ? item.batches : [] }
+                  : {}),
               })
             }
           />
@@ -185,6 +211,16 @@ export function DetailsScreen({
         )}
         {module === 'temples' && (
           <>
+            <Button
+              title={tr('Request temple seva', 'ದೇವಸ್ಥಾನ ಸೇವೆ ವಿನಂತಿಸಿ')}
+              onPress={() =>
+                navigation.navigate('ServiceRequest', {
+                  kind: 'SERVICE',
+                  templeId: item.id,
+                  title: nameOf(item),
+                })
+              }
+            />
             <Section title={tr('Plan your visit', 'ನಿಮ್ಮ ಭೇಟಿಯನ್ನು ಯೋಜಿಸಿ')} />
             <Button
               icon="flame-outline"

@@ -5,6 +5,18 @@ const linked = () =>
 // Prisma relations may be nullable or configured to cascade. Refuse either kind of
 // linked delete, and also check references stored outside database foreign keys.
 async function checkPermanentDelete(tx, model, id, flag) {
+  const role = { course: 'TEACHER', pooja: 'PUROHITH', product: 'SELLER' }[model];
+  if (role && (await tx.sgvPartnerListing.findFirst({ where: { publicId: id, role } }))) throw linked();
+  if (model === 'pandit' && (await tx.sgvRoleGrant.findFirst({ where: { panditId: id } })))
+    throw linked();
+  if (model === 'templeRoom' && (await tx.sgvRoomLink.findUnique({ where: { roomId: id } })))
+    throw linked();
+  if (
+    model === 'temple' &&
+    ((await tx.sgvFacility.findFirst({ where: { templeId: id } })) ||
+      (await tx.sgvTempleInfo.findUnique({ where: { templeId: id } })))
+  )
+    throw linked();
   const item = await tx[model].findUnique({ where: { id }, select: { [flag]: true } });
   if (!item) throw fail(404, 'Record not found.');
   if (item[flag] !== false)
@@ -40,8 +52,12 @@ async function checkPermanentDelete(tx, model, id, flag) {
     (await tx.sgvServiceRequest.findFirst({ where: { panditId: id }, select: { id: true } }))
   )
     throw linked();
-  if (model === 'pandit' && tx.sgvAstroEnrollment &&
-    await tx.sgvAstroEnrollment.findUnique({where:{panditId:id},select:{astroId:true}})) throw linked();
+  if (
+    model === 'pandit' &&
+    tx.sgvAstroEnrollment &&
+    (await tx.sgvAstroEnrollment.findUnique({ where: { panditId: id }, select: { astroId: true } }))
+  )
+    throw linked();
   if (model === 'product') {
     // Shop line items are JSON snapshots. A later cancellation still needs the product for restocking.
     let after = 0;

@@ -141,6 +141,14 @@ module.exports = function appointments(
           data: { status: next },
         });
         if (!result.count) throw fail(409, 'Status changed. Refresh.');
+        await require('../services/roles').log(
+          tx,
+          req.user.id,
+          'CONSULTATION',
+          'Consultation #' + c.id,
+          next,
+          c.customerId,
+        );
         if (next === 'CANCELLED') await release(tx, c);
         if (summary)
           await tx.sgvConsultationMessage.create({

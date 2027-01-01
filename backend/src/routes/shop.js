@@ -75,7 +75,7 @@ module.exports = (r, db, auth, wrap) => {
     r.post(
       prefix + '/:id/payment-sync',
       auth,
-      role,
+      admin ? allow('SUPER_ADMIN', 'FINANCE_ADMIN') : role,
       wrap(async (req, res) => {
         res.json(await payments.sync(db, order(req), admin ? undefined : req.user.id));
       }),

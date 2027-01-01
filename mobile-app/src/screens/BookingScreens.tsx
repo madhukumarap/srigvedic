@@ -152,6 +152,11 @@ export function PoojaBookingScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, 'PoojaBooking'>) {
   const { pooja } = route.params;
+  const mapped = !!pooja.templeId && !!pooja.panditId && Array.isArray(pooja.slots);
+  const slots = Array.isArray(pooja.slots)
+    ? pooja.slots.filter((x): x is string => typeof x === 'string' && Date.parse(x) > Date.now())
+    : [];
+  const [slot, setSlot] = useState('');
   const { tr, token, user } = useApp();
   const [temple, setTemple] = useState<ApiRecord | undefined>(route.params.temple),
     [pandit, setPandit] = useState<ApiRecord>();
@@ -165,8 +170,13 @@ export function PoojaBookingScreen({
   async function submit() {
     if (lock.current) return;
     setError('');
-    const scheduledAt = bookingTime(date, time);
-    if (!temple || !scheduledAt || Date.parse(scheduledAt) <= Date.now() || !devotee.trim()) {
+    const scheduledAt = mapped ? slot : bookingTime(date, time);
+    if (
+      (!mapped && !temple) ||
+      !scheduledAt ||
+      Date.parse(scheduledAt) <= Date.now() ||
+      !devotee.trim()
+    ) {
       setError(
         tr(
           'Select a temple, enter a future date/time (IST), and enter devotee details.',
@@ -183,9 +193,13 @@ export function PoojaBookingScreen({
         method: 'POST',
         token,
         body: {
-          templeId: Number(temple.id),
+          templeId: Number(mapped ? pooja.templeId : temple?.id),
           poojaId: Number(pooja.id),
-          ...(pandit ? { panditId: Number(pandit.id) } : {}),
+          ...(mapped
+            ? { panditId: Number(pooja.panditId) }
+            : pandit
+              ? { panditId: Number(pandit.id) }
+              : {}),
           scheduledAt,
           devoteeDetails: [devotee.trim(), notes.trim()].filter(Boolean).join('\n'),
         },
@@ -216,40 +230,64 @@ export function PoojaBookingScreen({
         <RequireAccount />
       ) : (
         <>
-          <TemplePicker
-            selected={temple}
-            onSelect={(t) => {
-              if (!busy) {
-                setTemple(t);
-                setPandit(undefined);
-              }
-            }}
-          />
-          {temple && (
-            <PanditPicker
-              key={String(temple.id)}
-              templeId={temple.id}
-              pandit={pandit}
-              onSelect={(p) => {
-                if (!busy) setPandit(p);
-              }}
+          {mapped ? (
+            <Notice
+              text={[pooja.templeName, pooja.panditName, pooja.materials, pooja.instructions]
+                .filter(Boolean)
+                .join(' · ')}
             />
+          ) : (
+            <>
+              <TemplePicker
+                selected={temple}
+                onSelect={(t) => {
+                  if (!busy) {
+                    setTemple(t);
+                    setPandit(undefined);
+                  }
+                }}
+              />
+              {temple && (
+                <PanditPicker
+                  key={String(temple.id)}
+                  templeId={temple.id}
+                  pandit={pandit}
+                  onSelect={(p) => {
+                    if (!busy) setPandit(p);
+                  }}
+                />
+              )}
+            </>
           )}
           <Section title={tr('Pooja details', 'ಪೂಜೆ ವಿವರಗಳು')} />
           <View style={s.card}>
-            <CalendarField
-              minimumDate={todayIndia()}
-              label={tr('Date (YYYY-MM-DD)', 'ದಿನಾಂಕ (YYYY-MM-DD)')}
-              value={date}
-              onChangeText={setDate}
-              editable={!busy}
-            />
-            <TimeField
-              label={tr('Time (24h, IST)', 'ಸಮಯ (24 ಗಂಟೆ, IST)')}
-              value={time}
-              onChangeText={setTime}
-              editable={!busy}
-            />
+            {mapped ? (
+              <>
+                {slots.length ? (
+                  slots.map((v) => (
+                    <Chip key={v} active={v === slot} onPress={() => setSlot(v)} label={formatDate(v)} />
+                  ))
+                ) : (
+                  <Notice text={tr('No open slots', 'ಲಭ್ಯವಿರುವ ಸಮಯಗಳಿಲ್ಲ')} />
+                )}
+              </>
+            ) : (
+              <>
+                <CalendarField
+                  minimumDate={todayIndia()}
+                  label={tr('Date (YYYY-MM-DD)', 'ದಿನಾಂಕ (YYYY-MM-DD)')}
+                  value={date}
+                  onChangeText={setDate}
+                  editable={!busy}
+                />
+                <TimeField
+                  label={tr('Time (24h, IST)', 'ಸಮಯ (24 ಗಂಟೆ, IST)')}
+                  value={time}
+                  onChangeText={setTime}
+                  editable={!busy}
+                />
+              </>
+            )}
             <Field
               label={tr('Devotee name / details', 'ಭಕ್ತರ ಹೆಸರು / ವಿವರಗಳು')}
               value={devotee}
@@ -444,7 +482,12 @@ export function RoomSearchScreen({
               <Choice
                 key={String(r.id)}
                 title={nameOf(r)}
-                subtitle={[money(r.pricePerNight) + ' / ' + tr('night', 'ರಾತ್ರಿ'), r.description]
+                subtitle={[
+                  r.lodge,
+                  r.lodgeAddress,
+                  money(r.pricePerNight) + ' / ' + tr('night', 'ರಾತ್ರಿ'),
+                  r.description,
+                ]
                   .filter(Boolean)
                   .join(' · ')}
                 selected={String(room?.id) === String(r.id)}
@@ -585,7 +628,10 @@ export function BookingsScreen() {
     setPaymentBusy(true);
     setPayError('');
     try {
-      await api('/bookings/' + cancelTarget.kind + '/' + cancelTarget.id + '/cancel', { method: 'PATCH', token });
+      await api('/bookings/' + cancelTarget.kind + '/' + cancelTarget.id + '/cancel', {
+        method: 'PATCH',
+        token,
+      });
       setCancelTarget(null);
       setSuccessMessage(tr('Booking cancelled successfully.', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದಾಗಿದೆ.'));
       await refresh();
@@ -611,7 +657,9 @@ export function BookingsScreen() {
           ),
         );
       await makeBookingPayment(payment, token, user);
-      setSuccessMessage(tr('Payment verified and booking confirmed.', 'ಪಾವತಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಮತ್ತು ಬುಕ್ಕಿಂಗ್ ದೃಢಪಟ್ಟಿದೆ.'));
+      setSuccessMessage(
+        tr('Payment verified and booking confirmed.', 'ಪಾವತಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಮತ್ತು ಬುಕ್ಕಿಂಗ್ ದೃಢಪಟ್ಟಿದೆ.'),
+      );
       await refresh();
     } catch (e) {
       if (e instanceof PendingVerificationError) setPending(e);
@@ -651,7 +699,11 @@ export function BookingsScreen() {
       <ActionDialog
         visible={!!cancelTarget}
         title={tr('Cancel this booking?', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದು ಮಾಡಬೇಕೇ?')}
-        message={cancelTarget ? `#${cancelTarget.id} — ${tr('This action cannot be undone.', 'ಈ ಕ್ರಿಯೆಯನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದಿಲ್ಲ.')}` : ''}
+        message={
+          cancelTarget
+            ? `#${cancelTarget.id} — ${tr('This action cannot be undone.', 'ಈ ಕ್ರಿಯೆಯನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದಿಲ್ಲ.')}`
+            : ''
+        }
         confirmText={tr('Cancel booking', 'ಬುಕ್ಕಿಂಗ್ ರದ್ದು ಮಾಡಿ')}
         cancelText={tr('Keep booking', 'ಬುಕ್ಕಿಂಗ್ ಉಳಿಸಿ')}
         destructive

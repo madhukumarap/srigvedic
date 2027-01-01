@@ -83,9 +83,7 @@ function validId(value) {
   return Number(value);
 }
 async function checkAppointments(tx, where) {
-  if (
-    await tx.sgvConsultation.findFirst({ where: { ...where, status: open }, select: { id: true } })
-  )
+  if (await tx.sgvConsultation.findFirst({ where: { ...where, status: open }, select: { id: true } }))
     throw fail(409, 'Complete or cancel the open consultations before deactivating this account.');
 }
 async function changeUser(tx, id, actor, data) {
@@ -147,7 +145,7 @@ async function changeAstrologer(tx, id, actor, input) {
     data: { approved, active, ...(!approved ? { available: false } : {}) },
   });
 }
-async function changeStatus(tx, key, id, status, canTransition) {
+async function changeStatus(tx, key, id, status, canTransition, actor) {
   const { model, payment } = resources[key];
   const select = key === 'consultations' ? consultationFields : { id: true, status: true };
   const current = await tx[model].findUnique({ where: { id }, select });
@@ -173,11 +171,23 @@ async function changeStatus(tx, key, id, status, canTransition) {
     if (status === 'COMPLETED' && current.scheduledAt > new Date())
       throw fail(409, 'The appointment has not started yet.');
   }
+  if (
+    key === 'roomBookings' &&
+    (await tx.sgvDuty.findFirst({ where: { kind: 'ROOM', recordId: id, state: 'CHECKED_IN' } }))
+  )
+    throw fail(409, 'Check out the guest first.');
   const result = await tx[model].updateMany({
     where: { id, status: current.status },
     data: { status },
   });
   if (!result.count) throw fail(409, 'The record changed. Refresh and try again.');
+  if (['poojaBookings', 'roomBookings', 'serviceRequests'].includes(key)) {
+    const row = await tx[model].findUnique({ where: { id } });
+    const kind = { poojaBookings: 'POOJA', roomBookings: 'ROOM', serviceRequests: 'SERVICE' }[key];
+    await require('../services/roles').log(tx, actor, status, kind + ' #' + id, status, row.userId);
+    if (['CANCELLED', 'COMPLETED'].includes(status))
+      await tx.sgvDuty.updateMany({ where: { recordId: id, kind }, data: { state: status } });
+  }
   if (key === 'consultations' && status === 'CANCELLED') {
     await tx.sgvAppointmentSlot.updateMany({
       where: {
@@ -205,6 +215,12 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
     )
       throw fail(400, 'Confirm the selected record ID.');
     const result = await db.$transaction(async (tx) => {
+      const partnerKey = { poojas: 'PUROHITH', courses: 'TEACHER', products: 'SELLER' }[key];
+      if (
+        partnerKey &&
+        (await tx.sgvPartnerListing.findFirst({ where: { role: partnerKey, publicId: id } }))
+      )
+        throw fail(409, 'Use Service partners → Listings for this item.');
       if (!removing) return trash.restore(tx, key, config, id, req.user);
       return trash.moveToTrash(tx, key, config, id, req.user, async () => {
         if (key === 'users') return changeUser(tx, id, req.user, { isActive: false });
@@ -235,8 +251,7 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
         (!remove || !['true', 'false'].includes(req.query.permanent)))
     )
       throw fail(400, 'Invalid action parameter.');
-    if (purge && req.query.confirmId !== String(id))
-      throw fail(400, 'Confirm the selected record ID.');
+    if (purge && req.query.confirmId !== String(id)) throw fail(400, 'Confirm the selected record ID.');
     if (purge && !permanent) throw fail(409, 'This type of record must be retained.');
     const body = req.body;
     if (
@@ -259,29 +274,32 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
               const marker = await tx.sgvAdminTrash.deleteMany({
                 where: { resource: key, recordId: id },
               });
-              if (!marker.count)
-                throw fail(409, 'Move this record to Trash before permanent deletion.');
+              if (!marker.count) throw fail(409, 'Move this record to Trash before permanent deletion.');
               // Any failed dependency check rolls the marker deletion back too.
               await checkPermanentDelete(tx, model, id, flag);
               await tx[model].delete({ where: { id } });
               return { id, action: 'deleted' };
             }
             await trash.assertVisible(tx, key, id);
-            if (!flag) return changeStatus(tx, key, id, status, canTransition);
+            if (
+              ['poojas', 'courses', 'products'].includes(key) &&
+              (await tx.sgvPartnerListing.findFirst({
+                where: {
+                  role: { poojas: 'PUROHITH', courses: 'TEACHER', products: 'SELLER' }[key],
+                  publicId: id,
+                },
+              }))
+            )
+              throw fail(409, 'Use Service partners → Listings for partner-managed items.');
+            if (!flag) return changeStatus(tx, key, id, status, canTransition, req.user.id);
             if (key === 'users')
-              return changeUser(
-                tx,
-                id,
-                req.user,
-                remove ? { isActive: false } : userEdit.parse(body),
-              );
+              return changeUser(tx, id, req.user, remove ? { isActive: false } : userEdit.parse(body));
             if (key === 'astrologers')
               return changeAstrologer(tx, id, req.user, remove ? null : reviewEdit.parse(body));
             let data;
             if (remove) data = { [flag]: false };
             else if (key === 'directoryLinks') data = linkSchema.partial().strict().parse(body);
-            else if (key === 'communities' || key === 'communityPosts')
-              data = visibility.parse(body);
+            else if (key === 'communities' || key === 'communityPosts') data = visibility.parse(body);
             else data = adminFields.normalize(key, body);
             if (key === 'events' && (data.startsAt || data.endsAt)) {
               const row = await tx.communityEvent.findUnique({ where: { id } });

@@ -6,6 +6,7 @@ const { auth, allow } = require('../middleware/auth');
 const authRoutes = require('./auth');
 const paymentRoutes = require('./payments');
 const adminFields = require('../lib/adminFields');
+require('./provider')(router, prisma);
 router.use('/auth', authRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/partners/astro', require('./astroPartner')(prisma));
@@ -37,9 +38,9 @@ router.get('/home', async (req, res, next) => {
         'eventArrangement',
         'vastu',
       ],
-      products,
+      products: await require('../services/partnerListings').enrich(prisma, products, 'SELLER'),
       events,
-      panchanga,
+      panchanga: panchanga ? { ...panchanga, rahuKalam: panchanga.rahukala } : null,
     });
   } catch (e) {
     next(e);
@@ -49,7 +50,21 @@ const list =
   (model, where = {}) =>
   async (req, res, next) => {
     try {
-      res.json(await model.findMany({ where, orderBy: { id: 'desc' } }));
+      let rows = await model.findMany({ where, orderBy: { id: 'desc' } });
+      const key =
+        model === prisma.product
+          ? 'SELLER'
+          : model === prisma.course
+            ? 'TEACHER'
+            : model === prisma.pooja
+              ? 'PUROHITH'
+              : null;
+      if (key) rows = await require('../services/partnerListings').enrich(prisma, rows, key);
+      if (model === prisma.temple) {
+        const times = await prisma.sgvTempleInfo.findMany();
+        rows = rows.map((r) => ({ ...r, ...times.find((t) => t.templeId === r.id) }));
+      }
+      res.json(rows);
     } catch (e) {
       next(e);
     }
@@ -65,7 +80,7 @@ router.get('/panchanga/today', async (req, res, next) => {
   try {
     const d = indiaDay();
     const p = await prisma.panchangaDaily.findUnique({ where: { date: d } });
-    res.json(p?.published ? p : null);
+    res.json(p?.published ? { ...p, rahuKalam: p.rahukala } : null);
   } catch (e) {
     next(e);
   }
@@ -188,6 +203,34 @@ router.get('/admin/:resource', auth, allow(...admin), async (req, res, next) => 
     if (!model) return res.status(404).json({ message: 'Unknown resource' });
     const key = req.params.resource;
     await adminList(prisma, req, res, key, async (query) => {
+      if (['poojaBookings', 'roomBookings'].includes(key)) {
+        const field = key === 'poojaBookings' ? 'poojaBookingId' : 'roomBookingId';
+        const rows = await model.findMany({
+          ...query,
+          include:
+            field === 'roomBookingId'
+              ? { room: { include: { temple: true } } }
+              : { pooja: true, temple: true, pandit: { select: { name: true, id: true } } },
+        });
+        const payments = await prisma.payment.findMany({
+          where: { [field]: { in: rows.map((x) => x.id) } },
+          orderBy: { id: 'desc' },
+        });
+        const users = await prisma.user.findMany({
+          where: { id: { in: rows.map((x) => x.userId) } },
+          select: { id: true, name: true, phone: true },
+        });
+        return rows.map((row) => {
+          const history = payments.filter((p) => p[field] === row.id);
+          return {
+            ...row,
+            user: users.find((u) => u.id === row.userId),
+            paymentStatus: history[0]?.status || 'UNPAID',
+            payments: ['FINANCE_ADMIN', 'SUPER_ADMIN'].includes(req.user.role) ? history : undefined,
+            canTrash: ['COMPLETED', 'CANCELLED'].includes(row.status),
+          };
+        });
+      }
       const rows = await model.findMany(query);
       return key === 'users' ? rows.map(publicUser) : rows;
     });

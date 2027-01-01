@@ -439,7 +439,8 @@ export function ServiceRequestScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, 'ServiceRequest'>) {
   const { tr, token } = useApp();
-  const { kind, pandit, title: initial } = route.params;
+  const { kind, pandit, title: initial, courseId, templeId, batches = [] } = route.params;
+  const [batch, setBatch] = useState(batches[0]?.name);
   const [title, setTitle] = useState(initial || ''),
     [place, setPlace] = useState(''),
     [details, setDetails] = useState(''),
@@ -501,6 +502,14 @@ export function ServiceRequestScreen({
             value={title}
             onChangeText={setTitle}
           />
+          {batches.map((b) => (
+            <Chip
+              key={b.name}
+              label={b.name + ' · ' + b.schedule + ' · ' + b.capacity + ' ' + tr('seats', 'ಸ್ಥಾನಗಳು')}
+              active={batch === b.name}
+              onPress={() => setBatch(b.name)}
+            />
+          ))}
           <Field label={tr('Location', 'ಸ್ಥಳ')} value={place} onChangeText={setPlace} />
           <Field
             label={tr('Preferred date/time (optional, YYYY-MM-DD HH:MM)', 'ದಿನಾಂಕ / ಸಮಯ (ಐಚ್ಛಿಕ)')}
@@ -533,7 +542,17 @@ export function ServiceRequestScreen({
                 await api('/service-requests', {
                   method: 'POST',
                   token,
-                  body: { kind, title, place, details, panditId: selected?.id || null, scheduledAt },
+                  body: {
+                    kind,
+                    title,
+                    place,
+                    details,
+                    courseId,
+                    templeId,
+                    batch,
+                    panditId: selected?.id || null,
+                    scheduledAt,
+                  },
                 });
                 navigation.replace('ServiceRequests');
               })

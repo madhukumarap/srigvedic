@@ -65,10 +65,11 @@ router.post(
       where: {
         userId: req.user.id,
         [field]: row.id,
-        status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED'] },
+        status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED', 'REFUNDED'] },
       },
       orderBy: { id: 'desc' },
     });
+    if (existing?.status === 'REFUNDED') throw fail(409, 'Payment refunded.');
     if (existing?.status === 'AUTHORIZED' || existing?.status === 'CAPTURED')
       throw fail(409, 'Payment already received or awaiting capture. Do not pay again.');
     const rp = existing
@@ -96,7 +97,7 @@ router.post(
           where: {
             [field]: row.id,
             userId: req.user.id,
-            status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED'] },
+            status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED', 'REFUNDED'] },
           },
           orderBy: { id: 'desc' },
         });
@@ -138,6 +139,7 @@ async function recordPayment(payment, entity) {
   return prisma.$transaction(
     async (tx) => {
       const latest = await tx.payment.findUnique({ where: { id: payment.id } });
+      if (latest.status === 'REFUNDED') return 'REFUNDED';
       if (latest.status === 'CAPTURED') {
         if (latest.providerPaymentId !== entity.id) throw fail(409, 'Payment order already captured');
         return 'CAPTURED';
@@ -153,6 +155,14 @@ async function recordPayment(payment, entity) {
         where: { id: payment.id },
         data: { providerPaymentId: entity.id, status: 'CAPTURED' },
       });
+      await require('../services/roles').log(
+        tx,
+        payment.userId,
+        'CAPTURED',
+        'Payment #' + payment.id,
+        'Payment captured.',
+        payment.userId,
+      );
       for (const [field, target] of Object.entries(targets))
         if (payment[field]) {
           // Never confirm a cancelled booking or change another user's record.
@@ -224,6 +234,7 @@ router.post(
     const expected = crypto.createHmac('sha256', key).update(req.rawBody).digest('hex');
     if (!sameSignature(expected, req.headers['x-razorpay-signature']))
       throw fail(400, 'Invalid webhook signature');
+    await store.webhook(prisma, req.body?.event, req.body?.payload);
     if (req.body?.event === 'payment.captured') {
       const entity = req.body.payload?.payment?.entity;
       if (!entity || entity.status !== 'captured') throw fail(400, 'Missing captured payment');
@@ -231,6 +242,31 @@ router.post(
       if (payment) await recordPayment(payment, entity);
     }
     res.json({ received: true });
+  }),
+);
+const store = require('../services/shopPayments');
+router.post(
+  '/shop/:id/create',
+  auth,
+  customer,
+  run(async (req, res) =>
+    res.json(
+      await store.create(prisma, z.coerce.number().int().positive().parse(req.params.id), req.user.id),
+    ),
+  ),
+);
+router.post(
+  '/shop/:id/verify',
+  auth,
+  customer,
+  run(async (req, res) => {
+    const { c } = await require('../services/shop').read(
+      prisma,
+      z.coerce.number().int().positive().parse(req.params.id),
+      req.user.id,
+    );
+    if (!c) throw fail(404, 'No payment reference.');
+    res.json(await store.verify(prisma, c, req.body));
   }),
 );
 module.exports = router;

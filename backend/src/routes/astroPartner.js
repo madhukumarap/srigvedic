@@ -68,6 +68,10 @@ function verify(req, env, required) {
 async function linkedPandit(db, env, subject) {
   const id = await linkedId(db, mapping(env.SGV_ASTRO_PANDIT_LINKS), subject, 'panditId');
   if (!id) return null;
+  const g = await db.sgvRoleGrant.findUnique({ where: { panditId: id } });
+  if (g?.state !== 'APPROVED') return null;
+  const mapped = await linkedAstrologer(db, env, subject);
+  if (!mapped || mapped.userId !== g.userId) return null;
   return db.pandit.findFirst({ where: { id, active: true }, select: { id: true, name: true } });
 }
 async function linkedAstrologer(db, env, subject) {
@@ -311,7 +315,24 @@ async function query(db, section, args, env, subject) {
   } else if (section.startsWith('my-')) {
     const person = await linkedPandit(db, env, subject);
     if (!person) throw fail(403, 'No active pandit link.');
-    spec.where = { panditId: person.id };
+    const g = await db.sgvRoleGrant.findUnique({ where: { panditId: person.id } });
+    if (g?.state !== 'APPROVED') throw fail(403, 'Access changed.');
+    const templeIds = (
+      await db.templePandit.findMany({
+        where: { panditId: person.id, templeId: { in: g.scopes }, temple: { active: true } },
+        select: { templeId: true },
+      })
+    ).map((t) => t.templeId);
+    const tasks = await db.sgvDuty.findMany({
+      where: { userId: g.userId, role: 'PUROHITH', kind: section === 'my-poojas' ? 'POOJA' : 'SERVICE' },
+      select: { recordId: true },
+    });
+    spec.where = {
+      panditId: person.id,
+      AND: [{ id: { in: tasks.map((t) => t.recordId) } }],
+      ...(section === 'my-poojas' ? { templeId: { in: templeIds } } : { kind: 'POOJA' }),
+    };
+
     spec.select =
       section === 'my-poojas'
         ? {

@@ -3,10 +3,7 @@ const fail = (httpStatus, message) => Object.assign(new Error(message), { httpSt
 const PAGE_SIZE = 200;
 function markers(db) {
   if (!db.sgvAdminTrash)
-    throw fail(
-      503,
-      'Install Admin Trash and regenerate the Prisma client before using the dashboard.',
-    );
+    throw fail(503, 'Install Admin Trash and regenerate the Prisma client before using the dashboard.');
   return db.sgvAdminTrash;
 }
 
@@ -50,7 +47,10 @@ async function adminList(db, req, res, resource, load) {
     if (deleted) return { ...row, adminTrash: byId.get(row.id) };
     const protectedAccount =
       resource === 'users' && (row.role === 'SUPER_ADMIN' || row.id === req.user.id);
-    return { ...row, canTrash: req.user.role === 'SUPER_ADMIN' && !protectedAccount };
+    return {
+      ...row,
+      canTrash: req.user.role === 'SUPER_ADMIN' && !protectedAccount && row.canTrash !== false,
+    };
   });
   return res.json({ data, trash: deleted, hasMore: rows.length > PAGE_SIZE });
 }
@@ -71,6 +71,11 @@ async function moveToTrash(tx, resource, config, id, actor, disable) {
     select: { id: true, ...(flag ? { [flag]: true } : {}) },
   });
   if (!row) throw fail(404, 'Record not found.');
+  if (
+    ['poojaBookings', 'roomBookings'].includes(resource) &&
+    !(await tx[model].findFirst({ where: { id, status: { in: ['COMPLETED', 'CANCELLED'] } } }))
+  )
+    throw fail(409, 'Resolve active bookings before hiding them.');
   // Orders, bookings, consultations and requests retain their status and payment history.
   const wasVisible = flag ? row[flag] : null;
   if (flag) await disable();

@@ -46,7 +46,12 @@ module.exports = function reservations(router, db) {
         select: { roomId: true },
       });
       const busy = new Set(bookings.map((b) => b.roomId));
-      res.json(rooms.filter((r) => !busy.has(r.id)));
+      res.json(
+        await require('../services/duties').rooms(
+          db,
+          rooms.filter((r) => !busy.has(r.id)),
+        ),
+      );
     }),
   );
   router.post(
@@ -66,7 +71,7 @@ module.exports = function reservations(router, db) {
         if (await tx.roomBooking.findFirst({ where: { roomId, ...overlap(dates) } }))
           throw fail(409, 'Room is no longer available');
         const nights = (dates.checkOut - dates.checkIn) / 86400000;
-        return tx.roomBooking.create({
+        const row = await tx.roomBooking.create({
           data: {
             userId: req.user.id,
             roomId,
@@ -75,6 +80,7 @@ module.exports = function reservations(router, db) {
             amount: (Math.round(Number(room.pricePerNight) * 100) * nights) / 100,
           },
         });
+        return require('../services/duties').room(tx, row, room);
       }, txOptions);
       res.status(201).json(booking);
     }),
@@ -93,13 +99,15 @@ module.exports = function reservations(router, db) {
           devoteeDetails: z.string().trim().min(1).max(2000),
         })
         .parse(req.body);
-      const { templeId, poojaId, panditId, scheduledAt } = fields;
+      const { templeId, poojaId, scheduledAt } = fields;
       if (scheduledAt <= new Date()) throw fail(400, 'Choose a future date and time');
       const booking = await db.$transaction(async (tx) => {
         if (!(await tx.temple.findFirst({ where: { id: templeId, active: true } })))
           throw fail(404, 'Temple not found');
         const pooja = await tx.pooja.findFirst({ where: { id: poojaId, active: true } });
         if (!pooja) throw fail(404, 'Pooja not found');
+        await require('../services/duties').validatePooja(tx, fields);
+        const { panditId } = fields;
         const live = { in: ['PENDING', 'CONFIRMED'] };
         if (
           await tx.poojaBooking.findFirst({
@@ -128,7 +136,10 @@ module.exports = function reservations(router, db) {
           )
             throw fail(409, 'This pandit is booked during that time. Select another time or pandit.');
         }
-        return tx.poojaBooking.create({ data: { ...fields, userId: req.user.id, amount: pooja.price } });
+        const row = await tx.poojaBooking.create({
+          data: { ...fields, userId: req.user.id, amount: pooja.price },
+        });
+        return require('../services/duties').pooja(tx, row, pooja);
       }, txOptions);
       res.status(201).json(booking);
     }),
@@ -152,6 +163,18 @@ module.exports = function reservations(router, db) {
           throw fail(409, 'Checkout has started. Contact the team before cancelling.');
         const result = await tx[kind + 'Booking'].updateMany({ where, data: { status: 'CANCELLED' } });
         if (!result.count) throw fail(409, 'Booking changed. Refresh and try again.');
+        await tx.sgvDuty.updateMany({
+          where: { kind: kind.toUpperCase(), recordId: id },
+          data: { state: 'CANCELLED' },
+        });
+        await require('../services/roles').log(
+          tx,
+          req.user.id,
+          'CANCELLED',
+          kind + ' #' + id,
+          'Booking cancelled.',
+          req.user.id,
+        );
       }, txOptions);
       res.json({ status: 'CANCELLED' });
     }),

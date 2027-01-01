@@ -1,3 +1,4 @@
+import ProviderDesk from './components/ProviderDesk';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -102,8 +103,7 @@ function ViewRecord({
             <p className="muted">#{String(row.id ?? '—')}</p>
             {mark && (
               <p className="muted">
-                Moved to Trash by admin #{mark.removedBy} on{' '}
-                {displayValue(mark.removedAt, 'datetime')}
+                Moved to Trash by admin #{mark.removedBy} on {displayValue(mark.removedAt, 'datetime')}
               </p>
             )}
           </div>
@@ -139,6 +139,7 @@ function ViewRecord({
 }
 
 export default function App() {
+  const [desk, setDesk] = useState(false);
   const [token, setToken] = useState(getToken),
     tokenRef = useRef(token);
   const [user, setUser] = useState<AdminUser | null>(null),
@@ -165,6 +166,7 @@ export default function App() {
     [actionError, setActionError] = useState('');
   const logout = useCallback((message = '') => {
     tokenRef.current = '';
+    setDesk(false);
     clearToken();
     setToken('');
     setUser(null);
@@ -259,9 +261,7 @@ export default function App() {
           throw new Error('Update the dashboard API before using Trash.');
         const list = unwrapList(value);
         if (list.some((row) => (row.adminTrash != null) !== trash))
-          throw new Error(
-            'The server returned records from the wrong list. Refresh and try again.',
-          );
+          throw new Error('The server returned records from the wrong list. Refresh and try again.');
         setRows((previous) => (before ? [...previous, ...list] : list));
         setHasMore(!!paged && value.hasMore === true);
       })
@@ -425,10 +425,10 @@ export default function App() {
             : dialog.kind === 'purge'
               ? '?permanent=true&confirmId=' + id
               : '';
-      const result = await request<{ id: number; action: string }>(
-        `/admin/${page}/${id}${suffix}`,
-        { token, method: dialog.kind === 'restore' ? 'POST' : 'DELETE' },
-      );
+      const result = await request<{ id: number; action: string }>(`/admin/${page}/${id}${suffix}`, {
+        token,
+        method: dialog.kind === 'restore' ? 'POST' : 'DELETE',
+      });
       if (tokenRef.current !== token) return;
       const expected = {
         'Move to Trash': 'trashed',
@@ -486,6 +486,19 @@ export default function App() {
       </div>
     );
   const busy = page === 'overview' ? overviewLoading : rowLoading;
+  const partnerAccess = ['SUPER_ADMIN', 'FINANCE_ADMIN', 'TEMPLE_ADMIN'].includes(user.role);
+  if (desk && partnerAccess)
+    return (
+      <ProviderDesk
+        token={token}
+        role={user.role}
+        expired={onAuthError}
+        close={() => {
+          setDesk(false);
+          refresh();
+        }}
+      />
+    );
   const title = config?.label || 'Overview';
   return (
     <div className="shell">
@@ -522,6 +535,11 @@ export default function App() {
           </div>
         </header>
         <main className="main-content">
+          {partnerAccess && (
+            <button className="pd-entry" onClick={() => setDesk(true)}>
+              Service partners · Roles and approvals →
+            </button>
+          )}
           <header className="page-header">
             <div>
               <h1>{title}</h1>
@@ -561,8 +579,8 @@ export default function App() {
             <>
               {page === 'users' && !perms.edit && !perms.delete && (
                 <div className="notice">
-                  <AlertCircle size={18} /> Your current dashboard settings allow viewing user
-                  accounts only.
+                  <AlertCircle size={18} /> Your current dashboard settings allow viewing user accounts
+                  only.
                 </div>
               )}
               {page === 'shopOrders' && rows.some((row) => !row.paymentStatus) && (
@@ -620,9 +638,7 @@ export default function App() {
           row={dialog.row}
           config={config}
           onClose={closeDialog}
-          onEdit={
-            selected?.editable ? () => setDialog({ kind: 'edit', row: dialog.row }) : undefined
-          }
+          onEdit={selected?.editable ? () => setDialog({ kind: 'edit', row: dialog.row }) : undefined}
           actions={selected}
           onDelete={(kind) => setDialog({ kind, row: dialog.row })}
         />

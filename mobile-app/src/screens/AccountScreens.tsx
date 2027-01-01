@@ -1,3 +1,4 @@
+import { CheckoutForm } from './ShopCheckout';
 import { Alert } from '../components/StyledAlert';
 import React, { useCallback, useState, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -32,38 +33,7 @@ import { colors as c } from '../theme/colors';
 export function CartScreen() {
   const { cart, setQuantity, clearCart, tr, token } = useApp();
   const nav = useRootNavigation();
-  const [address, setAddress] = useState(''),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
-  const lock = useRef(false);
-  async function checkout() {
-    if (lock.current || !token || !address.trim()) return;
-    lock.current = true;
-    setBusy(true);
-    setError('');
-    try {
-      await api('/shop/orders', {
-        method: 'POST',
-        token,
-        body: {
-          shippingAddress: address,
-          items: cart.map((x) => ({ productId: x.item.id, quantity: x.quantity })),
-        },
-      });
-      clearCart();
-      setAddress('');
-      Alert.alert(
-        tr('Order placed', 'ಆರ್ಡರ್ ಮಾಡಲಾಗಿದೆ'),
-        tr('Cash on delivery. The team will review your order.', 'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ. ತಂಡವು ಆರ್ಡರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.'),
-      );
-      nav.navigate('Orders');
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  }
+  const [busy, setBusy] = useState(false);
   const count = cart.reduce((sum, x) => sum + x.quantity, 0),
     priced = cart.every((x) => x.item.price != null && Number.isFinite(Number(x.item.price))),
     total = cart.reduce((sum, x) => sum + Number(x.item.price || 0) * x.quantity, 0);
@@ -123,31 +93,7 @@ export function CartScreen() {
                 {priced ? money(total) : '—'}
               </Text>
             </View>
-            {token ? (
-              <>
-                <Field
-                  label={tr('Shipping address', 'ವಿತರಣಾ ವಿಳಾಸ')}
-                  value={address}
-                  onChangeText={setAddress}
-                  multiline
-                />
-                <Notice
-                  text={tr(
-                    'Cash on delivery · final price and availability are checked by the server.',
-                    'ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ · ಬೆಲೆ ಮತ್ತು ಲಭ್ಯತೆಯನ್ನು ಸರ್ವರ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.',
-                  )}
-                />
-                {!!error && <Notice danger text={error} />}
-                <Button
-                  title={tr('Place order', 'ಆರ್ಡರ್ ಮಾಡಿ')}
-                  loading={busy}
-                  disabled={!address.trim() || !priced}
-                  onPress={() => void checkout()}
-                />
-              </>
-            ) : (
-              <RequireAccount />
-            )}
+            {token ? <CheckoutForm busy={busy} setBusy={setBusy} priced={priced} /> : <RequireAccount />}
             <Button
               outline
               title={tr('Continue browsing', 'ಅನ್ವೇಷಣೆ ಮುಂದುವರಿಸಿ')}
@@ -264,6 +210,12 @@ export function ProfileScreen() {
             icon="list-outline"
             title={tr('My service requests', 'ನನ್ನ ಸೇವಾ ವಿನಂತಿಗಳು')}
             onPress={() => nav.navigate('ServiceRequests')}
+          />
+          <Button
+            outline
+            icon="notifications-outline"
+            title={tr('Updates and payments', 'ನವೀಕರಣಗಳು ಮತ್ತು ಪಾವತಿಗಳು')}
+            onPress={() => nav.navigate('Activity')}
           />
           <Button
             outline
@@ -391,49 +343,64 @@ export function ProfileEditScreen({
     </Screen>
   );
 }
-export function OrdersScreen() {
-  const { tr, token } = useApp();
-  const nav = useRootNavigation();
+export function ActivityScreen() {
+  const { token, tr } = useApp();
+  type History = { updates: ApiRecord[]; payments: ApiRecord[] };
   const load = useCallback(
     (signal: AbortSignal) =>
-      token ? api<ApiRecord[]>('/shop/orders/my', { token, signal }) : Promise.resolve([]),
+      token
+        ? api<History>('/activity/my', { token, signal })
+        : Promise.resolve<History>({ updates: [], payments: [] }),
     [token],
   );
   const r = useResource(load);
+  useFocusEffect(
+    useCallback(() => {
+      void r.refresh();
+    }, [token]),
+  );
   return (
     <Screen refresh={() => void r.refresh()} refreshing={r.loading && !!r.data}>
-      <Heading title={tr('My orders', 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು')} />
       {!token ? (
         <RequireAccount />
       ) : r.error ? (
         <ErrorState error={r.error} retry={() => void r.refresh()} />
-      ) : r.loading && !r.data ? (
+      ) : !r.data ? (
         <Loading />
-      ) : r.data?.length ? (
-        r.data.map((x) => (
-          <View key={String(x.id)} style={s.card}>
-            <Text style={s.cardTitle}>
-              {tr('Order', 'ಆರ್ಡರ್')} #{String(x.id)}
-            </Text>
-            <Status value={String(x.status)} />
-            <Text style={s.price}>{money(x.total)}</Text>
-            <Text style={s.body}>
-              {String(x.paymentMethod || 'COD')} · {String(x.shippingAddress || '')}
-            </Text>
-            {Array.isArray(x.items) &&
-              x.items.map((line, i) => (
-                <Text key={i} style={s.body}>
-                  {String(line.name)} × {String(line.quantity)}
-                </Text>
-              ))}
-          </View>
-        ))
       ) : (
-        <Empty
-          title={tr('No orders yet', 'ಇನ್ನೂ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ')}
-          action={tr('Browse products', 'ಉತ್ಪನ್ನಗಳನ್ನು ನೋಡಿ')}
-          onPress={() => nav.navigate('Catalog', { module: 'products' })}
-        />
+        <>
+          <Heading
+            title={tr('Booking payments', 'ಬುಕಿಂಗ್ ಪಾವತಿಗಳು')}
+            note={tr('See My orders for shop payments.', 'ಅಂಗಡಿ ಪಾವತಿಗಳಿಗೆ ನನ್ನ ಆರ್ಡರ್‌ಗಳನ್ನು ನೋಡಿ.')}
+          />
+          {!r.data.payments.length && (
+            <Text style={s.body}>{tr('No booking payments yet', 'ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿಗಳಿಲ್ಲ')}</Text>
+          )}
+          {r.data.payments.map((p) => (
+            <View style={s.card} key={p.id}>
+              <Text style={s.cardTitle}>
+                {p.poojaBookingId
+                  ? tr('Pooja', 'ಪೂಜೆ')
+                  : p.roomBookingId
+                    ? tr('Room', 'ಕೊಠಡಿ')
+                    : tr('Payment', 'ಪಾವತಿ')}{' '}
+                #{String(p.poojaBookingId || p.roomBookingId || p.id)} · {money(p.amount)} ·{' '}
+                {String(p.status)}
+              </Text>
+              <Text style={s.small}>
+                {new Date(String(p.createdAt)).toLocaleString()} · {String(p.providerPaymentId || '')}
+              </Text>
+            </View>
+          ))}
+          <Section title={tr('Updates', 'ನವೀಕರಣಗಳು')} />
+          {r.data.updates.map((x) => (
+            <View style={s.card} key={x.id}>
+              <Text style={s.cardTitle}>{String(x.reference)}</Text>
+              <Text style={s.body}>{String(x.message)}</Text>
+              <Text style={s.small}>{new Date(String(x.createdAt)).toLocaleString()}</Text>
+            </View>
+          ))}
+        </>
       )}
     </Screen>
   );

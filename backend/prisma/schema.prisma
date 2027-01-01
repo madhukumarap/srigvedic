@@ -422,3 +422,100 @@ model SgvAstroEnrollment {
   hasExperience Boolean @default(false)
   linkedAt      DateTime @default(now())
 }
+
+
+model SgvRoleGrant {
+ id Int @id @default(autoincrement())
+ userId Int
+ role String @db.VarChar(30)
+ profile Json
+ state String @default("PENDING")
+ revision Int @default(1)
+ scopes Json
+ panditId Int? @unique
+ note String? @db.Text
+ verifiedBy Int?
+ verificationId Int
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([userId,role])
+}
+model SgvPartnerVerification {
+ id Int @id @default(autoincrement())
+ userId Int
+ payout Bytes @db.LongBlob
+ identity Bytes @db.LongBlob
+ certificate Bytes? @db.LongBlob
+ createdAt DateTime @default(now())
+ @@index([userId])
+}
+model SgvPartnerListing {
+ id Int @id @default(autoincrement())
+ userId Int
+ role String @db.VarChar(30)
+ state String @default("DRAFT")
+ draft Json
+ published Json?
+ photo Bytes? @db.LongBlob
+ livePhoto Bytes? @db.LongBlob
+ revision Int @default(1)
+ publicId Int?
+ note String? @db.Text
+ updatedAt DateTime @updatedAt
+ @@unique([role,publicId])
+ @@index([userId,role])
+}
+model SgvDuty {
+ id Int @id @default(autoincrement())
+ kind String @db.VarChar(30)
+ role String @db.VarChar(30)
+ recordId Int
+ itemId Int @default(0)
+ scopeId Int?
+ userId Int?
+ listingId Int?
+ customerId Int
+ batch String?
+ info Json
+ state String @default("PENDING")
+ updatedAt DateTime @updatedAt
+ @@unique([kind,recordId,itemId])
+ @@index([userId,role])
+ @@index([listingId,batch])
+}
+model SgvFacility {
+ id Int @id @default(autoincrement())
+ name String
+ templeId Int
+ address String @db.Text
+ active Boolean @default(true)
+}
+model SgvRoomLink {
+ roomId Int @id
+ facilityId Int
+ readiness String @default("READY")
+}
+model SgvTempleInfo {
+ templeId Int @id
+ timings String
+ seva String @db.Text
+}
+model SgvActivity {
+ id Int @id @default(autoincrement())
+ actorId Int
+ userId Int?
+ action String
+ reference String
+ message String @db.Text
+ createdAt DateTime @default(now())
+ @@index([userId,id])
+}
+model SgvRefundCase {
+ id Int @id @default(autoincrement())
+ target String @unique
+ reference String @unique
+ actorId Int
+ amount Decimal @db.Decimal(12,2)
+ createdAt DateTime @default(now())
+}
+

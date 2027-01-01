@@ -142,6 +142,7 @@ async function checkout(db, user, input) {
             : data.shippingAddress,
         },
       });
+      await require('./duties').order(tx, row);
       if (!a) return present(row, null); // Older versions of the app send only a free-text COD address.
       const minutes = Number(process.env.SHOP_HOLD_MINUTES);
       const expiresAt = online
@@ -185,8 +186,7 @@ async function cancel(tx, row) {
     });
 }
 const funded = (row, c) =>
-  row.paymentMethod === 'COD' ||
-  (row.paymentMethod === 'RAZORPAY' && c?.paymentStatus === 'CAPTURED');
+  row.paymentMethod === 'COD' || (row.paymentMethod === 'RAZORPAY' && c?.paymentStatus === 'CAPTURED');
 async function change(db, orderId, status) {
   return db.$transaction(async (tx) => {
     await assertVisible(tx, 'shopOrders', orderId);

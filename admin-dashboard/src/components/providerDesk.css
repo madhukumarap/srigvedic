@@ -1,0 +1,147 @@
+.providerDesk {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 48px);
+  color: #3b3130;
+  overflow-wrap: anywhere;
+}
+.providerDesk h1 {
+  font-size: clamp(24px, 4vw, 38px);
+  margin: 22px 0 6px;
+}
+.providerDesk p {
+  margin: 8px 0 14px;
+}
+.pd-actions,
+.pd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.providerDesk button,
+.pd-entry {
+  background: #853d31;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 9px;
+  border: 0;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+.providerDesk button:hover,
+.pd-entry:hover {
+  background: #663026;
+}
+.providerDesk button.danger {
+  background: #a12c26;
+}
+.providerDesk button[aria-pressed='false'] {
+  background: #eee8e0;
+  color: #623529;
+}
+.providerDesk button[aria-pressed='true'] {
+  background: #195b52;
+}
+.providerDesk input:not([type='checkbox']),
+.providerDesk textarea,
+.providerDesk select {
+  padding: 11px 12px;
+  border: 1px solid #ded6cb;
+  border-radius: 9px;
+  background: white;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  margin: 4px 0;
+}
+.providerDesk label {
+  display: block;
+  padding: 5px 0;
+}
+.providerDesk :is(details, article) {
+  margin: 10px 0;
+  border: 1px solid #e8ddd2;
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+}
+.providerDesk summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: #562d27;
+}
+.providerDesk form {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #efe2d7;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.providerDesk img {
+  display: block;
+  max-width: 100%;
+  max-height: 520px;
+  margin: 12px auto;
+}
+.providerDesk dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+.providerDesk dt {
+  font-size: 12px;
+  color: #6e675e;
+}
+.providerDesk dd {
+  margin: 3px 0;
+  white-space: pre-line;
+}
+.providerDesk section {
+  background: #f9f3ed;
+  padding: 12px;
+}
+.providerDesk .pd-body {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.providerDesk fieldset {
+  min-width: 0;
+  border: 1px solid #ddd3c8;
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 260px;
+  overflow: auto;
+}
+.providerDesk .pd-body {
+  max-height: none;
+  overflow: visible;
+}
+.providerDesk progress {
+  width: 100%;
+}
+.pd-entry {
+  margin: 0 0 16px;
+}
+.pd-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+.pd-summary > div {
+  border: 1px solid #e8ddd2;
+  border-radius: 12px;
+  background: white;
+  padding: 14px;
+  color: #67544e;
+  font-size: 14px;
+}
+.pd-summary strong {
+  display: block;
+  font-size: 27px;
+  color: #195b52;
+}
