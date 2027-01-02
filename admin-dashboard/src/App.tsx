@@ -1,3 +1,4 @@
+import Business from './components/Business';
 import ProviderDesk from './components/ProviderDesk';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -222,7 +223,7 @@ export default function App() {
     return () => controller.abort();
   }, [token, sessionSerial, logout, onAuthError]);
   useEffect(() => {
-    if (!token || !user) return;
+    if (!token || !user || user.role === 'SUPER_ADMIN') return;
     const controller = new AbortController();
     setOverviewLoading(true);
     setOverviewError('');
@@ -487,6 +488,19 @@ export default function App() {
     );
   const busy = page === 'overview' ? overviewLoading : rowLoading;
   const partnerAccess = ['SUPER_ADMIN', 'FINANCE_ADMIN', 'TEMPLE_ADMIN'].includes(user.role);
+  if (user.role === 'SUPER_ADMIN' && (page === 'overview' || desk))
+    return (
+      <Business
+        token={token}
+        expired={onAuthError}
+        logout={() => logout()}
+        navigate={(k) => {
+          setDesk(false);
+          select(k);
+          refresh();
+        }}
+      />
+    );
   if (desk && partnerAccess)
     return (
       <ProviderDesk
@@ -550,7 +564,7 @@ export default function App() {
         <main className="main-content">
           {partnerAccess && (
             <button className="pd-entry" onClick={() => setDesk(true)}>
-              Service partners · Roles, services and bookings →
+              Business dashboard · Roles, services and bookings →
             </button>
           )}
           <header className="page-header">

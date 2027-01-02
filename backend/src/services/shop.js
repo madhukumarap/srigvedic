@@ -202,6 +202,11 @@ async function change(db, orderId, status) {
       }[row.status]?.includes(status)
     )
       throw fail(409, 'Invalid status transition');
+    const parcels = await tx.sgvDuty.findMany({ where: { kind: 'ORDER', recordId: orderId } });
+    if (status === 'CANCELLED' && parcels.some((t) => t.info.shipment))
+      throw fail(409, 'A seller parcel has already shipped.');
+    if (['SHIPPED', 'DELIVERED'].includes(status) && new Set(parcels.map((t) => t.userId)).size > 1)
+      throw fail(409, 'Process each seller parcel in Orders and shipping.');
     if (status === 'CANCELLED') {
       if (row.paymentMethod !== 'COD')
         throw fail(409, 'Review and refund the payment before cancelling.');

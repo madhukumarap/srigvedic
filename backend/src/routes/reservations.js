@@ -50,6 +50,7 @@ module.exports = function reservations(router, db) {
         await require('../services/duties').rooms(
           db,
           rooms.filter((r) => !busy.has(r.id)),
+          dates,
         ),
       );
     }),
@@ -71,13 +72,15 @@ module.exports = function reservations(router, db) {
         if (await tx.roomBooking.findFirst({ where: { roomId, ...overlap(dates) } }))
           throw fail(409, 'Room is no longer available');
         const nights = (dates.checkOut - dates.checkIn) / 86400000;
+        const [quote] = await require('../services/duties').rooms(tx, [room], dates);
+        if (!quote) throw fail(409, 'This room is unavailable on the requested dates.');
         const row = await tx.roomBooking.create({
           data: {
             userId: req.user.id,
             roomId,
             ...dates,
             guests,
-            amount: (Math.round(Number(room.pricePerNight) * 100) * nights) / 100,
+            amount: quote.stayTotal ?? (Math.round(Number(room.pricePerNight) * 100) * nights) / 100,
           },
         });
         return require('../services/duties').room(tx, row, room);
@@ -106,7 +109,7 @@ module.exports = function reservations(router, db) {
           throw fail(404, 'Temple not found');
         const pooja = await tx.pooja.findFirst({ where: { id: poojaId, active: true } });
         if (!pooja) throw fail(404, 'Pooja not found');
-        await require('../services/duties').validatePooja(tx, fields);
+        const capacity = (await require('../services/duties').validatePooja(tx, fields)) || 1;
         const { panditId } = fields;
         const live = { in: ['PENDING', 'CONFIRMED'] };
         if (
@@ -125,13 +128,16 @@ module.exports = function reservations(router, db) {
           const endsAt = new Date(scheduledAt.getTime() + (pooja.durationMinutes || 30) * 60000);
           const busy = await tx.poojaBooking.findMany({
             where: { panditId, status: live, scheduledAt: { lt: endsAt } },
-            select: { scheduledAt: true, pooja: { select: { durationMinutes: true } } },
+            select: { poojaId: true, scheduledAt: true, pooja: { select: { durationMinutes: true } } },
           });
           if (
+            busy.filter((x) => x.poojaId === poojaId && +x.scheduledAt === +scheduledAt).length >=
+              capacity ||
             busy.some(
               (x) =>
+                !(x.poojaId === poojaId && +x.scheduledAt === +scheduledAt) &&
                 x.scheduledAt.getTime() + (x.pooja.durationMinutes || 30) * 60000 >
-                scheduledAt.getTime(),
+                  scheduledAt.getTime(),
             )
           )
             throw fail(409, 'This pandit is booked during that time. Select another time or pandit.');

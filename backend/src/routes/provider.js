@@ -171,6 +171,7 @@ module.exports = (r, db) => {
     auth,
     customer,
     run(async (q) => ({
+      id: q.user.id,
       name: q.user.name,
       roles: await db.sgvRoleGrant.findMany({ where: { userId: q.user.id } }),
     })),
@@ -192,9 +193,43 @@ module.exports = (r, db) => {
     customer,
     run((q) => tx(db, (t) => workspace(t, q.user.id, role.parse(q.params.role)))),
   );
-  post('listings', (t, q) => listings.save(t, q.user.id, q.body));
-  post('listings/:id', (t, q) => listings.action(t, q.user.id, id.parse(q.params.id), q.body, false));
-  post('tasks/:id', (t, q) => duties.update(t, q.user.id, id.parse(q.params.id), q.body));
+  const business = require('../services/business');
+  r.get(
+    '/provider/business/:role',
+    auth,
+    customer,
+    run((q) => business.view(db, q.user.id, role.parse(q.params.role))),
+  );
+  r.get(
+    '/admin/partners/business',
+    auth,
+    only,
+    run((q) => business.view(db, q.user.id)),
+  );
+  post('business', (t, q) => business.save(t, q.user.id, q.body));
+  admin('business', only, (t, q) => business.save(t, q.user.id, q.body, true));
+  post('temple-access', (t, q) => business.link(t, q.user.id, q.body));
+  post('progress', (t, q) => business.perform(t, q.user.id, q.body));
+  admin('progress', only, (t, q) => business.perform(t, q.user.id, q.body, true));
+  post('business-profile', async (t, q) => {
+    const {
+      role: k,
+      name,
+      description,
+    } = z.object({ role, name: text(120), description: text(500) }).parse(q.body);
+    const g = await check(t, q.user.id, k);
+    await log(t, q.user.id, 'PROFILE', k, 'Updated business information.');
+    return t.sgvRoleGrant.update({
+      where: { id: g.id },
+      data: { profile: { ...g.profile, businessName: name, description }, revision: { increment: 1 } },
+    });
+  });
+  const upgrade = () => {
+    throw fail(409, 'Update the app to use the new business editor.');
+  };
+  post('listings', upgrade);
+  post('listings/:id', upgrade);
+  post('tasks/:id', (t, q) => business.perform(t, q.user.id, { ...q.body, taskId: q.params.id }));
   post('room/:id', async (t, q) => {
     const roomId = id.parse(q.params.id);
     const l = await t.sgvRoomLink.findUnique({ where: { roomId } });
@@ -247,10 +282,8 @@ module.exports = (r, db) => {
     }),
   );
   admin('decision', only, (t, q) => decide(t, q.user.id, q.body));
-  admin('listing/:id', only, (t, q) =>
-    listings.action(t, q.user.id, id.parse(q.params.id), q.body, true),
-  );
-  admin('edit', only, (t, q) => listings.save(t, q.user.id, q.body, true));
+  admin('listing/:id', only, upgrade);
+  admin('edit', only, upgrade);
   admin('assign/:id', only, (t, q) => duties.assign(t, q.user.id, id.parse(q.params.id), q.body));
   admin('temple', sites, async (t, q) => {
     const data = z.object({ templeId: id, timings: text(), seva: text(1800) }).parse(q.body);

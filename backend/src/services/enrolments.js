@@ -103,8 +103,22 @@ async function enrich(db, rows) {
     const g = providers.find((x) => x.role === t.role && x.userId === t.userId);
     const pay = payments.find((x) => x.serviceRequestId === r.id && x.userId === r.userId);
     const course = listings.find((x) => x.id === t.listingId)?.published;
+    const joined =
+      g &&
+      t.state === 'CONFIRMED' &&
+      r.status === 'CONFIRMED' &&
+      (!Number(t.info.fee) || pay?.status === 'CAPTURED');
+    const batch = course?.batches?.find((b) => b.name === t.batch);
     return {
       ...r,
+      ...(joined
+        ? {
+            meetingUrl: batch?.meetingUrl || course?.meetingUrl,
+            joiningInstructions: batch?.instructions,
+            contactEmail: course?.contactEmail,
+            announcement: course?.announcement,
+          }
+        : {}),
       partner: g?.profile.name,
       providerRole: t.role,
       batch: t.batch,

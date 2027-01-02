@@ -9,7 +9,13 @@ const log = (db, actorId, action, reference, message, userId = null) =>
   db.sgvActivity.create({ data: { actorId, userId, action, reference, message } });
 const grant = (db, userId, role) =>
   db.sgvRoleGrant.findUnique({ where: { userId_role: { userId, role } } });
-const models = { PUROHITH: 'pooja', SELLER: 'product', TEACHER: 'course' };
+const models = {
+  EVENT: 'communityEvent',
+  VASTU: 'service',
+  PUROHITH: 'pooja',
+  SELLER: 'product',
+  TEACHER: 'course',
+};
 async function check(db, userId, key, scope) {
   const g = await grant(db, userId, role.parse(key));
   if (
@@ -70,6 +76,8 @@ async function apply(db, user, body) {
     .strict()
     .parse(body);
   const { role: key, profile: p } = input;
+  if (['TEMPLE', 'LODGE'].includes(key) && !input.certificate)
+    throw fail(400, 'Attach proof of representation or property ownership.');
   if (key !== 'LODGE' && (p.propertyName || p.propertyAddress || p.propertyRooms))
     throw fail(400, 'Only owners can submit property details.');
   if (key !== 'PUROHITH' && p.panditId) throw fail(400, 'Only a Purohith can link a Pandit ID.');
@@ -162,7 +170,7 @@ async function decide(db, actor, body) {
     .object({
       userId: id,
       role,
-      state: z.enum(['APPROVED', 'DECLINED', 'CHANGES', 'REVOKED']),
+      state: z.enum(['APPROVED', 'DECLINED', 'CHANGES', 'REVOKED', 'SUSPENDED']),
       revision: z.number().int().nonnegative(),
       scopes: z.array(id).max(100).default([]),
       note: z.string().trim().max(650).default(''),
@@ -185,16 +193,24 @@ async function decide(db, actor, body) {
     delete p.propertyRooms;
   }
   if (ok && !checked) throw fail(400, 'Confirm identity, bank details and qualifications first.');
-  if (!ok && (!note || !old || old.state !== (state === 'REVOKED' ? 'APPROVED' : 'PENDING')))
+  if (
+    !ok &&
+    (!note ||
+      !old ||
+      !(
+        (state === 'REVOKED' && ['APPROVED', 'SUSPENDED'].includes(old.state)) ||
+        (state === 'SUSPENDED' && old.state === 'APPROVED') ||
+        (['CHANGES', 'DECLINED'].includes(state) && old.state === 'PENDING')
+      ))
+  )
     throw fail(409, 'Check the current state and enter a reason.');
   const scoped = ['TEMPLE', 'LODGE', 'PUROHITH'].includes(key);
   if (
     ok &&
     scoped &&
-    (!scopes.length ||
-      (await db[key === 'LODGE' ? 'sgvFacility' : 'temple'].count({
-        where: { id: { in: scopes }, active: true },
-      })) !== scopes.length)
+    (await db[key === 'LODGE' ? 'sgvFacility' : 'temple'].count({
+      where: { id: { in: scopes }, active: true },
+    })) !== scopes.length
   )
     throw fail(400, 'Choose active locations.');
   if (key === 'LODGE' && ok) {
@@ -253,10 +269,21 @@ async function decide(db, actor, body) {
     )
       .filter((l) => !ok || (key === 'PUROHITH' && !scopes.includes(l.published.templeId)))
       .map((l) => l.publicId);
-    if (ids.length)
+    if (ids.length) {
       await db[models[key]].updateMany({ where: { id: { in: ids } }, data: { active: false } });
+      await db.sgvPartnerListing.updateMany({
+        where: { userId, role: key, publicId: { in: ids }, state: { notIn: ['ARCHIVED', 'HIDDEN'] } },
+        data: { state: 'HIDDEN', revision: { increment: 1 } },
+      });
+    }
   }
-  const data = { state, scopes: scoped && ok ? scopes : [], verifiedBy: actor, note, panditId: link };
+  const data = {
+    state,
+    scopes: scoped && ok ? scopes : state === 'SUSPENDED' ? old.scopes : [],
+    verifiedBy: actor,
+    note,
+    panditId: link,
+  };
   const result = await db.sgvRoleGrant.upsert({
     where: { userId_role: { userId, role: key } },
     create: { userId, role: key, profile: p, verificationId: source.verificationId, ...data },

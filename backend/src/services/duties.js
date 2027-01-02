@@ -18,7 +18,7 @@ const closed = ['CANCELLED', 'COMPLETED', 'DISPATCHED', 'CHECKED_OUT', 'DELIVERE
 const lookup = (db, role, publicId) =>
   db.sgvPartnerListing.findUnique({
     where: { role_publicId: { role, publicId } },
-    select: { id: true, state: true, userId: true, published: true },
+    select: { id: true, publicId: true, state: true, userId: true, published: true },
   });
 async function duty(db, kind, row, role, info, extra = {}, silent = false) {
   const d = await db.sgvDuty.create({
@@ -33,13 +33,14 @@ async function validatePooja(db, f) {
   if (l) {
     const g = await check(db, l.userId, 'PUROHITH', f.templeId);
     if (
-      l.state === 'ARCHIVED' ||
+      ['ARCHIVED', 'HIDDEN'].includes(l.state) ||
       l.published.templeId !== f.templeId ||
       !l.published.slots.includes(f.scheduledAt.toISOString()) ||
       (f.panditId && f.panditId !== g.panditId)
     )
       throw fail(409, 'Select a published temple, priest and time.');
     f.panditId = g.panditId;
+    return l.published.capacity || 1;
   } else if (f.panditId) {
     const g = await db.sgvRoleGrant.findUnique({ where: { panditId: f.panditId } });
     if (g) await check(db, g.userId, 'PUROHITH', f.templeId);
@@ -61,13 +62,45 @@ async function pooja(db, row, p, silent = false) {
   );
   return row;
 }
-async function rooms(db, rows) {
+async function rooms(db, rows, dates) {
+  if (dates && +dates.checkOut - +dates.checkIn > 366 * 86400000)
+    throw fail(400, 'Maximum stay is one year.');
+  const meta = await db.sgvPartnerListing.findMany({
+    where: { role: 'ROOM', publicId: { in: rows.map((r) => r.id) } },
+    select: { publicId: true, published: true },
+  });
+  const owners = await db.sgvRoleGrant.findMany({
+    where: { role: 'LODGE' },
+    select: { scopes: true, state: true },
+  });
+
   const links = await db.sgvRoomLink.findMany({ where: { roomId: { in: rows.map((r) => r.id) } } });
   const places = await db.sgvFacility.findMany({ where: { active: true } });
   return rows.flatMap((r) => {
     const link = links.find((l) => l.roomId === r.id);
     if (!link) return [r];
     const f = places.find((p) => p.id === link.facilityId && p.templeId === r.templeId);
+    if (
+      !f ||
+      (owners.some((g) => g.scopes.includes(f.id)) &&
+        !owners.some((g) => g.state === 'APPROVED' && g.scopes.includes(f.id)))
+    )
+      return [];
+    const info = meta.find((l) => l.publicId === r.id)?.published;
+    if (info) {
+      r.imageUrl = info.imageUrl;
+      if (dates) {
+        let total = 0;
+        for (let i = +dates.checkIn; i < +dates.checkOut; i += 86400000) {
+          const day = new Date(i).toISOString().slice(0, 10);
+          if (info.blocks?.includes(day)) return [];
+          total += Math.round(
+            Number(info.rates?.find((x) => x.night === day)?.price ?? r.pricePerNight) * 100,
+          );
+        }
+        r.stayTotal = total / 100;
+      }
+    }
     return f && link.readiness !== 'BLOCKED' ? [{ ...r, lodge: f.name, lodgeAddress: f.address }] : [];
   });
 }
@@ -117,7 +150,7 @@ async function service(db, data, input, existing = false) {
     courseInfo = { courseId: publicId, fee: Number(course.fee || 0) };
     listing = await lookup(db, role, publicId);
     if (listing) {
-      if (listing.state === 'ARCHIVED') throw fail(409, 'Course closed.');
+      if (['ARCHIVED', 'HIDDEN'].includes(listing.state)) throw fail(409, 'Course closed.');
       await check(db, listing.userId, role);
       const b = listing.published.batches.find((b) => b.name === input.batch);
       if (!b) throw fail(400, 'Select a valid batch.');
@@ -140,6 +173,59 @@ async function service(db, data, input, existing = false) {
         throw fail(409, 'Already requested this batch.');
     }
   }
+  const offer = role === 'EVENT' ? input.eventId : role === 'VASTU' ? input.serviceId : null;
+  if (!existing && offer != null) {
+    listing = await lookup(db, role, id.parse(offer));
+    if (
+      !listing ||
+      !require('./business').listed(listing) ||
+      !(await db[role === 'EVENT' ? 'communityEvent' : 'service'].findFirst({
+        where: { id: id.parse(offer), active: true },
+      }))
+    )
+      throw fail(409, 'Offering closed.');
+    const provider = await check(db, listing.userId, role);
+    if (input.providerId != null && id.parse(input.providerId) !== provider.id)
+      throw fail(409, 'Select the published provider.');
+    userId = listing.userId;
+    const d = listing.published;
+    data.title = d.name;
+    const where = { listingId: listing.id, state: { notIn: ['DECLINED', 'CANCELLED'] } };
+    courseInfo.fee = d.price;
+    if (role === 'EVENT') {
+      if (Date.parse(d.deadline) < Date.now() || (await db.sgvDuty.count({ where })) >= d.capacity)
+        throw fail(409, 'Registration closed or event full.');
+      if (await db.sgvDuty.findFirst({ where: { ...where, customerId: data.userId } }))
+        throw fail(409, 'Already registered.');
+      data.scheduledAt = new Date(d.startsAt);
+      data.place = d.venue;
+      batch = input.ticket || 'Standard';
+      if (batch !== 'Standard') {
+        const choice = d.tickets?.find((x) => x.name === batch);
+        if (!choice) throw fail(400, 'Invalid ticket.');
+        courseInfo.fee = choice.price;
+      }
+    } else {
+      if (
+        !data.scheduledAt ||
+        data.scheduledAt <= new Date() ||
+        !d.slots.includes(data.scheduledAt.toISOString())
+      )
+        throw fail(409, 'Select a future published slot.');
+      const open = await db.sgvDuty.findMany({
+        where: { role, userId, state: { in: ['PENDING', 'AWAITING_PAYMENT', 'CONFIRMED'] } },
+      });
+      if (
+        open.some(
+          (t) =>
+            Date.parse(t.info.when) < +data.scheduledAt + d.duration * 60000 &&
+            Date.parse(t.info.when) + (t.info.duration || 30) * 60000 > +data.scheduledAt,
+        )
+      )
+        throw fail(409, 'Consultant is already booked.');
+      courseInfo.duration = d.duration;
+    }
+  }
   if (role === 'PUROHITH' && data.panditId) {
     const g = await db.sgvRoleGrant.findUnique({ where: { panditId: data.panditId } });
     if (g && g.state === 'APPROVED') userId = g.userId;
@@ -150,7 +236,7 @@ async function service(db, data, input, existing = false) {
     if (!(await db.temple.findFirst({ where: { id: scopeId, active: true } })))
       throw fail(400, 'Unknown temple.');
   }
-  if (!existing && input.providerId != null) {
+  if (!existing && !listing && input.providerId != null) {
     if (!['VASTU', 'EVENT'].includes(role))
       throw fail(400, 'Choose a provider for an event or Vastu request.');
     const chosen = await db.sgvRoleGrant.findFirst({
@@ -200,7 +286,7 @@ async function order(db, row) {
     const l = await lookup(db, 'SELLER', i.productId);
     if (!l) continue;
     await check(db, l.userId, 'SELLER');
-    if (l.state === 'ARCHIVED') throw fail(409, 'Product unavailable.');
+    if (['ARCHIVED', 'HIDDEN'].includes(l.state)) throw fail(409, 'Product unavailable.');
     await duty(
       db,
       'ORDER',
@@ -394,7 +480,16 @@ async function update(db, actor, taskId, body) {
       await db.roomBooking.update({ where: { id: t.recordId }, data: { status: 'COMPLETED' } });
     }
   } else {
-    if (action === 'DECLINE' && t.state === 'PENDING') state = 'DECLINED';
+    if (action === 'DECLINE' && t.state === 'PENDING') {
+      if (
+        t.kind === 'POOJA' &&
+        (await db.payment.findFirst({
+          where: { poojaBookingId: t.recordId, status: { in: ['CREATED', 'AUTHORIZED', 'CAPTURED'] } },
+        }))
+      )
+        throw fail(409, 'Contact the office about this payment first.');
+      state = 'DECLINED';
+    }
     if (action === 'ACCEPT' && t.state === 'PENDING') {
       if (['VASTU', 'EVENT'].includes(t.role) && !message) throw fail(400, 'Confirm date and location.');
       if (t.role === 'TEACHER' && t.listingId) {
@@ -423,7 +518,11 @@ async function update(db, actor, taskId, body) {
       state &&
       state !== 'AWAITING_PAYMENT' &&
       state !== 'DECLINED' &&
-      (t.kind === 'SERVICE' || state === 'COMPLETED')
+      (t.kind === 'SERVICE' ||
+        state === 'COMPLETED' ||
+        (t.kind === 'POOJA' &&
+          state === 'CONFIRMED' &&
+          Number((await db.poojaBooking.findUnique({ where: { id: t.recordId } })).amount) === 0))
     )
       await db[source[t.kind]].update({ where: { id: t.recordId }, data: { status: state } });
   }

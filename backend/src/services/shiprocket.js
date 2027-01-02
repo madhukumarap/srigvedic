@@ -175,6 +175,15 @@ async function run(db, orderId, action, body) {
   // Only one process may issue a shipping write. A timeout never triggers an automatic AWB retry.
   const held = await db.$transaction(async (tx) => {
     const { row, c } = await read(tx, orderId);
+    if (action === 'create') {
+      const items = await tx.sgvDuty.findMany({ where: { kind: 'ORDER', recordId: orderId } });
+      if (
+        new Set(items.map((t) => t.userId)).size > 1 ||
+        items.some((t) => t.info.shipment) ||
+        (items.length && items.length !== row.items.length)
+      )
+        throw fail(409, 'This order has separate seller parcels. Use the seller shipment records.');
+    }
     if (c.actionUntil > new Date()) throw fail(409, 'Another shipping action is in progress.');
     if (action !== 'reconcile') ready(row, c);
     if (c.action && action !== 'reconcile' && !(action === 'create' && c.action === 'create'))

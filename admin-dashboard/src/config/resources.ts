@@ -698,28 +698,27 @@ export function permissions(
     delete: scope && flags.delete && superAdmin,
   };
 }
+// Business-first administration: admins can manage records, while providers
+// use their own approved-role workspaces in the Astro Pandith app.
 export const navGroups: { title: string; items: ResourceKey[] }[] = [
-  { title: 'Administration', items: ['users'] },
-  { title: 'Commerce', items: ['products', 'orders', 'shopOrders'] },
-  { title: 'Astrology & services', items: ['astrologers', 'consultations', 'serviceRequests'] },
-  {
-    title: 'Temple management',
-    items: ['temples', 'pandits', 'poojas', 'rooms', 'poojaBookings', 'roomBookings'],
-  },
-  { title: 'Learning & publishing', items: ['courses', 'publications'] },
-  {
-    title: 'Content & community',
-    items: ['services', 'events', 'panchanga', 'directoryLinks', 'communities', 'communityPosts'],
-  },
+  { title: 'People & access', items: ['users'] },
+  { title: 'Purohith & temples', items: ['temples', 'pandits', 'poojas', 'poojaBookings'] },
+  { title: 'Teachers & courses', items: ['courses'] },
+  { title: 'Sellers & orders', items: ['products', 'orders', 'shopOrders'] },
+  { title: 'Accommodation', items: ['rooms', 'roomBookings'] },
+  { title: 'Events, seva & services', items: ['events', 'services', 'serviceRequests', 'communities', 'communityPosts'] },
+  { title: 'Content', items: ['panchanga', 'publications', 'directoryLinks'] },
 ];
 export const overviewMetrics: { key: string; resource: ResourceKey; label: string }[] = [
   { key: 'users', resource: 'users', label: 'Registered users' },
-  { key: 'products', resource: 'products', label: 'Products' },
-  { key: 'orders', resource: 'orders', label: 'Orders' },
+  { key: 'temples', resource: 'temples', label: 'Temples' },
+  { key: 'poojas', resource: 'poojas', label: 'Poojas' },
   { key: 'poojaBookings', resource: 'poojaBookings', label: 'Pooja bookings' },
-  { key: 'roomBookings', resource: 'roomBookings', label: 'Room bookings' },
-  { key: 'astrologers', resource: 'astrologers', label: 'Astrologers' },
-  { key: 'consultations', resource: 'consultations', label: 'Consultations' },
-  { key: 'serviceRequests', resource: 'serviceRequests', label: 'Service requests' },
+  { key: 'courses', resource: 'courses', label: 'Courses' },
+  { key: 'products', resource: 'products', label: 'Products' },
   { key: 'shopOrders', resource: 'shopOrders', label: 'Shop orders' },
+  { key: 'rooms', resource: 'rooms', label: 'Rooms' },
+  { key: 'roomBookings', resource: 'roomBookings', label: 'Room bookings' },
+  { key: 'events', resource: 'events', label: 'Events' },
+  { key: 'serviceRequests', resource: 'serviceRequests', label: 'Service requests' },
 ];

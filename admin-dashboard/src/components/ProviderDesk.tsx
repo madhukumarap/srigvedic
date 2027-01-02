@@ -69,7 +69,7 @@ function Choices({ list }: { list: Row[] }) {
     </>
   );
 }
-function Review({
+export function Review({
   row: g,
   data,
   save,
@@ -240,7 +240,8 @@ function Review({
               </button>
             </>
           )}
-          {g.state === 'APPROVED' && (
+          {g.state === 'APPROVED' && <button value="SUSPENDED">Suspend role</button>}
+          {['APPROVED', 'SUSPENDED'].includes(g.state) && (
             <button className="danger" value="REVOKED">
               Revoke access
             </button>
@@ -852,7 +853,9 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
             {rows.slice(p * 25, p * 25 + 25).map((r, i) => (
               <tr key={i}>
                 {r.map((c, j) => (
-                  <td key={j} data-label={head[j]}>{c}</td>
+                  <td key={j} data-label={head[j]}>
+                    {c}
+                  </td>
                 ))}
               </tr>
             ))}

@@ -165,6 +165,16 @@ async function changeStatus(tx, key, id, status, canTransition, actor) {
     }))
   )
     throw fail(409, 'Review the payment and any refund before cancelling.');
+  if (['poojaBookings', 'roomBookings'].includes(key) && ['CONFIRMED', 'COMPLETED'].includes(status)) {
+    const row = await tx[model].findUnique({ where: { id } });
+    if (
+      Number(row.amount) > 0 &&
+      !(await tx.payment.findFirst({
+        where: { [payment]: id, userId: row.userId, status: 'CAPTURED', amount: row.amount },
+      }))
+    )
+      throw fail(409, 'Verify this booking payment before confirmation or completion.');
+  }
   if (key === 'consultations' && current.scheduledAt) {
     if (status === 'CONFIRMED' && current.scheduledAt <= new Date())
       throw fail(409, 'The appointment has already passed.');
@@ -216,12 +226,21 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
     )
       throw fail(400, 'Confirm the selected record ID.');
     const result = await db.$transaction(async (tx) => {
-      const partnerKey = { poojas: 'PUROHITH', courses: 'TEACHER', products: 'SELLER' }[key];
+      const partnerKey = {
+        poojas: 'PUROHITH',
+        courses: 'TEACHER',
+        products: 'SELLER',
+        temples: 'TEMPLE',
+        rooms: 'ROOM',
+        events: 'EVENT',
+        services: 'VASTU',
+        communities: 'COMMUNITY',
+      }[key];
       if (
         partnerKey &&
         (await tx.sgvPartnerListing.findFirst({ where: { role: partnerKey, publicId: id } }))
       )
-        throw fail(409, 'Use Service partners → Listings for this item.');
+        throw fail(409, 'Use the business dashboard for this item.');
       if (!removing) return trash.restore(tx, key, config, id, req.user);
       return trash.moveToTrash(tx, key, config, id, req.user, async () => {
         if (key === 'users') return changeUser(tx, id, req.user, { isActive: false });
@@ -283,15 +302,33 @@ function register(r, db, { auth, wrap, linkSchema, canTransition }) {
             }
             await trash.assertVisible(tx, key, id);
             if (
-              ['poojas', 'courses', 'products'].includes(key) &&
+              [
+                'poojas',
+                'courses',
+                'products',
+                'temples',
+                'rooms',
+                'events',
+                'services',
+                'communities',
+              ].includes(key) &&
               (await tx.sgvPartnerListing.findFirst({
                 where: {
-                  role: { poojas: 'PUROHITH', courses: 'TEACHER', products: 'SELLER' }[key],
+                  role: {
+                    poojas: 'PUROHITH',
+                    courses: 'TEACHER',
+                    products: 'SELLER',
+                    temples: 'TEMPLE',
+                    rooms: 'ROOM',
+                    events: 'EVENT',
+                    services: 'VASTU',
+                    communities: 'COMMUNITY',
+                  }[key],
                   publicId: id,
                 },
               }))
             )
-              throw fail(409, 'Use Service partners → Listings for partner-managed items.');
+              throw fail(409, 'Use the business dashboard for partner-managed items.');
             if (!flag) return changeStatus(tx, key, id, status, canTransition, req.user.id);
             if (key === 'users')
               return changeUser(tx, id, req.user, remove ? { isActive: false } : userEdit.parse(body));

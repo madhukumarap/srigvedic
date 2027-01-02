@@ -46,16 +46,22 @@ export default function Sidebar({
           {partners && (
             <button className="nav-link" onClick={partners}>
               <Users size={18} />
-              Service partners
+              Business dashboard
             </button>
           )}
           {navGroups
-            .filter((g) => g.items.some((key) => canView(key, user.role)))
+            .filter((g) =>
+              g.items.some(
+                (key) => canView(key, user.role) && !['astrologers', 'consultations'].includes(key),
+              ),
+            )
             .map((g) => (
               <div className="nav-group" key={g.title}>
                 <h2>{g.title}</h2>
                 {g.items
-                  .filter((key) => canView(key, user.role))
+                  .filter(
+                    (key) => canView(key, user.role) && !['astrologers', 'consultations'].includes(key),
+                  )
                   .map((key) => {
                     const config = resources[key],
                       Icon = config.icon;

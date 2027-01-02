@@ -1,0 +1,109 @@
+{
+  "files": [
+    {
+      "path": "SriGVedic/admin-dashboard/src/App.tsx",
+      "before": "96e50ca1aee51b6b1bde3468b2e870914356db53ad4ebe760aa64b415bbaab8f",
+      "after": "2902534bcf761c9802f71c19811b7e4d7a7c0bdaaeba1891895b49e29d658283"
+    },
+    {
+      "path": "SriGVedic/admin-dashboard/src/components/Business.tsx",
+      "before": null,
+      "after": "b794d7dda10e16d5eaa7a7194388751d5096142ff502245a28a8d011e99082e1"
+    },
+    {
+      "path": "SriGVedic/admin-dashboard/src/components/ProviderDesk.tsx",
+      "before": "7f37b8ad8a779475c6765466cfa5dea6b411f27dda23fc5616bfd632f0ae449f",
+      "after": "0e651fc981f64145f909c13268de113818a480e07a1b285a0d36159b8d1cae5c"
+    },
+    {
+      "path": "SriGVedic/admin-dashboard/src/components/Sidebar.tsx",
+      "before": "36c42dabbd37842eecd07355abbda72a85cf3e99c12c082ea06f61639fb18f37",
+      "after": "e437177757aff6f609dffc1c481071e49b3902ecf84336fb4ad04cc7817850a4"
+    },
+    {
+      "path": "SriGVedic/admin-dashboard/src/components/business.css",
+      "before": null,
+      "after": "d1a00629ed47cbf65020e23d1a417a169669cd7512875be559c91b8c0bcdf3a9"
+    },
+    {
+      "path": "SriGVedic/backend/src/routes/adminRecords.js",
+      "before": "0976ffa96b0ec2489bfdfd2caf38fdda36e57d926a87dd85a5ec7eca2be810f7",
+      "after": "a0672650de488438f573b7c5cd5ac615bc5fdf08f2105104b05b3563b4d68d2c"
+    },
+    {
+      "path": "SriGVedic/backend/src/routes/index.js",
+      "before": "2bd280de4d75a83a482ba6a6da3e60da3317d20c9040c1ecf87f69b66aa605bf",
+      "after": "c65de3c5ab0a786cbd57d8d03f6637d29dff80ad05a19aeb6e5f5b01792aa6c0"
+    },
+    {
+      "path": "SriGVedic/backend/src/routes/provider.js",
+      "before": "377d58cd755f87bcb84fc183f340edbe91a173ae259f4e6cc13ccc7cd4ccb0f5",
+      "after": "6ab9a1e00a622dd625aef44a15db79f2f6c3b82052f8c316608e4d844b63c707"
+    },
+    {
+      "path": "SriGVedic/backend/src/routes/reservations.js",
+      "before": "496a01c42c42adc3cb3b872c6cbab1638ee501f07931798302d9c52b52e43d3c",
+      "after": "3ada22bc5c46b3a00bb751442fbf68672aa41c346d6b8497cc73bc7214df5ace"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/adminDeletion.js",
+      "before": "34cc084a74fe3bbb3f525c91d1ac69ab4a9cd9e3a01e373c3db7777f2c3d71c0",
+      "after": "cba07d77a400c96f5400e8f15ca24d04e84524e289ebf386aac3cb85ab86ce71"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/business.js",
+      "before": null,
+      "after": "ee90e6a73867da6daf66f298320aacb58e3035aa758e2581b5d1600ce2a62183"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/businessForms.js",
+      "before": null,
+      "after": "f2e4b033b2cd6a7e6bd908e30f9b337b1c2b6c2b884e0d3be15f547b79db058a"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/duties.js",
+      "before": "515b7945d95c169d334a662dfbe9ad81693e08f176689513dceae8f884989368",
+      "after": "0bf262aa63d78ca2bf9cb123202fb0be1b3b2e025dbcd068984802a7a44980e0"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/enrolments.js",
+      "before": "b0d1220060f848276778870ea35d760d93598c476e3b2e660fd6a4a0da0485a5",
+      "after": "667074f71e3263714c1fcd2ae3bb00f9ed182c0328550474767a74af6a00c8bd"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/partnerListings.js",
+      "before": "b8a836b7658af32f32ca354044d2f7c46e0b1622ec91fdf8824ba42d66756f1b",
+      "after": "96f8bfcd7a90f8679c2adc78d351ba8bad0b7ee6dd0c4ffeb1922439dd7f657c"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/roles.js",
+      "before": "e5ff1460b5ec12ebf3f1af9320f9f07166c00004bd8a09c9f37d1037a2ec1aa6",
+      "after": "8526b95314833d8b5a1f7b82ac1983ff41b2a706eeb77e108b8b9a7babc4d619"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/shiprocket.js",
+      "before": "44f513943baa518315fdd0a78f994fd77340bc899bb74592956007936bfbfc5f",
+      "after": "966e107b9b1689acbaf4ac8e907f7c3c7aba90c2bc79ade447b54fb216b87fc5"
+    },
+    {
+      "path": "SriGVedic/backend/src/services/shop.js",
+      "before": "e7b73c227426ef425c658fb4a0f56c8b2e1a3133f3dbd7a28267f3afb09a80c0",
+      "after": "a04beea53c90110ad8297fc257ad49fd2290ab98a1c2c901241fea24adcb7cbe"
+    },
+    {
+      "path": "AstroPandithAstrologer/lib/screens/sgv_roles.dart",
+      "before": "b9d9ae0aabf1c805d9263187a7589c11cfc924601832e817398e13fecc925a9c",
+      "after": "8486b3f3f83276e59bee58241a2936d9a926bd9bdceae7eb0850ced530158b16"
+    },
+    {
+      "path": "AstroPandithAstrologer/lib/screens/sgv_work.dart",
+      "before": "513754da7e847cd868762dedf765206c4f90ee2252f4dfa676cdfb6841099da3",
+      "after": "b0f06aac0379798d9da812239f2cdc0be686988af0dd2376ab1881e4bfa44c05"
+    },
+    {
+      "path": "AstroPandithAstrologer/lib/views/auth/login_screen.dart",
+      "before": "388480f625652bd26642e013040249de62577ce0e326e4f2d1b368e0f3c3eed3",
+      "after": "5e297d4fa1bcf604fbcd542696d3ad648e27d6b06409ab2d781fbdd10aaadfef"
+    }
+  ]
+}

@@ -5,7 +5,16 @@ const linked = () =>
 // Prisma relations may be nullable or configured to cascade. Refuse either kind of
 // linked delete, and also check references stored outside database foreign keys.
 async function checkPermanentDelete(tx, model, id, flag) {
-  const role = { course: 'TEACHER', pooja: 'PUROHITH', product: 'SELLER' }[model];
+  const role = {
+    course: 'TEACHER',
+    pooja: 'PUROHITH',
+    product: 'SELLER',
+    temple: 'TEMPLE',
+    templeRoom: 'ROOM',
+    communityEvent: 'EVENT',
+    service: 'VASTU',
+    sgvCommunity: 'COMMUNITY',
+  }[model];
   if (role && (await tx.sgvPartnerListing.findFirst({ where: { publicId: id, role } }))) throw linked();
   if (model === 'pandit' && (await tx.sgvRoleGrant.findFirst({ where: { panditId: id } })))
     throw linked();

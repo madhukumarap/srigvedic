@@ -39,7 +39,7 @@ router.get('/home', async (req, res, next) => {
         'vastu',
       ],
       products: await require('../services/partnerListings').enrich(prisma, products, 'SELLER'),
-      events,
+      events: await require('../services/partnerListings').enrich(prisma, events, 'EVENT'),
       panchanga: panchanga ? { ...panchanga, rahuKalam: panchanga.rahukala } : null,
     });
   } catch (e) {
@@ -52,13 +52,17 @@ const list =
     try {
       let rows = await model.findMany({ where, orderBy: { id: 'desc' } });
       const key =
-        model === prisma.product
-          ? 'SELLER'
-          : model === prisma.course
-            ? 'TEACHER'
-            : model === prisma.pooja
-              ? 'PUROHITH'
-              : null;
+        model === prisma.communityEvent
+          ? 'EVENT'
+          : model === prisma.service
+            ? 'VASTU'
+            : model === prisma.product
+              ? 'SELLER'
+              : model === prisma.course
+                ? 'TEACHER'
+                : model === prisma.pooja
+                  ? 'PUROHITH'
+                  : null;
       if (key) rows = await require('../services/partnerListings').enrich(prisma, rows, key);
       if (model === prisma.temple) {
         const times = await prisma.sgvTempleInfo.findMany();
