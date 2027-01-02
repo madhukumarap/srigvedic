@@ -307,11 +307,14 @@ function createSgvRouter(db = require('../lib/prisma')) {
     customer,
     wrap(async (req, res) =>
       res.json(
-        await db.sgvServiceRequest.findMany({
-          where: { userId: req.user.id },
-          orderBy: { id: 'desc' },
-          take: 200,
-        }),
+        await require('../services/enrolments').enrich(
+          db,
+          await db.sgvServiceRequest.findMany({
+            where: { userId: req.user.id },
+            orderBy: { id: 'desc' },
+            take: 200,
+          }),
+        ),
       ),
     ),
   );
@@ -321,6 +324,11 @@ function createSgvRouter(db = require('../lib/prisma')) {
     customer,
     wrap(async (req, res) => {
       await require('../services/roles').tx(db, async (t) => {
+        const own = await t.sgvServiceRequest.findFirst({
+          where: { id: id.parse(req.params.id), userId: req.user.id },
+        });
+        if (!own) throw fail(404, 'Unknown request.');
+        await require('../services/enrolments').protect(t, own.id, 'CANCELLED');
         const changed = await t.sgvServiceRequest.updateMany({
           where: { id: id.parse(req.params.id), userId: req.user.id, status: 'PENDING' },
           data: { status: 'CANCELLED' },

@@ -10,6 +10,12 @@ secret(); // Validate JWT signing config at startup.
 if (process.env.NODE_ENV === 'production' && process.env.OTP_DEV_MODE === 'true') {
   throw new Error('OTP_DEV_MODE cannot be enabled in production');
 }
+// Both Nginx prefix modes share the same authentication and rate limits.
+app.use((req, res, next) => {
+  if (/^\/srigvedicapi\/api\/v1(?:\/|\?|$)/i.test(req.url))
+    req.url = req.url.slice('/srigvedicapi'.length);
+  next();
+});
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',').map((s) => s.trim()) || true }));
 app.use(
@@ -49,19 +55,17 @@ app.use((err, req, res, next) => {
           ? 404
           : 500);
   if (status >= 500) console.error('[API ERROR]', { name: err.name, code: err.code });
-  res
-    .status(status)
-    .json({
-      message: err.httpStatus
-        ? err.message
-        : status === 404
-          ? 'Record not found'
-          : status === 400
-            ? 'Validation failed'
-            : status === 409
-              ? 'Conflict. Please refresh and try again.'
-              : 'Internal server error',
-    });
+  res.status(status).json({
+    message: err.httpStatus
+      ? err.message
+      : status === 404
+        ? 'Record not found'
+        : status === 400
+          ? 'Validation failed'
+          : status === 409
+            ? 'Conflict. Please refresh and try again.'
+            : 'Internal server error',
+  });
 });
 const port = process.env.PORT || 4000;
 if (require.main === module)

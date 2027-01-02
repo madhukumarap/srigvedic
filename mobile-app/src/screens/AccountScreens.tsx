@@ -383,9 +383,11 @@ export function ActivityScreen() {
                   ? tr('Pooja', 'ಪೂಜೆ')
                   : p.roomBookingId
                     ? tr('Room', 'ಕೊಠಡಿ')
-                    : tr('Payment', 'ಪಾವತಿ')}{' '}
-                #{String(p.poojaBookingId || p.roomBookingId || p.id)} · {money(p.amount)} ·{' '}
-                {String(p.status)}
+                    : p.serviceRequestId
+                      ? tr('Service request', 'ಸೇವಾ ವಿನಂತಿ')
+                      : tr('Payment', 'ಪಾವತಿ')}{' '}
+                #{String(p.poojaBookingId || p.roomBookingId || p.serviceRequestId || p.id)} ·{' '}
+                {money(p.amount)} · {String(p.status)}
               </Text>
               <Text style={s.small}>
                 {new Date(String(p.createdAt)).toLocaleString()} · {String(p.providerPaymentId || '')}

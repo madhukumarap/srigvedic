@@ -76,10 +76,11 @@ async function validate(db, g, input) {
   return d;
 }
 async function save(db, actor, body, admin = false) {
-  const { role, listingId, revision, draft, photo } = z
+  const { role, listingId, revision, draft, photo, partnerId } = z
     .object({
       role: z.enum(Object.keys(forms)),
       listingId: id.optional(),
+      ...(admin ? { partnerId: id.optional() } : {}),
       revision: z.number().int().default(0),
       draft: z.record(z.unknown()),
       photo: text(437000).optional(),
@@ -92,7 +93,7 @@ async function save(db, actor, body, admin = false) {
         select,
       })
     : null;
-  if (!old && (admin || listingId)) throw fail(404, 'Listing not found.');
+  if (!old && ((admin && !partnerId) || listingId)) throw fail(404, 'Listing not found.');
   if (
     old &&
     (old.revision !== revision ||
@@ -101,7 +102,8 @@ async function save(db, actor, body, admin = false) {
       ))
   )
     throw fail(409, 'Refresh the listing before editing.');
-  const userId = old?.userId ?? actor;
+  if (old && partnerId && old.userId !== partnerId) throw fail(409, 'Cannot change a published owner.');
+  const userId = old?.userId ?? (admin ? partnerId : actor);
   const g = await check(db, userId, role);
   const data = { draft: await validate(db, g, draft), state: admin ? 'REVIEW' : 'DRAFT', note: null };
   if (role === 'SELLER' && photo) data.photo = await prepare(photo);
@@ -123,7 +125,9 @@ async function action(db, actor, listingId, body, admin) {
   const { action, revision, note } = z
     .object({
       action: z.enum(
-        admin ? ['APPROVE', 'RETURN', 'ARCHIVE', 'KEEP'] : ['SUBMIT', 'DELETE', 'REMOVE', 'DISCARD'],
+        admin
+          ? ['APPROVE', 'RETURN', 'ARCHIVE', 'KEEP', 'DELETE']
+          : ['SUBMIT', 'DELETE', 'REMOVE', 'DISCARD'],
       ),
       revision: id,
       note: z.string().trim().max(500).default(''),
@@ -140,7 +144,7 @@ async function action(db, actor, listingId, body, admin) {
   const g = !admin || action === 'APPROVE' ? await check(db, userId, role) : null;
   const data = { revision: { increment: 1 }, note },
     editable = ['CHANGES', 'DRAFT'].includes(state);
-  if (action === 'DELETE' && editable && !publicId) {
+  if (action === 'DELETE' && (editable || (admin && state === 'REVIEW')) && !publicId) {
     await db.sgvPartnerListing.delete({ where: { id: listingId } });
     await log(db, actor, 'DELETE', 'Draft #' + listingId, l.draft.name);
     return { deleted: true };
@@ -151,6 +155,13 @@ async function action(db, actor, listingId, body, admin) {
   else if (action === 'REMOVE' && state === 'LIVE') data.state = 'REMOVAL';
   else if (action === 'KEEP' && state === 'REMOVAL') data.state = 'LIVE';
   else if (action === 'ARCHIVE' && publicId && state !== 'ARCHIVED') {
+    if (
+      role === 'TEACHER' &&
+      (await db.sgvDuty.findFirst({
+        where: { listingId, state: { in: ['AWAITING_PAYMENT', 'PENDING', 'CONFIRMED'] } },
+      }))
+    )
+      throw fail(409, 'Resolve all open enrolments first.');
     await model.update({ where: { id: publicId }, data: { active: false } });
     data.state = 'ARCHIVED';
   } else if (action === 'APPROVE' && state === 'REVIEW') {
@@ -169,11 +180,15 @@ async function action(db, actor, listingId, body, admin) {
       Object.assign(patch, { name: d.name, durationMinutes: d.duration, price: d.price });
     } else if (role === 'TEACHER') {
       const rows = await db.sgvDuty.findMany({
-        where: { listingId, state: { in: ['PENDING', 'CONFIRMED'] } },
+        where: { listingId, state: { in: ['PENDING', 'CONFIRMED', 'AWAITING_PAYMENT'] } },
       });
       for (const r of rows) {
         const b = d.batches.find((b) => b.name === r.batch);
-        if (!b || rows.filter((a) => a.batch === r.batch && a.state === 'CONFIRMED').length > b.capacity)
+        if (
+          !b ||
+          rows.filter((a) => a.batch === r.batch && ['CONFIRMED', 'AWAITING_PAYMENT'].includes(a.state))
+            .length > b.capacity
+        )
           throw fail(409, 'Preserve existing batches and enrolments.');
         await log(db, actor, 'CLASS_UPDATE', d.name, b.name + ' • ' + b.schedule, r.customerId);
       }
@@ -260,6 +275,12 @@ async function enrich(db, rows, role) {
         ),
       });
     }
+    Object.assign(row, {
+      providedBy: g.profile.name,
+      experienceYears: g.profile.experience,
+      providerCity: g.profile.city,
+      providerLanguages: g.profile.languages,
+    });
     if (role === 'TEACHER')
       Object.assign(row, {
         teacher: g.profile.name,

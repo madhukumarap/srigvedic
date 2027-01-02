@@ -100,6 +100,21 @@ export function DetailsScreen({
     [tr('Instructions', 'ಸೂಚನೆಗಳು'), item.instructions],
     [tr('Timings', 'ಸಮಯ'), item.timings],
     [tr('Seva', 'ಸೇವೆ'), item.seva],
+    [tr('Provider', 'ಸೇವಾದಾರರು'), item.teacher || item.panditName ? null : item.providedBy],
+    [
+      tr('Experience', 'ಅನುಭವ'),
+      item.experienceYears == null ? null : String(item.experienceYears) + ' ' + tr('years', 'ವರ್ಷಗಳು'),
+    ],
+    [tr('City', 'ನಗರ'), item.providerCity],
+    [tr('Languages', 'ಭಾಷೆಗಳು'), item.providerLanguages],
+    [
+      tr('Course fee', 'ಕೋರ್ಸ್ ಶುಲ್ಕ'),
+      module === 'courses' && item.fee != null
+        ? Number(item.fee) > 0
+          ? '₹' + String(item.fee) + ' · ' + tr('Pay after acceptance', 'ಅನುಮೋದನೆಯ ನಂತರ ಪಾವತಿಸಿ')
+          : tr('Free', 'ಉಚಿತ')
+        : null,
+    ],
     [tr('Teacher', 'ಶಿಕ್ಷಕರು'), item.teacher],
     [tr('Language', 'ಭಾಷೆ'), item.language],
     [tr('Class mode', 'ತರಗತಿಯ ವಿಧಾನ'), item.mode],

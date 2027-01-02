@@ -1,8 +1,9 @@
-import { LayoutDashboard, LogOut, X } from 'lucide-react';
+import { Users, LayoutDashboard, LogOut, X } from 'lucide-react';
 import { navGroups, resources, canView, type PageKey, type AdminUser } from '../config/resources';
 import { humanize } from '../lib/format';
 export default function Sidebar({
   active,
+  partners,
   onSelect,
   onLogout,
   user,
@@ -10,6 +11,7 @@ export default function Sidebar({
   onClose,
 }: {
   active: PageKey;
+  partners?: () => void;
   onSelect: (key: PageKey) => void;
   onLogout: () => void;
   user: AdminUser;
@@ -41,6 +43,12 @@ export default function Sidebar({
             <LayoutDashboard size={19} />
             Overview
           </button>
+          {partners && (
+            <button className="nav-link" onClick={partners}>
+              <Users size={18} />
+              Service partners
+            </button>
+          )}
           {navGroups
             .filter((g) => g.items.some((key) => canView(key, user.role)))
             .map((g) => (

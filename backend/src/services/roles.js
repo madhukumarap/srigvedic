@@ -31,6 +31,9 @@ const profile = z
     experience: z.coerce.number().int().min(0).max(80),
     qualifications: text(750),
     panditId: id.optional(),
+    propertyName: text(160).optional(),
+    propertyAddress: text(500).optional(),
+    propertyRooms: id.max(10000).optional(),
   })
   .strict();
 const payout = z
@@ -67,6 +70,8 @@ async function apply(db, user, body) {
     .strict()
     .parse(body);
   const { role: key, profile: p } = input;
+  if (key !== 'LODGE' && (p.propertyName || p.propertyAddress || p.propertyRooms))
+    throw fail(400, 'Only owners can submit property details.');
   if (key !== 'PUROHITH' && p.panditId) throw fail(400, 'Only a Purohith can link a Pandit ID.');
   const userId = user.id;
   const existing = await grant(db, userId, key);
@@ -173,7 +178,12 @@ async function decide(db, actor, body) {
   if (!source || !owner) throw fail(409, 'Direct assignment requires a verified Sri G Vedic partner.');
   const ok = state === 'APPROVED',
     p = { ...source.profile };
-  if (!old) delete p.panditId;
+  if (!old) {
+    delete p.panditId;
+    delete p.propertyName;
+    delete p.propertyAddress;
+    delete p.propertyRooms;
+  }
   if (ok && !checked) throw fail(400, 'Confirm identity, bank details and qualifications first.');
   if (!ok && (!note || !old || old.state !== (state === 'REVOKED' ? 'APPROVED' : 'PENDING')))
     throw fail(409, 'Check the current state and enter a reason.');
@@ -187,6 +197,14 @@ async function decide(db, actor, body) {
       })) !== scopes.length)
   )
     throw fail(400, 'Choose active locations.');
+  if (key === 'LODGE' && ok) {
+    const others = await db.sgvRoleGrant.findMany({
+      where: { role: 'LODGE', state: 'APPROVED', userId: { not: userId } },
+      select: { scopes: true },
+    });
+    if (others.some((g) => g.scopes.some((i) => scopes.includes(i))))
+      throw fail(409, 'Remove the previous property assignment before transferring ownership.');
+  }
   let link = old?.panditId ?? null;
   if (ok && key === 'PUROHITH') {
     if ((link && panditId && link !== panditId) || (p.panditId && p.panditId !== (link || panditId)))
@@ -244,6 +262,20 @@ async function decide(db, actor, body) {
     create: { userId, role: key, profile: p, verificationId: source.verificationId, ...data },
     update: { ...data, revision: { increment: 1 } },
   });
+  if (key === 'LODGE') {
+    const lost = (old?.scopes || []).filter((i) => !data.scopes.includes(i));
+    const open = { kind: 'ROOM', state: { in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] } };
+    if (lost.length)
+      await db.sgvDuty.updateMany({
+        where: { ...open, userId, scopeId: { in: lost } },
+        data: { userId: null },
+      });
+    if (ok)
+      await db.sgvDuty.updateMany({
+        where: { ...open, userId: null, scopeId: { in: scopes } },
+        data: { userId },
+      });
+  }
   if (ok && key === 'PUROHITH') {
     const ids = (
       await db.poojaBooking.findMany({
@@ -259,4 +291,4 @@ async function decide(db, actor, body) {
   await log(db, actor, state, key, 'Role ' + state.toLowerCase() + '. ' + note, userId);
   return result;
 }
-module.exports = { role, id, text, fail, tx, log, grant, check, apply, decide, proof, models };
+module.exports = { profile, role, id, text, fail, tx, log, grant, check, apply, decide, proof, models };

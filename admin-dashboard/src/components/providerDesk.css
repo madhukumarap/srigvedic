@@ -145,3 +145,621 @@
   font-size: 27px;
   color: #195b52;
 }
+
+/* Partner management shares the admin session but keeps separate layout controls. */
+.providerDesk.sg-shell {
+  --fg: #213934;
+  --line: #e2e6df;
+  --accent: #135846;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: #f6f7f3;
+  color: var(--fg);
+  font-size: 14px;
+}
+.sg-shell button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+  color: #22584c;
+  padding: 9px 13px;
+  border: 1px solid #d7dfd9;
+  border-radius: 8px;
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 1.35;
+  white-space: normal;
+}
+.sg-shell button:hover,
+.sg-shell button[aria-pressed='false']:hover {
+  background: #e6f2eb;
+  color: #185747;
+  border-color: #bdd2c7;
+}
+.sg-shell button.sg-main,
+.sg-shell button[aria-pressed='true'],
+.sg-shell button[value='APPROVED'] {
+  background: #135846;
+  color: white;
+  border-color: #135846;
+}
+.sg-shell button.danger {
+  background: #fff4f0;
+  border-color: #edc8c0;
+  color: #993524;
+}
+.sg-shell button:focus-visible {
+  outline: 3px solid #c38b48;
+  outline-offset: 2px;
+}
+.sg-shell > aside {
+  background: #143b34;
+  color: #e8f6ec;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 22px 14px;
+  overflow: auto;
+}
+.sg-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 24px;
+  border-bottom: 1px solid #ffffff24;
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.sg-brand svg {
+  color: #e3b174;
+}
+.sg-shell small {
+  display: block;
+  color: #64756f;
+  font-size: 12px;
+  margin-top: 4px;
+  letter-spacing: 0;
+  line-height: 1.5;
+  font-weight: 450;
+}
+.sg-brand small {
+  color: #c5d6cf;
+  font-size: 12px;
+}
+.sg-shell > aside nav {
+  flex: 1;
+}
+.sg-shell > aside button {
+  color: #e7efe9;
+  background: none;
+  border: 0;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 12px 11px;
+  margin: 2px 0;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sg-shell > aside button:hover,
+.sg-shell > aside button.current {
+  background: #ffffff17;
+  color: white;
+}
+.sg-shell > aside button.current {
+  box-shadow: inset 3px 0 #e2b479;
+}
+.sg-shell > aside h4 {
+  font-size: 10px;
+  color: #9cbcb1;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  margin: 29px 11px 9px;
+}
+.sg-shell em {
+  font-size: 11px;
+  font-weight: 650;
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 7px;
+  min-width: 23px;
+  border-radius: 7px;
+  background: #f1f3ef;
+  color: var(--accent);
+  margin-left: auto;
+}
+.sg-shell > aside em {
+  background: #fae5c4;
+  color: #65442a;
+}
+.sg-shell main {
+  min-width: 0;
+}
+.sg-top,
+.sg-controls,
+.sg-heading,
+.sg-shell .pd-actions,
+.sg-shell dialog header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sg-top {
+  min-height: 65px;
+  background: white;
+  padding: 10px clamp(16px, 3vw, 44px);
+  border-bottom: 1px solid var(--line);
+  color: #67746e;
+  font-size: 13px;
+}
+.sg-top > span {
+  flex: 1;
+}
+.sg-top > button:not(.sg-menu):first-of-type,
+.sg-top > button:nth-of-type(2) {
+  border: none;
+  padding-left: 0;
+}
+.sg-top b {
+  padding: 7px 10px;
+  background: #f3f5f0;
+  border-radius: 7px;
+  color: #3b584f;
+  font-size: 12px;
+}
+.sg-shell .sg-menu {
+  display: none;
+}
+.sg-page {
+  margin: 0 auto;
+  max-width: 1620px;
+  padding: 30px clamp(16px, 3vw, 44px) 48px;
+}
+.sg-heading {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.sg-heading h1 {
+  font-size: clamp(25px, 2.4vw, 34px);
+  margin: 0;
+  letter-spacing: -1px;
+}
+.sg-heading p {
+  font-size: 14px;
+  margin: 6px 0 0;
+  color: #667870;
+}
+.sg-metrics,
+.sg-roles,
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 22px;
+}
+.sg-metrics button,
+.sg-roles button[aria-pressed='false'] {
+  background: #fff;
+  border: 1px solid var(--line);
+  justify-content: start;
+  text-align: left;
+  color: var(--fg);
+  gap: 10px;
+  padding: 17px;
+  border-radius: 13px;
+}
+.sg-metrics button > svg {
+  margin-left: auto;
+  align-self: flex-start;
+  color: #879b92;
+}
+.sg-metrics i,
+.sg-person i {
+  display: grid;
+  place-items: center;
+  background: #dbefe6;
+  color: #23614c;
+  border-radius: 11px;
+  flex-shrink: 0;
+  height: 40px;
+  width: 40px;
+  font-style: normal;
+}
+.sg-metrics button:nth-child(2) i {
+  background: #fff0d4;
+  color: #9e5e09;
+}
+.sg-metrics button:nth-child(3) i {
+  background: #e7edf9;
+  color: #496184;
+}
+.sg-metrics button:nth-child(4) i {
+  background: #f6e6e3;
+  color: #924a39;
+}
+.sg-metrics strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 2px;
+}
+.sg-metrics small {
+  margin-top: 0;
+}
+.sg-shell .sg-roles {
+  gap: 9px;
+}
+.sg-shell .sg-roles button {
+  display: flex;
+  justify-content: flex-start;
+  padding: 12px 13px;
+  border-radius: 9px;
+  gap: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+.sg-roles button[aria-pressed='false'] svg {
+  color: #377360;
+}
+.sg-short {
+  margin-bottom: 18px;
+}
+.sg-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 8px #153b3104;
+}
+.sg-controls {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.sg-shell .sg-controls :is(select, input:not([type='checkbox'])) {
+  width: auto;
+  margin: 0;
+  max-width: 100%;
+  font-size: 13px;
+  min-height: 38px;
+  border: 1px solid #dce2db;
+  padding: 9px 12px;
+}
+.sg-controls h3 {
+  margin-right: auto;
+  font-size: 17px;
+}
+.sg-controls h3 em {
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.sg-controls .sg-search {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin: 0;
+}
+.sg-search svg {
+  position: absolute;
+  left: 11px;
+  color: #798a83;
+}
+.sg-shell .sg-search input[type='search']:not([type='checkbox']) {
+  padding-left: 34px;
+  width: 240px;
+}
+.sg-scroll {
+  overflow-x: auto;
+}
+.sg-shell table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  min-width: 740px;
+}
+.sg-shell th {
+  background: #f5f7f3;
+  color: #63746e;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 13px 17px;
+  text-align: left;
+}
+.sg-shell td {
+  padding: 15px 17px;
+  vertical-align: middle;
+  color: #33453f;
+  border-top: 1px solid #ebeee9;
+  max-width: 310px;
+  line-height: 1.5;
+}
+.sg-shell tr:hover td {
+  background: #fbfcfa;
+}
+.sg-shell td button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.sg-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 158px;
+}
+.sg-person i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-weight: 650;
+}
+.sg-scroll tr:nth-child(3n + 2) i {
+  background: #f5e8d4;
+  color: #81522c;
+}
+.sg-scroll tr:nth-child(3n) i {
+  background: #e3eaf6;
+  color: #45597e;
+}
+.sg-tag {
+  display: inline-block;
+  background: #eff1ee;
+  color: #51635b;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+.sg-tag:is(.APPROVED, .LIVE, .READY, .CONFIRMED, .ACTIVE, .CAPTURED, .COMPLETED) {
+  background: #e1f3e9;
+  color: #196240;
+}
+.sg-tag:is(.PENDING, .AWAITING_PAYMENT, .REVIEW, .CHANGES, .CLEANING) {
+  background: #fff0d5;
+  color: #8e5400;
+}
+.sg-tag:is(.DECLINED, .REVOKED, .CANCELLED, .BLOCKED, .REMOVAL) {
+  color: #993c31;
+  background: #f9e9e5;
+}
+.sg-empty {
+  padding: 52px;
+  text-align: center;
+  color: #647a71;
+}
+.sg-shell dialog {
+  width: min(660px, 100vw - 24px);
+  max-height: 90dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: auto;
+  color: var(--fg);
+  margin: auto;
+  box-shadow: 0 24px 80px #0a2d263d;
+}
+.sg-shell dialog::backdrop {
+  background: #0c272381;
+  backdrop-filter: blur(2px);
+}
+.sg-shell dialog header {
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 15px 21px;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+}
+.sg-shell dialog h2 {
+  max-width: 83%;
+  font-size: 19px;
+}
+.sg-shell dialog h3 {
+  margin: 18px 0 9px;
+}
+.sg-shell fieldset.sg-content {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  padding: 16px 22px 24px;
+  margin: 0;
+}
+.sg-shell .sg-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
+.sg-shell section,
+.sg-shell fieldset:not(.sg-content) {
+  border-radius: 10px;
+  background: #f5f8f4;
+  padding: 15px;
+  margin: 10px 0;
+}
+.sg-shell form {
+  gap: 13px;
+}
+.sg-shell label {
+  font-size: 13px;
+  font-weight: 550;
+  color: #3c554b;
+}
+.sg-shell dialog label :is(input, textarea, select) {
+  margin-top: 6px;
+  font-weight: 400;
+}
+.sg-shell textarea {
+  min-height: 76px;
+}
+.sg-shell dl {
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 14px;
+}
+.sg-shell dd {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.sg-shell [role='alert'],
+.sg-shell [role='status'] {
+  padding: 13px 18px;
+  font-size: 14px;
+  background: #e3f3e9;
+  color: #24593f;
+}
+.sg-shell [role='alert'] {
+  background: #fff2e9;
+  color: #97372d;
+  position: sticky;
+  top: 68px;
+  z-index: 1;
+}
+.sg-card > details,
+.sg-card > p,
+.sg-card > .pd-actions {
+  margin: 15px 20px;
+}
+.sg-shell .sg-shade {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .providerDesk.sg-shell {
+    grid-template-columns: 205px minmax(0, 1fr);
+  }
+  .sg-metrics,
+  .sg-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 880px) {
+  .providerDesk.sg-shell {
+    display: block;
+  }
+  .sg-shell > aside {
+    position: fixed;
+    left: -260px;
+    width: 240px;
+    z-index: 31;
+  }
+  .sg-shell.sg-open > aside {
+    left: 0;
+  }
+  .sg-shell .sg-menu {
+    display: flex;
+  }
+  .sg-shell button.sg-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: #112f2990;
+    border: 0;
+    border-radius: 0;
+  }
+  .sg-page {
+    padding: 20px 14px;
+  }
+  .sg-top b {
+    display: none;
+  }
+  .sg-heading {
+    gap: 4px;
+  }
+  .sg-controls {
+    padding: 14px;
+  }
+  .sg-controls h3 {
+    width: 100%;
+  }
+  .sg-metrics,
+  .sg-roles {
+    gap: 7px;
+  }
+  .sg-metrics button,
+  .sg-shell .sg-roles button {
+    padding: 11px 9px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .sg-metrics button > svg {
+    display: none;
+  }
+  .sg-metrics i {
+    width: 31px;
+    height: 31px;
+  }
+  .sg-metrics strong {
+    font-size: 20px;
+  }
+  .sg-shell .sg-grid {
+    grid-template-columns: 1fr;
+  }
+  .sg-shell fieldset.sg-content {
+    padding: 14px;
+  }
+  .sg-shell .sg-search input[type='search']:not([type='checkbox']) {
+    width: 100%;
+  }
+}
+
+.sg-shell .sg-content > form:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border: none;
+}
+@media (max-width: 680px) {
+  .sg-shell .sg-scroll table {
+    min-width: 0;
+  }
+  .sg-shell .sg-scroll table,
+  .sg-shell .sg-scroll tbody,
+  .sg-shell .sg-scroll tr {
+    display: block;
+    width: 100%;
+  }
+  .sg-shell .sg-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sg-shell .sg-scroll tr {
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .sg-shell .sg-scroll td {
+    display: block;
+    max-width: none;
+    padding: 5px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .sg-shell .sg-scroll td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    color: #607469;
+    margin-bottom: 2px;
+  }
+  .sg-shell .sg-scroll td:first-child {
+    font-size: 15px;
+    color: var(--fg);
+    margin-bottom: 5px;
+  }
+}

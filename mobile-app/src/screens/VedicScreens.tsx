@@ -1,3 +1,9 @@
+import {
+  makeBookingPayment,
+  PendingVerificationError,
+  retryVerification,
+  canUseRazorpay,
+} from '../api/payments';
 import { Alert } from '../components/StyledAlert';
 import ConsultationBooking, { Reschedule } from './ConsultationBooking';
 import { useFocusEffect } from '@react-navigation/native';
@@ -453,6 +459,17 @@ export function ServiceRequestScreen({
     [kind],
   );
   const purohits = useResource(purohitLoad);
+  const [provider, setProvider] = useState<ApiRecord | null>(null);
+  const specialistKind = kind === 'COMMUNITY_EVENT' ? 'EVENT' : kind;
+  const specialists = useResource(
+    useCallback(
+      (signal: AbortSignal) =>
+        ['EVENT', 'VASTU'].includes(specialistKind)
+          ? api<ApiRecord[]>('/service-providers/' + specialistKind, { signal })
+          : Promise.resolve([]),
+      [specialistKind],
+    ),
+  );
   return (
     <Screen>
       <Heading
@@ -463,9 +480,43 @@ export function ServiceRequestScreen({
               ? tr('Event arrangements', 'ಈವೆಂಟ್ ವ್ಯವಸ್ಥೆ')
               : kind === 'VASTU'
                 ? tr('Vastu consultation', 'ವಾಸ್ತು ಸಮಾಲೋಚನೆ')
-                : tr('Request details', 'ವಿನಂತಿ ವಿವರಗಳು')
+                : kind === 'COURSE'
+                  ? tr('Join a course', 'ಕೋರ್ಸ್ ಸೇರಿ')
+                  : tr('Request details', 'ವಿನಂತಿ ವಿವರಗಳು')
         }
       />
+      {['EVENT', 'VASTU'].includes(specialistKind) && (
+        <View style={s.card}>
+          <Text style={s.cardTitle}>{tr('Choose a provider', 'ಸೇವಾದಾರರನ್ನು ಆಯ್ಕೆಮಾಡಿ')}</Text>
+          <Chip
+            label={tr('Let the office assign', 'ತಂಡಕ್ಕೆ ನಿಯೋಜಿಸಲು ಬಿಡಿ')}
+            active={!provider}
+            onPress={() => setProvider(null)}
+          />
+          {specialists.error && (
+            <ErrorState error={specialists.error} retry={() => void specialists.refresh()} />
+          )}
+          {specialists.data?.map((p) => (
+            <Chip
+              key={String(p.id)}
+              label={nameOf(p) + ' · ' + String(p.city)}
+              active={provider?.id === p.id}
+              onPress={() => setProvider(p)}
+            />
+          ))}
+          {provider && (
+            <Text style={s.body}>
+              {[
+                provider.expertise,
+                provider.languages,
+                String(provider.experience) + ' ' + tr('years', 'ವರ್ಷಗಳು'),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          )}
+        </View>
+      )}
       {kind === 'POOJA' && (
         <View style={s.card}>
           <Text style={s.cardTitle}>
@@ -548,6 +599,7 @@ export function ServiceRequestScreen({
                     place,
                     details,
                     courseId,
+                    providerId: provider?.id,
                     templeId,
                     batch,
                     panditId: selected?.id || null,
@@ -569,7 +621,9 @@ export function ServiceRequestScreen({
   );
 }
 export function ServiceRequestsScreen() {
-  const { tr, token } = useApp();
+  const { tr, token, user } = useApp();
+  const [pending, setPending] = useState<Record<string, PendingVerificationError>>({});
+  const paying = useRef(false);
   const r = useList<ApiRecord>('/service-requests/my', true);
   const a = useAction();
   return (
@@ -592,8 +646,89 @@ export function ServiceRequestsScreen() {
                   .filter(Boolean)
                   .join(' · ')}
               </Text>
-              <Status value={String(x.status)} />
-              {x.status === 'PENDING' && (
+              {Boolean(x.partner) && (
+                <Text style={s.body}>
+                  {tr('Provider', 'ಸೇವಾದಾರರು')} · {String(x.partner)}
+                </Text>
+              )}
+              {Boolean(x.batch) && (
+                <Text style={s.body}>
+                  {[x.batch, x.schedule, x.mode].filter(Boolean).map(String).join(' · ')}
+                </Text>
+              )}
+              {Boolean(x.syllabus) && <Text style={s.small}>{String(x.syllabus)}</Text>}
+              {Boolean(x.update) && <Text style={s.body}>{String(x.update)}</Text>}
+              <Status
+                value={String(
+                  x.workState === 'AWAITING_PAYMENT'
+                    ? 'AWAITING PAYMENT'
+                    : x.workState === 'DECLINED'
+                      ? 'OFFICE REVIEW'
+                      : x.status,
+                )}
+              />
+              {x.fee != null && (
+                <Text style={s.cardTitle}>
+                  {Number(x.fee) > 0 ? '₹' + String(x.fee) : tr('Free', 'ಉಚಿತ')}{' '}
+                  {x.paymentStatus ? ' · ' + String(x.paymentStatus) : ''}
+                </Text>
+              )}
+              {Boolean(x.paymentId) && (
+                <Text style={s.small}>
+                  {tr('Payment reference', 'ಪಾವತಿ ಉಲ್ಲೇಖ')} #{String(x.paymentId)}
+                </Text>
+              )}
+              {x.paymentStatus === 'AUTHORIZED' && (
+                <Text style={s.body}>
+                  {tr(
+                    'Payment is awaiting capture. Refresh to check the status. Do not pay again.',
+                    'ಪಾವತಿ ದೃಢೀಕರಣ ಬಾಕಿ ಇದೆ. ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ. ಮತ್ತೆ ಪಾವತಿಸಬೇಡಿ.',
+                  )}
+                </Text>
+              )}
+              {x.workState === 'AWAITING_PAYMENT' &&
+                (!!x.canPay || !!pending[String(x.id)]) &&
+                user &&
+                token && (
+                  <Button
+                    disabled={a.busy}
+                    title={
+                      pending[String(x.id)]
+                        ? tr('Retry verification', 'ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ')
+                        : tr('Pay now', 'ಈಗ ಪಾವತಿಸಿ') + ' ₹' + String(x.fee)
+                    }
+                    onPress={() =>
+                      void a.run(async () => {
+                        if (paying.current) return;
+                        paying.current = true;
+                        try {
+                          const saved = pending[String(x.id)];
+                          if (saved) await retryVerification(saved, token);
+                          else {
+                            if (!canUseRazorpay())
+                              throw Error(
+                                tr('Open the payment-enabled native app.', 'ಪಾವತಿ ಸಕ್ರಿಯಗೊಂಡ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.'),
+                              );
+                            await makeBookingPayment(
+                              { kind: 'service', id: String(x.id), amount: Number(x.fee) },
+                              token,
+                              user,
+                            );
+                          }
+                          await r.refresh();
+                        } catch (e) {
+                          if (e instanceof PendingVerificationError)
+                            setPending((prev) => ({ ...prev, [String(x.id)]: e }));
+                          await r.refresh();
+                          throw e;
+                        } finally {
+                          paying.current = false;
+                        }
+                      })
+                    }
+                  />
+                )}
+              {x.status === 'PENDING' && !x.paymentStatus && (
                 <Button
                   outline
                   title={tr('Cancel request', 'ವಿನಂತಿ ರದ್ದುಮಾಡಿ')}

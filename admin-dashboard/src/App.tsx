@@ -493,6 +493,11 @@ export default function App() {
         token={token}
         role={user.role}
         expired={onAuthError}
+        navigate={(page) => {
+          setDesk(false);
+          select(page);
+          refresh();
+        }}
         close={() => {
           setDesk(false);
           refresh();
@@ -503,6 +508,14 @@ export default function App() {
   return (
     <div className="shell">
       <Sidebar
+        partners={
+          partnerAccess
+            ? () => {
+                setDrawer(false);
+                setDesk(true);
+              }
+            : undefined
+        }
         active={page}
         onSelect={select}
         user={user}
@@ -537,7 +550,7 @@ export default function App() {
         <main className="main-content">
           {partnerAccess && (
             <button className="pd-entry" onClick={() => setDesk(true)}>
-              Service partners · Roles and approvals →
+              Service partners · Roles, services and bookings →
             </button>
           )}
           <header className="page-header">

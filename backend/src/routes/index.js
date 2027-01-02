@@ -115,6 +115,19 @@ router.get('/bookings/my', auth, async (req, res, next) => {
         include: { room: { include: { temple: true } } },
       }),
     ]);
+    const snapshots = await prisma.sgvDuty.findMany({
+      where: { kind: 'ROOM', customerId: req.user.id, recordId: { in: rooms.map((r) => r.id) } },
+      select: { recordId: true, info: true },
+    });
+    for (const r of rooms) {
+      const info = snapshots.find((t) => t.recordId === r.id)?.info;
+      if (info?.property)
+        Object.assign(r.room, {
+          lodge: info.property,
+          lodgeAddress: info.propertyAddress,
+          ownerName: info.provider,
+        });
+    }
     res.json({ poojas, rooms });
   } catch (e) {
     next(e);

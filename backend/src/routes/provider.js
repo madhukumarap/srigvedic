@@ -15,6 +15,7 @@ const {
 } = require('../services/roles');
 const listings = require('../services/partnerListings');
 const duties = require('../services/duties');
+const office = require('../services/office');
 const only = allow('SUPER_ADMIN'),
   customer = allow('CUSTOMER'),
   sites = allow('SUPER_ADMIN', 'TEMPLE_ADMIN'),
@@ -56,12 +57,21 @@ async function workspace(db, userId, key) {
     });
   if (key === 'LODGE') {
     const facilities = await db.sgvFacility.findMany({ where: { id: { in: g.scopes }, active: true } });
+    data.facilities = facilities;
     const links = await db.sgvRoomLink.findMany({
       where: { facilityId: { in: facilities.map((f) => f.id) } },
     });
     const rooms = await db.templeRoom.findMany({
       where: { id: { in: links.map((l) => l.roomId) }, active: true },
-      select: { name: true, capacity: true, id: true, templeId: true },
+      select: {
+        name: true,
+        capacity: true,
+        id: true,
+        templeId: true,
+        type: true,
+        pricePerNight: true,
+        description: true,
+      },
     });
     data.rooms = rooms.flatMap((r) => {
       const l = links.find((x) => x.roomId === r.id),
@@ -75,16 +85,12 @@ async function overview(db, user) {
   const result = {};
   if (user.role === 'SUPER_ADMIN') {
     result.grants = await db.sgvRoleGrant.findMany({ orderBy: { updatedAt: 'desc' } });
-    result.partners = await db.user.findMany({
-      where: { id: { in: result.grants.map((g) => g.userId) } },
-      select: { id: true, name: true, phone: true },
-    });
     result.listings = await db.sgvPartnerListing.findMany({
       where: { state: { not: 'ARCHIVED' } },
       select: listings.select,
       orderBy: { updatedAt: 'desc' },
     });
-    result.tasks = await db.sgvDuty.findMany({ orderBy: { updatedAt: 'desc' }, take: 500 });
+
     result.activity = await db.sgvActivity.findMany({ orderBy: { id: 'desc' }, take: 200 });
     result.pandits = await db.pandit.findMany({
       where: { active: true },
@@ -95,7 +101,16 @@ async function overview(db, user) {
     result.temples = await db.temple.findMany({ select: { id: true, name: true, active: true } });
     result.details = await db.sgvTempleInfo.findMany();
     result.rooms = await db.templeRoom.findMany({
-      select: { id: true, name: true, templeId: true, active: true },
+      select: {
+        id: true,
+        name: true,
+        templeId: true,
+        active: true,
+        pricePerNight: true,
+        capacity: true,
+        type: true,
+        description: true,
+      },
     });
     result.links = await db.sgvRoomLink.findMany();
     result.facilities = await db.sgvFacility.findMany();
@@ -104,6 +119,7 @@ async function overview(db, user) {
     result.payments = await db.payment.findMany({ orderBy: { id: 'desc' }, take: 300 });
     result.refunds = await db.sgvRefundCase.findMany({ orderBy: { id: 'desc' }, take: 200 });
   }
+  await office.addOffice(db, result, user);
   return result;
 }
 module.exports = (r, db) => {
@@ -121,6 +137,35 @@ module.exports = (r, db) => {
       access,
       run((q) => tx(db, (t) => fn(t, q))),
     );
+  r.get(
+    '/service-providers/:role',
+    run(async (q) => {
+      const k = z.enum(['EVENT', 'VASTU']).parse(q.params.role);
+      const grants = await db.sgvRoleGrant.findMany({
+        where: { role: k, state: 'APPROVED' },
+        select: { id: true, userId: true, profile: true },
+        orderBy: { id: 'asc' },
+      });
+      const active = new Set(
+        (
+          await db.user.findMany({
+            where: { role: 'CUSTOMER', isActive: true, id: { in: grants.map((g) => g.userId) } },
+            select: { id: true },
+          })
+        ).map((u) => u.id),
+      );
+      return grants
+        .filter((g) => active.has(g.userId))
+        .map(({ id, profile: p }) => ({
+          id,
+          name: p.name,
+          city: p.city,
+          expertise: p.expertise,
+          experience: p.experience,
+          languages: p.languages,
+        }));
+    }),
+  );
   r.get(
     '/provider/me',
     auth,
@@ -214,6 +259,32 @@ module.exports = (r, db) => {
     await log(t, q.user.id, 'UPDATE', 'Temple #' + data.templeId, 'Timings and seva');
     return t.sgvTempleInfo.upsert({ where: { templeId: data.templeId }, create: data, update: data });
   });
+  r.get(
+    '/admin/partners/stays',
+    auth,
+    sites,
+    run((q) => office.stays(db, q.user, q.query)),
+  );
+  admin('room', sites, (t, q) => office.room(t, q.user.id, q.body));
+  admin('manage', only, (t, q) => office.manage(t, q.user.id, q.body));
+  admin('astrologer', only, (t, q) => office.astro(t, q.user.id, q.body));
+  admin('quote/:id', only, async (t, q) => {
+    const { fee } = z
+      .object({ fee: z.number().min(0).max(9999999).multipleOf(0.01) })
+      .strict()
+      .parse(q.body);
+    const task = await t.sgvDuty.findUnique({ where: { id: id.parse(q.params.id) } });
+    if (
+      !task ||
+      task.kind !== 'SERVICE' ||
+      task.state !== 'PENDING' ||
+      task.listingId ||
+      !(await t.sgvServiceRequest.findFirst({ where: { id: task.recordId, status: 'PENDING' } }))
+    )
+      throw fail(409, 'Only open custom requests may be quoted.');
+    await log(t, q.user.id, 'QUOTE', task.info.title, 'Proposed fee ₹' + fee, task.customerId);
+    return t.sgvDuty.update({ where: { id: task.id }, data: { info: { ...task.info, fee } } });
+  });
   admin('facility', sites, async (t, q) => {
     const { facilityId, ...data } = z
       .object({
@@ -231,6 +302,11 @@ module.exports = (r, db) => {
       !(await t.sgvFacility.findFirst({ where: { id: facilityId, templeId: data.templeId } }))
     )
       throw fail(409, 'Lodges cannot be moved between temples.');
+    if (facilityId && !data.active)
+      await office.ensureFree(
+        t,
+        (await t.sgvRoomLink.findMany({ where: { facilityId } })).map((l) => l.roomId),
+      );
     await log(t, q.user.id, 'LODGE', data.name, 'Updated lodge');
     return facilityId
       ? t.sgvFacility.update({ where: { id: facilityId }, data })
@@ -246,10 +322,14 @@ module.exports = (r, db) => {
       throw fail(400, 'Select an active room at this temple.');
     if ((await t.sgvRoomLink.findUnique({ where: { roomId: data.roomId } }))?.readiness === 'OCCUPIED')
       throw fail(409, 'Check out first.');
+    const prev = await t.sgvRoomLink.findUnique({ where: { roomId: data.roomId } });
+    if (prev?.facilityId === f.id) return prev;
+    if (prev) await office.ensureFree(t, [data.roomId]);
+    const owner = await office.owner(t, f.id);
     const l = await t.sgvRoomLink.upsert({ where: { roomId: data.roomId }, create: data, update: data });
     await t.sgvDuty.updateMany({
       where: { kind: 'ROOM', itemId: data.roomId, state: 'PENDING' },
-      data: { scopeId: f.id, userId: null },
+      data: { scopeId: f.id, userId: owner?.userId || null },
     });
     await log(t, q.user.id, 'LINK', f.name, 'Room #' + data.roomId);
     return l;
@@ -273,6 +353,7 @@ module.exports = (r, db) => {
             id: true,
             poojaBookingId: true,
             roomBookingId: true,
+            serviceRequestId: true,
             amount: true,
             status: true,
             providerPaymentId: true,
@@ -313,6 +394,20 @@ module.exports = (r, db) => {
           data: { status: 'REFUNDED' },
         });
         if (!changed.count) throw fail(409, 'Refresh payment status.');
+        if (p.serviceRequestId) {
+          await t.sgvServiceRequest.updateMany({
+            where: { id: p.serviceRequestId, status: { in: ['PENDING', 'CONFIRMED'] } },
+            data: { status: 'CANCELLED' },
+          });
+          await t.sgvDuty.updateMany({
+            where: {
+              recordId: p.serviceRequestId,
+              kind: 'SERVICE',
+              state: { in: ['CONFIRMED', 'AWAITING_PAYMENT'] },
+            },
+            data: { state: 'CANCELLED' },
+          });
+        }
         await log(t, q.user.id, 'REFUND', 'Payment #' + p.id, 'Refund confirmed by Razorpay.', p.userId);
         return t.sgvRefundCase.create({
           data: { target: 'Payment #' + p.id, actorId: q.user.id, reference, amount: p.amount },

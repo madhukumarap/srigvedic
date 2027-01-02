@@ -176,6 +176,7 @@ async function changeStatus(tx, key, id, status, canTransition, actor) {
     (await tx.sgvDuty.findFirst({ where: { kind: 'ROOM', recordId: id, state: 'CHECKED_IN' } }))
   )
     throw fail(409, 'Check out the guest first.');
+  if (key === 'serviceRequests') await require('../services/enrolments').protect(tx, id, status);
   const result = await tx[model].updateMany({
     where: { id, status: current.status },
     data: { status },

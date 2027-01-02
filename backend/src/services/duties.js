@@ -74,6 +74,8 @@ async function rooms(db, rows) {
 async function room(db, row, r, silent = false) {
   if (!silent && !(await rooms(db, [r])).length) throw fail(409, 'Room unavailable.');
   const l = await db.sgvRoomLink.findUnique({ where: { roomId: r.id } });
+  const property = l && (await db.sgvFacility.findUnique({ where: { id: l.facilityId } }));
+  const owner = property && !silent ? await require('./office').owner(db, property.id) : null;
   const name =
     (await db.user.findUnique({ where: { id: row.userId }, select: { name: true } }))?.name || '';
   await duty(
@@ -83,17 +85,25 @@ async function room(db, row, r, silent = false) {
     'LODGE',
     {
       title: r.name,
+      ...(!silent && property
+        ? {
+            property: property.name,
+            propertyAddress: property.address,
+            provider: owner?.profile.name || null,
+          }
+        : {}),
       customer: name,
       when: row.checkIn.toISOString().slice(0, 10) + ' to ' + row.checkOut.toISOString().slice(0, 10),
       guests: row.guests,
     },
-    { scopeId: l?.facilityId, itemId: r.id },
+    { scopeId: l?.facilityId, itemId: r.id, userId: owner?.userId || null },
     silent,
   );
   return row;
 }
 async function service(db, data, input, existing = false) {
   const role = byKind[data.kind];
+  let courseInfo = {};
   let listing,
     batch,
     userId = null,
@@ -104,6 +114,7 @@ async function service(db, data, input, existing = false) {
     const course = await db.course.findFirst({ where: { id: publicId, active: true } });
     if (!course) throw fail(404, 'Course unavailable.');
     data.title = course.title;
+    courseInfo = { courseId: publicId, fee: Number(course.fee || 0) };
     listing = await lookup(db, role, publicId);
     if (listing) {
       if (listing.state === 'ARCHIVED') throw fail(409, 'Course closed.');
@@ -111,9 +122,15 @@ async function service(db, data, input, existing = false) {
       const b = listing.published.batches.find((b) => b.name === input.batch);
       if (!b) throw fail(400, 'Select a valid batch.');
       batch = b.name;
+      courseInfo.schedule = b.schedule;
+      courseInfo.fee = Number(listing.published.price);
       userId = listing.userId;
       const where = { listingId: listing.id, batch };
-      if ((await db.sgvDuty.count({ where: { ...where, state: 'CONFIRMED' } })) >= b.capacity)
+      if (
+        (await db.sgvDuty.count({
+          where: { ...where, state: { in: ['CONFIRMED', 'AWAITING_PAYMENT'] } },
+        })) >= b.capacity
+      )
         throw fail(409, 'This batch is full.');
       if (
         await db.sgvDuty.findFirst({
@@ -132,6 +149,16 @@ async function service(db, data, input, existing = false) {
     scopeId = id.parse(input.templeId);
     if (!(await db.temple.findFirst({ where: { id: scopeId, active: true } })))
       throw fail(400, 'Unknown temple.');
+  }
+  if (!existing && input.providerId != null) {
+    if (!['VASTU', 'EVENT'].includes(role))
+      throw fail(400, 'Choose a provider for an event or Vastu request.');
+    const chosen = await db.sgvRoleGrant.findFirst({
+      where: { id: id.parse(input.providerId), role, state: 'APPROVED' },
+    });
+    if (!chosen) throw fail(409, 'The selected provider is no longer available.');
+    await check(db, chosen.userId, role);
+    userId = chosen.userId;
   }
   if (!existing && !userId && (['VASTU', 'EVENT'].includes(role) || (role === 'TEMPLE' && scopeId))) {
     const approved = await db.sgvRoleGrant.findMany({
@@ -156,6 +183,7 @@ async function service(db, data, input, existing = false) {
       role,
       {
         title: data.title,
+        ...courseInfo,
         when: row.scheduledAt?.toISOString() || '',
         location: row.place,
         details: row.details,
@@ -213,19 +241,18 @@ async function accessible(db, t, g) {
     t.listingId &&
     !(await db.sgvPartnerListing.findFirst({
       where: { id: t.listingId, userId: g.userId, role: t.role },
-    }))
-  )
-    return false;
-  if (
-    t.listingId &&
-    !(await db.sgvPartnerListing.findFirst({
-      where: { id: t.listingId, userId: g.userId, role: t.role },
       select: { id: true },
     }))
   )
     return false;
   const row = await current(db, t);
   if (!row) return false;
+  if (
+    t.role === 'LODGE' &&
+    t.userId == null &&
+    (closed.includes(row.status) || closed.includes(t.state))
+  )
+    return false;
   if (
     row.paymentMethod === 'RAZORPAY' &&
     !(await db.sgvCommerce.findFirst({ where: { orderId: t.recordId, paymentStatus: 'CAPTURED' } }))
@@ -251,7 +278,14 @@ async function tasks(db, g) {
     if (!bookingStatus) continue;
     if (closed.includes(bookingStatus)) t.state = bookingStatus;
     const { customerId, userId, ...safe } = t;
-    result.push({ ...safe, bookingStatus });
+    const payment =
+      t.kind === 'SERVICE' && Number(t.info.fee) > 0
+        ? await db.payment.findUnique({
+            where: { serviceRequestId: t.recordId },
+            select: { status: true },
+          })
+        : null;
+    result.push({ ...safe, bookingStatus, paymentStatus: payment?.status });
   }
   return result;
 }
@@ -324,6 +358,8 @@ async function update(db, actor, taskId, body) {
   if (!t) throw fail(404, 'Unknown assignment.');
   const status = await accessible(db, t, await check(db, actor, t.role));
   if (!status) throw fail(403, 'No access to this assignment.');
+  if (t.kind === 'SERVICE' && action === 'COMPLETE')
+    await require('./enrolments').protect(db, t.recordId, 'COMPLETED');
   if (closed.includes(status) || closed.includes(t.state)) throw fail(409, 'Assignment closed.');
   const ref = t.kind + ' #' + t.recordId;
   if (['MESSAGE', 'ISSUE'].includes(action)) {
@@ -366,19 +402,29 @@ async function update(db, actor, taskId, body) {
           where: { id: t.listingId },
           select: { published: true },
         });
+        if (!l?.published) throw fail(409, 'Course unavailable.');
         const b = l.published.batches.find((b) => b.name === t.batch);
         if (
           !b ||
           (await db.sgvDuty.count({
-            where: { listingId: t.listingId, batch: t.batch, state: 'CONFIRMED' },
+            where: {
+              listingId: t.listingId,
+              batch: t.batch,
+              state: { in: ['CONFIRMED', 'AWAITING_PAYMENT'] },
+            },
           })) >= b.capacity
         )
           throw fail(409, 'Class full.');
       }
-      state = 'CONFIRMED';
+      state = t.kind === 'SERVICE' && Number(t.info.fee) > 0 ? 'AWAITING_PAYMENT' : 'CONFIRMED';
     }
     if (action === 'COMPLETE' && status === 'CONFIRMED' && t.state === 'CONFIRMED') state = 'COMPLETED';
-    if (state && state !== 'DECLINED' && (t.kind === 'SERVICE' || state === 'COMPLETED'))
+    if (
+      state &&
+      state !== 'AWAITING_PAYMENT' &&
+      state !== 'DECLINED' &&
+      (t.kind === 'SERVICE' || state === 'COMPLETED')
+    )
       await db[source[t.kind]].update({ where: { id: t.recordId }, data: { status: state } });
   }
   if (!state) throw fail(409, 'Invalid transition or missing details.');

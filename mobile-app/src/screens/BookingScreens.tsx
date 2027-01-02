@@ -554,6 +554,11 @@ function BookingCard({
             {p ? nameOf(p.pooja, tr('Pooja', 'ಪೂಜೆ')) : nameOf(r?.room, tr('Room', 'ಕೊಠಡಿ'))}
           </Text>
           <Text style={s.small}>{p ? nameOf(p.temple, '') : nameOf(r?.room?.temple, '')}</Text>
+          {Boolean(r?.room?.lodge) && (
+            <Text style={s.body}>
+              {[r?.room?.lodge, r?.room?.lodgeAddress, r?.room?.ownerName].filter(Boolean).join(' · ')}
+            </Text>
+          )}
           <Text style={s.small}>#{row.id}</Text>
         </View>
         <Status value={row.status} />

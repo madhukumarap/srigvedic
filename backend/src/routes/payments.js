@@ -33,12 +33,15 @@ function sameSignature(a, b) {
     return false;
   return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
+const service = require('../services/enrolments');
 const ids = z.object({
+  serviceRequestId: z.coerce.number().int().positive().optional(),
   orderId: z.coerce.number().int().positive().optional(),
   poojaBookingId: z.coerce.number().int().positive().optional(),
   roomBookingId: z.coerce.number().int().positive().optional(),
 });
 const targets = {
+  serviceRequestId: { model: 'sgvServiceRequest' },
   orderId: { model: 'order', amount: 'total', status: 'PAID' },
   poojaBookingId: { model: 'poojaBooking', amount: 'amount', status: 'CONFIRMED' },
   roomBookingId: { model: 'roomBooking', amount: 'amount', status: 'CONFIRMED' },
@@ -58,7 +61,11 @@ router.post(
     });
     if (!row) throw fail(404, 'Booking or order not found');
     if (row.status !== 'PENDING') throw fail(409, 'Only pending bookings or orders can be paid');
-    const amount = Math.round(Number(row[target.amount]) * 100);
+    const cost = async (db, r) =>
+      Math.round(
+        100 * (field === 'serviceRequestId' ? await service.quote(db, r) : Number(r[target.amount])),
+      );
+    const amount = await cost(prisma, row);
     if (!Number.isSafeInteger(amount) || amount <= 0) throw fail(400, 'Invalid server-side amount');
     // Reuse an already-open provider order rather than creating another checkout for the same reservation.
     const existing = await prisma.payment.findFirst({
@@ -91,7 +98,7 @@ router.post(
         const payable = await tx[target.model].findFirst({
           where: { id: row.id, userId: req.user.id, status: 'PENDING' },
         });
-        if (!payable || Math.round(Number(payable[target.amount]) * 100) !== amount)
+        if (!payable || (await cost(tx, payable)) !== amount)
           throw fail(409, 'This record changed. Refresh before paying.');
         const open = await tx.payment.findFirst({
           where: {
@@ -163,8 +170,9 @@ async function recordPayment(payment, entity) {
         'Payment captured.',
         payment.userId,
       );
+      if (payment.serviceRequestId) await service.capture(tx, payment);
       for (const [field, target] of Object.entries(targets))
-        if (payment[field]) {
+        if (target.status && payment[field]) {
           // Never confirm a cancelled booking or change another user's record.
           await tx[target.model].updateMany({
             where: { id: payment[field], userId: payment.userId, status: 'PENDING' },

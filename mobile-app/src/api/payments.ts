@@ -51,7 +51,11 @@ export async function retryVerification(error: PendingVerificationError, token: 
   });
   if (result.status !== 'CAPTURED') throw error;
 }
-export async function makeBookingPayment(payment: BookingPayment, token: string, user: User) {
+export async function makeBookingPayment(
+  payment: BookingPayment | { kind: 'service'; id: string | number; amount: number | string },
+  token: string,
+  user: User,
+) {
   if (!canUseRazorpay())
     throw new Error('Booking payments are disabled or the native Razorpay module is not available.');
   if (!Number.isFinite(Number(payment.amount)) || Number(payment.amount) <= 0)
@@ -63,7 +67,9 @@ export async function makeBookingPayment(payment: BookingPayment, token: string,
       amount: Number(payment.amount),
       ...(payment.kind === 'pooja'
         ? { poojaBookingId: Number(payment.id) }
-        : { roomBookingId: Number(payment.id) }),
+        : payment.kind === 'service'
+          ? { serviceRequestId: Number(payment.id) }
+          : { roomBookingId: Number(payment.id) }),
     },
   });
   if (
@@ -83,7 +89,7 @@ export async function makeBookingPayment(payment: BookingPayment, token: string,
       currency: order.currency,
       amount: order.amount,
       name: 'Sri G Vedic',
-      description: 'Temple booking',
+      description: payment.kind === 'service' ? 'Sri G Vedic service' : 'Temple booking',
       prefill: { name: user.name || '', contact: user.phone || '', email: user.email || '' },
       theme: { color: '#873C29' },
     });

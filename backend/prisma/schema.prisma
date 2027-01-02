@@ -222,6 +222,7 @@ model Payment {
  providerPaymentId String? @unique
  status String @default("CREATED")
  createdAt DateTime @default(now())
+ serviceRequestId Int? @unique
 }
 
 // Append these models to the EXISTING schema via scripts/install-sgv-schema.js.
